@@ -28,7 +28,7 @@ function modal(title,body,foot=''){
 const close=()=>dlg.close();
 const ok=(a,t,d={})=>btn('cancel','취소','','quiet')+btn(a,t,'','primary',d);
 async function api(path='',body){
- const res=await fetch('/api/'+path,{method:body?'POST':'GET',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-FNJ-App':'erp-map'},body:body?JSON.stringify(body):undefined});
+ const res=await fetch('api/'+path,{method:body?'POST':'GET',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-FNJ-App':'erp-map'},body:body?JSON.stringify(body):undefined});
  let data;try{data=await res.json()}catch{throw Error('서버 응답을 확인할 수 없습니다.')}
  if(res.status===401&&path!=='login'){location.reload();throw Error('로그인이 필요합니다.')}
  if(!res.ok)throw Error(data.error||'요청 처리에 실패했습니다.');return data

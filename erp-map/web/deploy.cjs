@@ -1,0 +1,40 @@
+// ERP Map 웹판(PHP+MySQL)을 cafe24에 올림
+// node erp-map/web/deploy.cjs <계정 정보 파일> [원격 폴더=erp_map]
+//   계정 정보 파일 형식: "* host : …", "* id : …", "* password : …" 세 줄 (Git에 올리지 않는 곳에 둠)
+// 하는 일: _lib/config.php가 없으면 만듦(DB = cafe24 기본값: localhost, DB 이름·아이디 = FTP 아이디, 비밀번호 = FTP 비밀번호)
+//          → 화면(app.html)을 로컬 서버와 같은 내용으로 만듦 → seed.json·version.txt와 함께 FTP로 올림
+'use strict';
+const fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto'),{execFileSync}=require('child_process');
+const {page}=require('../build.cjs');
+const here=__dirname,root=path.join(here,'..');
+const credFile=process.argv[2],remote=(process.argv[3]||'erp_map').replace(/^\/+|\/+$/g,'');
+if(!credFile){console.error('사용법: node erp-map/web/deploy.cjs <계정 정보 파일> [원격 폴더]');process.exit(1)}
+const cred={};
+for(const line of fs.readFileSync(credFile,'utf8').split(/\r?\n/)){const m=line.match(/^\s*\*?\s*(host|id|password)\s*:\s*(.+?)\s*$/i);if(m)cred[m[1].toLowerCase()]=m[2]}
+if(!cred.host||!cred.id||!cred.password){console.error('계정 정보 파일에서 host·id·password를 찾지 못했습니다.');process.exit(1)}
+
+const php=v=>"'"+String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+const config=path.join(here,'_lib','config.php');
+if(!fs.existsSync(config)){
+ fs.writeFileSync(config,`<?php\n// deploy.cjs가 만든 설정 — Git에 올리지 않음\nreturn [\n  'db_host'=>'localhost',\n  'db_name'=>${php(cred.id)},\n  'db_user'=>${php(cred.id)},\n  'db_pass'=>${php(cred.password)},\n  'hosts'=>[${php(cred.host.toLowerCase())}],\n  'setup_key'=>${php(crypto.randomBytes(24).toString('hex'))},\n];\n`);
+ console.log('만듦: '+config);
+}
+
+// 올릴 파일: [로컬 경로 또는 내용, 원격 경로]
+const files=[
+ ['.htaccess'],['index.php'],['api.php'],
+ ['_lib/.htaccess'],['_lib/boot.php'],['_lib/model.php'],['_lib/store.php'],['_lib/config.php'],
+ [path.join(root,'seed.json'),'_lib/seed.json'],[path.join(root,'version.txt'),'_lib/version.txt'],
+ [{text:page('local')},'_lib/app.html'],
+];
+const stage=fs.mkdtempSync(path.join(os.tmpdir(),'erp-map-web-'));
+try{
+ for(const [src,dst0] of files){
+  const dst=dst0||src,local=path.join(stage,dst);
+  fs.mkdirSync(path.dirname(local),{recursive:true});
+  if(typeof src==='object')fs.writeFileSync(local,src.text);else fs.copyFileSync(path.isAbsolute(src)?src:path.join(here,src),local);
+  execFileSync('curl',['-sS','--fail','--ftp-create-dirs','--max-time','120','-u',cred.id+':'+cred.password,'-T',local,`ftp://${cred.host}/${remote}/${dst}`],{stdio:['ignore','ignore','inherit']});
+  console.log('올림: '+remote+'/'+dst);
+ }
+}finally{fs.rmSync(stage,{recursive:true,force:true})}
+console.log(`끝: https://${cred.host}/${remote}/`);

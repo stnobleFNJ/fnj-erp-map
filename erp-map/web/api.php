@@ -1,0 +1,113 @@
+<?php
+// ERP Map 웹 서버 API — 로컬 server.cjs의 /api/… 와 같은 요청·응답을 PHP로 처리합니다. server.cjs를 고치면 여기도 고칩니다.
+// 주소: /erp_map/api/<동작>  (.htaccess가 api.php?a=<동작> 으로 넘김)
+require __DIR__.'/_lib/boot.php';
+
+function json_out($v,$status=200){
+  http_response_code($status);header('Content-Type: application/json; charset=utf-8');
+  echo json_encode($v,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);exit;
+}
+function fail($msg,$code=400){json_out(['error'=>$msg],$code);}
+function token(){return bin2hex(random_bytes(32));}
+function now_ms(){return (int)floor(microtime(true)*1000);}
+// 비밀번호: 7~140자. bcrypt는 72바이트까지만 보므로 SHA-256으로 먼저 줄임
+function protect($password){
+  if(!is_string($password)||mb_strlen($password,'UTF-8')<7||mb_strlen($password,'UTF-8')>140)throw new UserError('비밀번호는 7~140자로 입력하세요.');
+  return password_hash(base64_encode(hash('sha256',$password,true)),PASSWORD_DEFAULT);
+}
+function matches($row,$pass){
+  return $row&&is_string($pass)&&password_verify(base64_encode(hash('sha256',$pass,true)),$row['pass']);
+}
+function q($db,$sql,$args=[]){$st=$db->prepare($sql);$st->execute($args);return $st;}
+function add_user($db,$data,$role){
+  $id=strtolower(trim((string)(isset($data['id'])?$data['id']:'')));$name=trim((string)(isset($data['name'])?$data['name']:''));
+  if(!preg_match('/^[a-z0-9._@-]{2,70}$/D',$id)||$name===''||mb_strlen($name,'UTF-8')>40)throw new UserError('아이디는 영문·숫자 2~70자, 이름은 1~40자로 설정하세요.');
+  if(q($db,'SELECT id FROM ERP_USERS WHERE id=?',[$id])->fetch())throw new UserError('이미 등록한 아이디입니다.');
+  q($db,'INSERT INTO ERP_USERS(id,name,role,pass) VALUES(?,?,?,?)',[$id,$name,$role,protect(isset($data['password'])?$data['password']:null)]);return $id;
+}
+function first($db){return !q($db,'SELECT id FROM ERP_USERS LIMIT 1')->fetch();}
+function revoke($db,$id){q($db,'DELETE FROM ERP_SESSIONS WHERE user_id=?',[$id]);}
+function cookie($key,$ttl){
+  header('Set-Cookie: fnj_session='.$key.'; SameSite=Strict; Path='.APP_PATH.'; HttpOnly; Max-Age='.$ttl.(is_https()?'; Secure':''),false);
+}
+
+security_headers();
+if(!host_ok())fail('등록된 서버 주소가 아닙니다.',403);
+$action=isset($_GET['a'])?(string)$_GET['a']:'';
+$method=$_SERVER['REQUEST_METHOD'];
+$origin=isset($_SERVER['HTTP_ORIGIN'])?$_SERVER['HTTP_ORIGIN']:'';
+if((isset($_SERVER['HTTP_X_FNJ_APP'])?$_SERVER['HTTP_X_FNJ_APP']:'')!=='erp-map'||($origin!==''&&$origin!==self_origin()))fail('사이트에서 다시 요청하세요.',403);
+
+try{
+  $db=open_db();
+  q($db,'DELETE FROM ERP_SESSIONS WHERE end_at<?',[now_ms()]);
+  $ticket=isset($_COOKIE['fnj_session'])&&preg_match('/^[a-f0-9]{64}$/D',$_COOKIE['fnj_session'])?$_COOKIE['fnj_session']:null;
+  $me=null;
+  if($ticket){
+    $sess=q($db,'SELECT user_id FROM ERP_SESSIONS WHERE token=? AND end_at>?',[hash('sha256',$ticket),now_ms()])->fetch();
+    if($sess)$me=q($db,'SELECT id,name,role FROM ERP_USERS WHERE id=? AND disabled=0',[$sess['user_id']])->fetch()?:null;
+  }
+  // 첫 관리자 계정: 사용자가 하나도 없고, 설정 주소(index.php?setup=…)로 들어온 브라우저만
+  $setupOk=function()use($db){return first($db)&&setup_cookie_ok();};
+
+  if($method==='GET'){
+    if($action==='session')json_out(['me'=>$me,'first'=>$setupOk()]);
+    if(!$me)fail('세션이 만료됐습니다.',401);
+    if($action==='state'){
+      $rev=Store::rev($db);
+      json_out(['me'=>$me,'state'=>(isset($_GET['rev'])&&$_GET['rev']===(string)$rev)?null:Store::load($db)]);
+    }
+    if($action==='members'&&$me['role']==='admin'){
+      $users=q($db,'SELECT id,name,role,disabled FROM ERP_USERS ORDER BY seq')->fetchAll();
+      foreach($users as &$u)$u['disabled']=(int)$u['disabled'];
+      json_out(['users'=>$users]);
+    }
+    fail('권한이 없습니다.',403);
+  }
+  if($method!=='POST'||strpos(isset($_SERVER['CONTENT_TYPE'])?$_SERVER['CONTENT_TYPE']:'','application/json')!==0)fail('요청 형식이 다릅니다.',405);
+  $raw=file_get_contents('php://input',false,null,0,4000001);
+  if(strlen($raw)>4000000)fail('변경 용량을 줄여 주세요.',413);
+  $data=json_decode($raw,true);
+  if(!is_array($data))throw new UserError('요청 내용을 확인하세요.');
+
+  if($action==='setup'||$action==='login'){
+    $setup=$action==='setup';if($setup&&!$setupOk())fail('최초 설정은 설정 주소로 들어와서만 가능합니다.',403);
+    $id=$setup?add_user($db,$data,'admin'):strtolower(trim((string)(isset($data['id'])?$data['id']:'')));
+    $account=q($db,'SELECT * FROM ERP_USERS WHERE id=?',[$id])->fetch();
+    $rec=q($db,'SELECT `count`,`until` FROM ERP_ATTEMPTS WHERE user_id=?',[$id])->fetch();
+    $now=now_ms();
+    if($rec&&$rec['count']>=6&&$rec['until']>$now)fail('잠시 뒤 다시 시도하세요.',429);
+    if(!matches($account,isset($data['password'])?$data['password']:null)||$account['disabled']){
+      $count=$rec&&$rec['until']>$now?$rec['count']+1:1;
+      q($db,'INSERT INTO ERP_ATTEMPTS(user_id,`count`,`until`) VALUES(?,?,?) ON DUPLICATE KEY UPDATE `count`=VALUES(`count`),`until`=VALUES(`until`)',[$id,$count,$now+60000]);
+      fail('아이디 또는 비밀번호를 확인하세요.',401);
+    }
+    q($db,'DELETE FROM ERP_ATTEMPTS WHERE user_id=?',[$id]);
+    if($setup)clear_setup_cookie();
+    $k=token();q($db,'INSERT INTO ERP_SESSIONS(token,user_id,end_at) VALUES(?,?,?)',[hash('sha256',$k),$id,$now+28800000]);
+    cookie($k,28800);json_out(['ok'=>true]);
+  }
+  if(!$me)fail('다시 로그인하세요.',401);
+  if($action==='logout'){q($db,'DELETE FROM ERP_SESSIONS WHERE token=?',[hash('sha256',$ticket)]);cookie('',0);json_out(['ok'=>true]);}
+  if($action==='password'){
+    if(!matches(q($db,'SELECT pass FROM ERP_USERS WHERE id=?',[$me['id']])->fetch(),isset($data['old'])?$data['old']:null))fail('현재 비밀번호가 일치하지 않습니다.');
+    q($db,'UPDATE ERP_USERS SET pass=? WHERE id=?',[protect(isset($data['password'])?$data['password']:null),$me['id']]);revoke($db,$me['id']);cookie('',0);json_out(['ok'=>true]);
+  }
+  if($action==='members'&&$me['role']==='admin'){add_user($db,$data,isset($data['role'])&&$data['role']==='editor'?'editor':'viewer');json_out(['ok'=>true]);}
+  if($action==='access'&&$me['role']==='admin'){
+    $uid=(string)(isset($data['id'])?$data['id']:'');
+    q($db,"UPDATE ERP_USERS SET disabled=? WHERE id=? AND role!='admin'",[!empty($data['disabled'])?1:0,$uid]);revoke($db,$uid);json_out(['ok'=>true]);
+  }
+  if($action==='save'){
+    $state=Store::tx($db,function()use($db,$data,$me){
+      $db->query("SELECT `value` FROM ERP_META WHERE `key`='rev' FOR UPDATE");
+      $current=Store::load($db);
+      if(!isset($data['rev'])||$current['rev']!==$data['rev'])return null;
+      $next=Model::apply($current,$data,$me);Store::write($db,$next);return $next;
+    });
+    if(!$state)fail('다른 사용자가 변경했습니다. 닫은 뒤 새로고침하세요.',409);
+    json_out(['state'=>$state]);
+  }
+  fail('작업 권한이 없습니다.',403);
+}catch(UserError $e){fail($e->getMessage());}
+catch(Throwable $e){error_log('erp_map: '.$e->getMessage());fail('서버에서 처리하지 못했습니다. 잠시 뒤 다시 시도하세요.',500);}

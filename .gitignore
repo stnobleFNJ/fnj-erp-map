@@ -23,3 +23,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ERP Map 웹판(cafe24) 설정 — DB 비밀번호·설정 키가 들어 있음
+erp-map/web/_lib/config.php
+
+# 서버·호스팅 계정 정보 파일
+*계정정보*

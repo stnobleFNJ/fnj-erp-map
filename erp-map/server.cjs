@@ -20,10 +20,10 @@ function matches(r,pass){
 function addUser(data,role){
  const id=String(data.id||'').trim().toLowerCase(),name=String(data.name||'').trim();
  if(!/^[a-z0-9._@-]{2,70}$/.test(id)||!name||name.length>40)throw Error('아이디는 영문·숫자 2~70자, 이름은 1~40자로 설정하세요.');
- if(get('SELECT id FROM FNJ_ERP_USERS WHERE id=?',id))throw Error('이미 등록한 아이디입니다.');
- run('INSERT INTO FNJ_ERP_USERS(id,name,role,pass) VALUES(?,?,?,?)',id,name,role,protect(data.password));return id
+ if(get('SELECT id FROM ERP_USERS WHERE id=?',id))throw Error('이미 등록한 아이디입니다.');
+ run('INSERT INTO ERP_USERS(id,name,role,pass) VALUES(?,?,?,?)',id,name,role,protect(data.password));return id
 }
-const first=()=>!get('SELECT id FROM FNJ_ERP_USERS LIMIT 1');
+const first=()=>!get('SELECT id FROM ERP_USERS LIMIT 1');
 const revoke=id=>{for(const [k,v] of sessions)if(v.id===id)sessions.delete(k)};
 const server=createServer(async(req,res)=>{
  const host=req.headers.host,local=['localhost:'+port,'127.0.0.1:'+port].includes(host);
@@ -33,7 +33,7 @@ const server=createServer(async(req,res)=>{
  const fail=(msg,code=400)=>json({error:msg},code);
  const ticket=req.headers.cookie?.match(/(?:^|;\s*)fnj_session=([a-f0-9]+)/)?.[1];
  const session=sessions.get(ticket);
- const me=session&&session.end>Date.now()?get('SELECT id,name,role FROM FNJ_ERP_USERS WHERE id=? AND disabled=0',session.id):null;
+ const me=session&&session.end>Date.now()?get('SELECT id,name,role FROM ERP_USERS WHERE id=? AND disabled=0',session.id):null;
  const cookie=(key,ttl)=>res.setHeader('Set-Cookie','fnj_session='+key+'; SameSite=Strict; Path=/; HttpOnly; Max-Age='+ttl+(external?'; Secure':''));
  res.setHeader('Cache-Control','no-store');
  res.setHeader('X-Content-Type-Options','nosniff');
@@ -50,7 +50,7 @@ const server=createServer(async(req,res)=>{
     const rev=Store.rev(db);
     return json({me,state:url.searchParams.get('rev')===String(rev)?null:Store.load(db)})
   }
-  if(action==='members'&&me.role==='admin')return json({users:db.prepare('SELECT id,name,role,disabled FROM FNJ_ERP_USERS ORDER BY rowid').all()});
+  if(action==='members'&&me.role==='admin')return json({users:db.prepare('SELECT id,name,role,disabled FROM ERP_USERS ORDER BY rowid').all()});
   return fail('권한이 없습니다.',403)
  }
  if(req.method!=='POST'||!req.headers['content-type']?.startsWith('application/json'))return fail('요청 형식이 다릅니다.',405);
@@ -59,7 +59,7 @@ const server=createServer(async(req,res)=>{
  if(action==='setup'||action==='login'){
    const setup=action==='setup';if(setup&&(!local||!first()))return fail('최초 설정은 서버 PC에서만 가능합니다.',403);
    const id=setup?addUser(data,'admin'):String(data.id||'').trim().toLowerCase();
-   const account=get('SELECT * FROM FNJ_ERP_USERS WHERE id=?',id),record=attempts.get(id);
+   const account=get('SELECT * FROM ERP_USERS WHERE id=?',id),record=attempts.get(id);
    if(record?.count>=6&&record.until>Date.now())return fail('잠시 뒤 다시 시도하세요.',429);
    if(!matches(account,data.password)||account.disabled){
     attempts.set(id,{count:record?.until>Date.now()?record.count+1:1,until:Date.now()+60000});return fail('아이디 또는 비밀번호를 확인하세요.',401)
@@ -69,12 +69,12 @@ const server=createServer(async(req,res)=>{
  if(!me)return fail('다시 로그인하세요.',401);
  if(action==='logout'){sessions.delete(ticket);cookie('',0);return json({ok:true})}
  if(action==='password'){
-  if(!matches(get('SELECT pass FROM FNJ_ERP_USERS WHERE id=?',me.id),data.old))return fail('현재 비밀번호가 일치하지 않습니다.');
-  run('UPDATE FNJ_ERP_USERS SET pass=? WHERE id=?',protect(data.password),me.id);revoke(me.id);cookie('',0);return json({ok:true})
+  if(!matches(get('SELECT pass FROM ERP_USERS WHERE id=?',me.id),data.old))return fail('현재 비밀번호가 일치하지 않습니다.');
+  run('UPDATE ERP_USERS SET pass=? WHERE id=?',protect(data.password),me.id);revoke(me.id);cookie('',0);return json({ok:true})
  }
  if(action==='members'&&me.role==='admin'){addUser(data,data.role==='editor'?'editor':'viewer');return json({ok:true})}
  if(action==='access'&&me.role==='admin'){
-  run("UPDATE FNJ_ERP_USERS SET disabled=? WHERE id=? AND role!='admin'",data.disabled?1:0,data.id);revoke(data.id);return json({ok:true})
+  run("UPDATE ERP_USERS SET disabled=? WHERE id=? AND role!='admin'",data.disabled?1:0,data.id);revoke(data.id);return json({ok:true})
  }
  if(action==='save'){
    const state=Store.tx(db,()=>{

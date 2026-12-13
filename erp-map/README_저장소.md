@@ -9,21 +9,22 @@
 | `version.txt` | seed를 만든 분류표 판(예: v7.0). 화면 판 표시·브라우저 저장 이름·백업 파일 이름에 씀 |
 | `build.cjs` | 원본을 고쳐 판 번호를 반영하고 `viz/ERP_map.html`로 내보냄 |
 | `db.cjs` | 데이터베이스 `data/FNJ_ERP.sqlite`를 만들고 읽고 씀. `node db.cjs`로 단독 실행하면 DB를 만들고 개수를 보여 줌 |
-| `server.cjs` | 원본에서 저장 부분만 바꿈 — 분류 전체를 JSON 한 칸에 넣던 것을 아래 `FNJ_ERP_` 표에 나눠 읽고 씀 |
-| `test.cjs` | 저장한 내용이 `FNJ_ERP_` 표에 들어가는지도 확인 |
+| `server.cjs` | 원본에서 저장 부분만 바꿈 — 분류 전체를 JSON 한 칸에 넣던 것을 아래 `ERP_` 표에 나눠 읽고 씀 |
+| `test.cjs` | 저장한 내용이 `ERP_` 표에 들어가는지도 확인 |
 | `data/` | `FNJ_ERP.sqlite`(계정·이력 포함) — **Git에 올리지 않음** |
+| `web/` | 같은 앱의 웹판(PHP + MySQL) — cafe24 `erp_map` 폴더에 올림. 아래 '웹판' 참고 |
 
 ## 데이터베이스 `data/FNJ_ERP.sqlite`
 처음 열 때 비어 있으면 `seed.json`(현행 분류표)으로 채웁니다. 예전 서버 파일 `data/fnj.sqlite`가 있으면 그 내용과 계정을 대신 옮겨 옵니다(예전 파일은 그대로 둠). 이미 채워진 DB는 다시 채우지 않습니다.
 
 | 표 | 내용 |
 |---|---|
-| `FNJ_ERP_LARGE` · `FNJ_ERP_MIDDLE` · `FNJ_ERP_SMALL` | 대·중·세분류. 세분류의 `usage`(국가사업·CX·일반사업 3자리, 2 ● / 1 ○ / 0 없음)는 `usage_national`·`usage_cx`·`usage_general` 열로도 나뉨 |
-| `FNJ_ERP_LOG` | 변경·제안·검토 의견 기록(한 건 전체는 `entry` 열에 JSON) |
-| `FNJ_ERP_PENDING` | 승인 대기 중인 제안 번호 |
-| `FNJ_ERP_USERS` | 계정(비밀번호는 암호화해 저장) |
-| `FNJ_ERP_META` | `rev`(변경 번호), `version`(채운 분류표 판), 채운 출처·시각 |
-| `FNJ_ERP_V_SMALL` | 보기 전용 — 세분류에 대·중분류 이름과 ●○ 표시를 붙인 한글 열 이름 표 |
+| `ERP_LARGE` · `ERP_MIDDLE` · `ERP_SMALL` | 대·중·세분류. 세분류의 `usage`(국가사업·CX·일반사업 3자리, 2 ● / 1 ○ / 0 없음)는 `usage_national`·`usage_cx`·`usage_general` 열로도 나뉨 |
+| `ERP_LOG` | 변경·제안·검토 의견 기록(한 건 전체는 `entry` 열에 JSON) |
+| `ERP_PENDING` | 승인 대기 중인 제안 번호 |
+| `ERP_USERS` | 계정(비밀번호는 암호화해 저장) |
+| `ERP_META` | `rev`(변경 번호), `version`(채운 분류표 판), 채운 출처·시각 |
+| `ERP_V_SMALL` | 보기 전용 — 세분류에 대·중분류 이름과 ●○ 표시를 붙인 한글 열 이름 표 |
 
 - 화면으로 보기: `Start-FNJ.cmd` → http://127.0.0.1:47821/ (서버가 이 DB를 읽어 보여 줌)
 - 표로 보기: DB Browser for SQLite 같은 SQLite 도구로 `data/FNJ_ERP.sqlite`를 엶. 서버가 켜져 있을 때는 읽기만 합니다.
@@ -33,6 +34,21 @@
 - **내 PC에서**: `viz/ERP_map.html`을 Chrome·Edge로 엽니다. 편집 내용은 그 브라우저에 저장됩니다(v4.0 파일과 저장 공간이 따로라 섞이지 않음).
 - **여러 사람이**: 이 폴더에서 `Start-FNJ.cmd`(또는 `node server.cjs`) → http://127.0.0.1:47821/
   - 이미 v4.0 서버를 쓰던 `data/fnj.sqlite`가 있으면 그 데이터를 `FNJ_ERP.sqlite`로 옮겨 엽니다. v7.0으로 시작하려면 서버를 끄고 `data/`를 따로 보관한 뒤 다시 실행합니다.
+
+## 웹판 (cafe24, https://fnjdev.cafe24.com/erp_map/)
+로컬판과 **화면·표·규칙이 같습니다.** 화면은 같은 `app.js`를 쓰고(서버 주소를 `api/`로 상대 주소로 부름), 표 이름·열은 `db.cjs`와 같은 `ERP_…`입니다.
+
+| 로컬판 | 웹판 | 같게 맞출 것 |
+|---|---|---|
+| `server.cjs` (Node) | `web/api.php` | 요청·응답·오류 문구 |
+| `core.js` 검사·반영 | `web/_lib/model.php` | 고치면 둘 다 고침 |
+| `db.cjs` (SQLite) | `web/_lib/store.php` (MySQL) | 표 이름·열 |
+
+- 웹판에만 있는 표: `ERP_SESSIONS`(로그인 세션), `ERP_ATTEMPTS`(로그인 실패 횟수). 로컬판은 이 둘을 메모리에 둡니다.
+- 처음 열 때 MySQL에 표가 없으면 만들고 `seed.json`(현행 판)으로 채웁니다. 로컬 DB 내용은 옮기지 않습니다.
+- 첫 관리자 계정: `…/erp_map/?setup=<설정 키>`로 들어가면 그 브라우저에서만 계정 만들기 화면이 열립니다. 설정 키는 `web/_lib/config.php`의 `setup_key`에 있습니다.
+- 올리기: `node erp-map/web/deploy.cjs <계정 정보 파일>` — `config.php`가 없으면 계정 정보로 만들고(**Git에 안 올림**), 화면을 로컬판과 같게 만들어 FTP로 올립니다.
+- 비밀번호 저장 방식이 달라서(로컬 scrypt, 웹 bcrypt) 계정은 따로 만듭니다.
 
 ## 원본과 다른 점
 - 분류: v4.0(18 · 143 · 522) → v7.0(19 · 158 · 648). 채널·대외 발신(CH) 등 포함
