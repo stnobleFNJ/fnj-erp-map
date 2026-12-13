@@ -54,6 +54,11 @@ async function req(url,body,cookie='',status=200){
  assert.equal((await req('state',null,v)).state.rev,6);
  assert.equal((await req('state?rev=6',null,v)).state,null);
  await req('logout',{},a);await req('state',null,a,401);
+ const S=require('./db.cjs'),db=S.open(tmp),n=t=>db.prepare('SELECT count(*) AS n FROM '+t).get().n;
+ assert.equal(n('FNJ_ERP_SMALL'),data.small.length+1);assert.equal(n('FNJ_ERP_LOG'),6);assert.equal(S.rev(db),6);
+ assert.equal(db.prepare("SELECT dev FROM FNJ_ERP_SMALL WHERE code=?").get(orig.code).dev,'진행 중');
+ assert.deepEqual(S.load(db),(await req('state',null,v)).state);db.close();
+ console.log('PASS: FNJ_ERP tables hold the saved state');
  console.log('PASS: seed, login, permissions, database, version conflict, proposals, approval, restore, board, hierarchy checks, comments, batch, members, logout');
  process.exit(0)
 })().catch(e=>{console.error(e);process.exit(1)});

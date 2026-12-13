@@ -1,1 +1,1 @@
-{"name":"fnj-erp-map","private":true,"type":"commonjs","scripts":{"start":"node server.cjs","build":"node build.cjs","test":"node test.cjs"},"engines":{"node":">=22.13"}}
+{"name":"fnj-erp-map","private":true,"type":"commonjs","scripts":{"start":"node server.cjs","db":"node db.cjs","build":"node build.cjs","test":"node test.cjs"},"engines":{"node":">=22.13"}}
