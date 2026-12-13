@@ -1,0 +1,25 @@
+# 로우 데이터 — 안내 파일만 올리고 나머지는 올리지 않음
+raw/**
+!raw/**/
+!raw/**/README.md
+!raw/**/.gitkeep
+
+# 엑셀·워드 잠금/임시 파일
+~$*
+*.tmp
+.~lock.*
+
+# ERP Map 서버 데이터(계정·이력이 든 SQLite)
+erp-map/data/
+
+# 만들어지는 파일
+viz/index_단독.html
+__pycache__/
+*.pyc
+
+# 개인 설정
+.claude/settings.local.json
+.env
+.DS_Store
+Thumbs.db
+desktop.ini

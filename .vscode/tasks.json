@@ -1,0 +1,11 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "분류표 → data 내보내기", "type": "shell", "command": "python scripts/export_data.py", "group": "build", "problemMatcher": [] },
+    { "label": "분류표 검사", "type": "shell", "command": "python scripts/check.py", "group": "test", "problemMatcher": [] },
+    { "label": "시각화 단독 사본 만들기", "type": "shell", "command": "python scripts/build_viz.py", "group": "build", "problemMatcher": [] },
+    { "label": "ERP Map 다시 만들기", "type": "shell", "command": "python scripts/build_erp_map.py", "group": "build", "problemMatcher": [] },
+    { "label": "ERP Map 서버 실행", "type": "shell", "command": "node server.cjs", "options": { "cwd": "${workspaceFolder}/erp-map" }, "isBackground": true, "problemMatcher": [] },
+    { "label": "전부(내보내기 → 검사 → 시각화 → ERP Map)", "dependsOrder": "sequence", "dependsOn": ["분류표 → data 내보내기", "분류표 검사", "시각화 단독 사본 만들기", "ERP Map 다시 만들기"], "group": { "kind": "build", "isDefault": true }, "problemMatcher": [] }
+  ]
+}

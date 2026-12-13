@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f2a43">
+<title>FNJ 통합ERP 분류체계 구조도</title>
+<meta name="claude:search" content="회사 업무 분류체계(대분류·중분류·세분류)를 선으로 연결된 구조도로 보여 주는 페이지입니다. 상자를 누르면 아래 단계가 펼쳐지고 오른쪽에 세부 설명이 나오며, 끌어서 이동하고 휠로 확대합니다. 엑셀 파일을 직접 읽어 바뀌면 자동으로 다시 그립니다. 조직도·마인드맵·ERP 메뉴 구조도와 비슷합니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light;--ink:#14202e;--ink2:#4a5868;--ink3:#8593a3;--line:#e3e8ee;--bg:#f3f5f8;--card:#fff;--navy:#0f2a43;--accent:#1f6feb;--chip:#eef2f6;--wire:#b9c4cf}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;height:100dvh}
+</style>
+</head>
+<body>
+<div class="app">
+<style>
+header{background:var(--navy);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700}
+.ver{background:#2c4a68;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.stats{display:flex;gap:12px;font-size:13px;color:#c9d6e3}
+.stats b{color:#fff;font-size:15px;margin-left:3px}
+.src{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#c9d6e3;flex-wrap:wrap}
+.live{display:inline-flex;align-items:center;gap:5px;background:#173a5c;border-radius:999px;padding:3px 10px}
+.live i{width:8px;height:8px;border-radius:50%;background:#8593a3}
+.live.on i{background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+.hbtn{border:1px solid #3d5f80;background:#1b3a58;color:#fff;border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12.5px}
+.hbtn:hover{background:#25496d}
+.flash{animation:fl 1.6s}
+@keyframes fl{0%{background:#3ddc84;color:#0f2a43}100%{}}
+</style>
+<header>
+  <h1>FNJ 통합ERP 분류체계 구조도</h1>
+  <span class="ver" id="ver">–</span>
+  <div class="stats"><span>대분류<b id="s1">–</b></span><span>중분류<b id="s2">–</b></span><span>세분류<b id="s3">–</b></span><span id="sf" style="color:#ffd479"></span></div>
+  <div class="src">
+    <span class="live" id="live"><i></i><span id="srcTxt">불러오는 중…</span></span>
+    <button class="hbtn" id="openX">엑셀 열기</button>
+    <input type="file" id="fileIn" accept=".xlsx,.xlsm" hidden>
+  </div>
+</header>
+
+<style>
+.bar{background:var(--card);border-bottom:1px solid var(--line);padding:8px 18px;display:flex;flex-direction:column;gap:7px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;background:var(--chip);border-radius:9px;padding:3px}
+.tabs button{border:0;background:transparent;padding:6px 13px;border-radius:7px;cursor:pointer;color:var(--ink2);font-weight:600}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.search{flex:1;min-width:170px;max-width:320px}
+.search input{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff}
+.f{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink2)}
+.f select{border:1px solid var(--line);border-radius:7px;padding:5px 6px;background:#fff;font-size:13px;color:var(--ink)}
+.f label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;cursor:pointer;font-size:12.5px}
+.btn:hover{background:var(--chip)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tf{display:none}
+@media (max-width:860px){.tf{display:inline-block}.filters{display:none}.filters.show{display:flex}header{padding:8px 12px}.bar{padding:8px 12px}.src{margin-left:0}}
+</style>
+<div class="bar">
+  <div class="row">
+    <div class="tabs" id="tabs">
+      <button data-v="diagram" class="on">구조도</button>
+      <button data-v="mind">마인드맵</button>
+      <button data-v="sunburst">원형</button>
+      <button data-v="list">목록</button>
+    </div>
+    <div class="search"><input id="q" type="search" placeholder="코드·이름·설명 검색 (예: 교구, TP-07)"></div>
+    <button class="btn tf" id="tf">필터 ▾</button>
+    <span class="f" id="exBtns"><button class="btn" id="exAll">모두 펼치기</button><button class="btn" id="coAll">모두 접기</button></span>
+  </div>
+  <div class="row filters" id="filters">
+    <span class="f">색<select id="color">
+      <option value="l1">대분류</option><option value="status">현재 상태</option><option value="erp">현재 ERP</option>
+      <option value="move">이관 방식</option><option value="stage">권장 단계</option>
+      <option value="국가">국가사업 쓰임</option><option value="CX">CX 쓰임</option><option value="일반">일반사업 쓰임</option>
+      <option value="ver">추가된 판</option></select></span>
+    <span class="f">사업 구분<select id="fbiz"><option value="">전체</option><option>국가</option><option>CX</option><option>일반</option></select><label><input type="checkbox" id="fcore">핵심(●)만</label></span>
+    <span class="f">교육 방식<select id="fmode"><option value="">전체</option><option value="온라인">온라인 관련</option><option value="오프라인">오프라인 관련</option></select></span>
+    <span class="f">현재 상태<select id="fstatus"><option value="">전체</option><option>운영 중</option><option>일부</option><option>신규</option></select></span>
+    <span class="f">현재 ERP<select id="ferp"><option value="">전체</option><option>있음·AI창구</option><option>있음</option><option>일부</option><option>없음</option></select></span>
+    <span class="f">이관<select id="fmove"><option value="">전체</option><option>유지</option><option>보강</option><option>흡수</option><option>연동</option><option>신규</option></select></span>
+    <span class="f">판<select id="fver"><option value="">전체</option><option value="new">추가된 것 전체</option></select></span>
+    <button class="btn" id="reset">초기화</button>
+  </div>
+  <div class="legend" id="legend"></div>
+</div>
+
+<style>
+main{display:grid;grid-template-columns:1fr 350px;min-height:0}
+#stage{position:relative;min-height:0;overflow:hidden;background:#fff}
+#stage.scroll{overflow:auto}
+#chart{width:100%;height:100%;display:none}
+#list{display:none;padding:10px 18px 40px}
+.empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--ink3)}
+/* 구조도 */
+#dg{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none;
+  background:radial-gradient(circle,#dfe5ec 1px,transparent 1.2px) 0 0/22px 22px,#fafbfd}
+#dg.grab{cursor:grabbing}
+#cv{position:absolute;left:0;top:0;transform-origin:0 0;padding:30px 40px 60px;width:max-content}
+.zoom{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.zoom button{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:17px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.zoom button.fit{font-size:11px}
+.hz{display:flex;align-items:center;gap:64px;position:relative;z-index:1}
+#wires{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+#wires path{fill:none;stroke:var(--wire);stroke-width:2;stroke-linejoin:round}
+#wires path.hot{stroke:#ffb020;stroke-width:3}
+.areas{display:flex;flex-direction:column;gap:34px}
+.arow{display:flex;align-items:flex-start;gap:56px}
+.l1row{display:flex;flex-wrap:wrap;gap:30px 16px;padding-top:18px;max-width:calc(4 * 196px + 3 * 16px)}
+.nd{cursor:pointer;border-radius:10px;transition:box-shadow .15s}
+.nd:hover{box-shadow:0 4px 14px rgba(15,42,67,.2)}
+.nd.sel{outline:3px solid #ffb020;outline-offset:2px}
+.root{background:var(--navy);color:#fff;padding:14px 22px;font-weight:800;font-size:19px;line-height:1.3;text-align:center}
+.root small{display:block;font-weight:500;font-size:12.5px;color:#b8c8d8;margin-top:4px}
+.area{background:#fff;border:2.5px solid;padding:10px 14px;font-weight:800;font-size:15px;border-radius:12px;width:122px;text-align:center;margin-top:18px}
+.area small{display:block;font-weight:500;color:var(--ink3);font-size:11.5px}
+.l1c{width:196px;display:flex;flex-direction:column;align-items:stretch}
+.l1b{color:#fff;padding:9px 11px;text-align:left}
+.l1b .cd{font-size:11px;font-weight:700;opacity:.85;display:flex;justify-content:space-between}
+.l1b .nm{font-size:15.5px;font-weight:800;line-height:1.25}
+.l1b .ct{font-size:11.5px;opacity:.9;margin-top:2px}
+.l1b .dist{background:rgba(255,255,255,.35)}
+.mids{position:relative;margin-top:10px;padding-left:16px}
+.mids::before{content:"";position:absolute;left:7px;top:-10px;bottom:16px;border-left:2px solid var(--wire)}
+.mid{position:relative;margin-top:7px;background:#fff;border:1px solid #d6dde5;border-left:4px solid;border-radius:8px;text-align:left;padding:6px 8px 6px 8px}
+.mid::before{content:"";position:absolute;left:-14px;top:15px;width:10px;border-top:2px solid var(--wire)}
+.mid .t{display:flex;gap:6px;align-items:baseline}
+.mid .cd{font-size:10.5px;color:var(--ink3);font-weight:700;flex:none}
+.mid .nm{font-weight:650;font-size:13px;flex:1}
+.mid .n{font-size:11px;color:var(--ink3);flex:none}
+.dist{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:6px;gap:1px}
+.dist i{flex:1}
+.lv{margin:6px 0 0;padding:0 0 0 10px;border-left:2px dotted #cfd7df}
+.lf{display:flex;gap:5px;align-items:flex-start;padding:3px 4px;border-radius:5px;font-size:12px;cursor:pointer}
+.lf:hover{background:#eef4fb}
+.lf.sel{background:#fff3d6}
+.lf .d{width:8px;height:8px;border-radius:50%;flex:none;margin-top:5px}
+.lf .cd{font-size:10px;color:var(--ink3);flex:none;margin-top:1px}
+.badge{font-size:10px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+mark{background:#ffe58a;color:inherit;border-radius:2px}
+/* 상세 */
+aside{border-left:1px solid var(--line);background:var(--card);overflow:auto;padding:16px 18px}
+.hint{color:var(--ink3);line-height:1.7}
+.d-path{font-size:12px;color:var(--ink3);margin-bottom:4px}
+.d-code{font-size:12px;font-weight:700;color:var(--accent)}
+.d-name{font-size:19px;font-weight:800;margin:2px 0 10px;line-height:1.35}
+.d-desc{color:var(--ink2);line-height:1.6;margin-bottom:12px}
+.d-grid{display:grid;grid-template-columns:86px 1fr;gap:7px 10px;font-size:13px;margin:0}
+.d-grid dt{color:var(--ink3)}.d-grid dd{margin:0;word-break:keep-all}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}
+.biz{display:flex;gap:6px;flex-wrap:wrap}.biz span{border-radius:6px;padding:2px 7px;font-size:12px;font-weight:600}
+.d-kids{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.d-kids h4{margin:0 0 6px;font-size:12.5px;color:var(--ink3);font-weight:600}
+.d-kids a{display:block;padding:4px 0;cursor:pointer;font-size:13px}
+.d-kids a:hover{color:var(--accent)}
+.d-kids a small{color:var(--ink3);margin-right:6px}
+.closeD{display:none}
+/* 목록 */
+.l1{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden;background:#fff}
+.l1>.h,.l2>.h{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-weight:700}
+.l2{border-top:1px solid var(--line)}.l2>.h{padding-left:30px;font-weight:600;background:#fafbfc}
+.l3{display:flex;gap:8px;padding:7px 12px 7px 50px;border-top:1px dashed #edf0f3;cursor:pointer}
+.l3:hover,.l2>.h:hover,.l1>.h:hover{background:#f2f6fb}
+.code{font-size:11.5px;color:var(--ink3);font-weight:600;min-width:64px}
+.cnt{margin-left:auto;font-weight:500;color:var(--ink3);font-size:12px}
+@media (max-width:860px){
+  main{grid-template-columns:1fr}
+  aside{position:fixed;left:0;right:0;bottom:0;max-height:62vh;border-left:0;border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.15);transform:translateY(105%);transition:transform .2s;z-index:10}
+  aside.show{transform:none}.closeD{display:block;margin-left:auto}
+  .l2>.h{padding-left:22px}.l3{padding-left:30px}
+}
+</style>
+<main>
+  <div id="stage">
+    <div id="dg"><div id="cv"></div>
+      <div class="zoom"><button id="zin" title="확대">+</button><button id="zout" title="축소">−</button><button class="fit" id="zfit" title="전체 보기">전체</button></div>
+    </div>
+    <div id="chart"></div>
+    <div id="list"></div>
+    <div class="empty" id="empty">조건에 맞는 항목이 없습니다.</div>
+  </div>
+  <aside id="detail"><div class="hint">
+    <b>상자를 누르면</b> 아래 단계가 펼쳐지고 여기에 세부 내용이 나옵니다.<br>
+    끌어서 옮기고, 휠(휴대폰은 두 손가락)로 확대·축소합니다.<br><br>
+    <b>중심</b> → <b>영역</b> → <b>대분류</b>(색 상자)가 선으로 이어집니다.<br>대분류를 누르면 <b>중분류</b>, 중분류를 누르면 <b>세분류</b>가 펼쳐집니다.<br>상자 아래 가는 색 막대는 세분류 구성(위 '색' 기준)입니다.<br><br>
+    오른쪽 위 초록 점이 깜빡이면 엑셀을 실시간으로 지켜보는 중입니다.</div></aside>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<script>
+{
+/* ===== 설정: NAS(Web Station)에 올릴 때 이 페이지와 같은 폴더의 엑셀 이름. 주소 뒤에 ?file=다른파일.xlsx 로 바꿀 수 있음 ===== */
+const CONFIG = { xlsx: '../taxonomy/FNJ_통합ERP_분류체계_v7.0.xlsx', pollSec: 15, followNewVersion: true };
+const EMBED = { name: /*__XLSX_NAME__*/"", b64: /*__XLSX_B64__*/"" };
+
+/* ---------- 색 ---------- */
+const L1C={MG:'#1f4e8c',FI:'#2f6db5',HR:'#4f8fd6',GA:'#6fa3dd',SD:'#c2571a',CR:'#e08236',CH:'#d6458b',PJ:'#0b6e5a',ED:'#13917a',TP:'#22a68d',CX:'#4f8a24',PD:'#6fa33a',DV:'#0e7c86',RD:'#2f95a8',SV:'#4fb3a6',GW:'#6b4fa8',KM:'#8a6cc4',AI:'#4f5a66',SY:'#7a8693'};
+const AREAC={'경영지원':'#2f6db5','영업·고객':'#d06a24','사업수행':'#13917a','협업·지식':'#7a5cb8','공통 기반':'#66717d'};
+const PAL={
+  status:{'운영 중':'#2e9e5b','일부':'#e3a21a','신규':'#9dbbe0'},
+  erp:{'있음·AI창구':'#6b4fa8','있음':'#2e9e5b','일부':'#e3a21a','없음':'#d3d9e0'},
+  move:{'유지':'#2e9e5b','보강':'#9ccc65','흡수':'#3f77b5','연동':'#13a1b0','신규':'#e8873a'},
+  stage:{'1단계 통합':'#0f2a43','2단계 핵심':'#3f77b5','3단계 확장':'#a9c4e2'},
+  ver:{'v3.0':'#e5b400','v4.0':'#26a65b','v5.0':'#3d8fe0','v6.0':'#8e6cc9','v7.0':'#e0609d','':'#d5dbe2'}
+};
+const BIZC={국가:'#1f6feb',CX:'#e07a1f',일반:'#2e9e5b'};
+const FILLV={FFF2CC:'v3.0',E2EFDA:'v4.0',DDEBF7:'v5.0',E4DFEC:'v6.0',FCE4EC:'v7.0'};
+const lighten=(h,a)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r+(255-r)*a);g=Math.round(g+(255-g)*a);b=Math.round(b+(255-b)*a);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)};
+const esc=s=>(s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const mobile=()=>innerWidth<860;
+
+let DATA=null, INDEX={};
+const S={view:'diagram',color:'l1',q:'',fbiz:'',fcore:false,fmode:'',fstatus:'',ferp:'',fmove:'',fver:'',open:new Set(),sel:null,tf:{x:0,y:0,k:1},fitted:false};
+
+/* ---------- 엑셀 읽기 ---------- */
+function sheetRows(ws){ // 4행 머리글, 5행부터 자료 → [{머리글:값, _code_fill}]
+  const ref=XLSX.utils.decode_range(ws['!ref']); const hdr={};
+  for(let c=ref.s.c;c<=ref.e.c;c++){const v=ws[XLSX.utils.encode_cell({r:3,c})];if(v&&v.v!=null)hdr[c]=String(v.v).split('\n')[0].replace('●','').trim();}
+  const out=[];
+  for(let r=4;r<=ref.e.r;r++){
+    const a=ws[XLSX.utils.encode_cell({r,c:0})]; if(!a||!a.v) continue;
+    const o={}; for(const c in hdr){const v=ws[XLSX.utils.encode_cell({r,c:+c})]; o[hdr[c]]=v&&v.v!=null?String(v.v).trim():'';}
+    const rgb=a.s&&a.s.fgColor&&a.s.fgColor.rgb; o._ver=rgb?(FILLV[rgb.slice(-6).toUpperCase()]||''):'';
+    out.push(o);
+  } return out;
+}
+function parseWorkbook(buf,name){
+  const wb=XLSX.read(buf,{type:'array',cellStyles:true});
+  const need=['대분류','중분류','전체 분류표']; for(const n of need) if(!wb.Sheets[n]) throw new Error(`'${n}' 시트가 없습니다`);
+  const L1={}, order=[];
+  for(const r of sheetRows(wb.Sheets['대분류'])){L1[r['코드']]={lv:1,code:r['코드'],area:r['영역'],name:r['대분류'],desc:r['하는 일'],children:[],_m:{}};order.push(r['코드']);}
+  for(const r of sheetRows(wb.Sheets['중분류'])){
+    const p=L1[r['코드'].split('-')[0]]; if(!p) continue;
+    const m={lv:2,code:r['코드'],name:r['중분류'],desc:r['하는 일'],group:r['적용 사업군'],status:r['현재 상태'],where:r['지금 처리하는 곳'],stage:r['권장 단계'],erp:r['현재 ERP'],move:r['이관 방식'],basis:r['운영 근거'],ver:r._ver,children:[]};
+    p.children.push(m); p._m[m.code]=m;
+  }
+  const errs=[];
+  for(const r of sheetRows(wb.Sheets['전체 분류표'])){
+    const code=r['코드'], p=L1[code.split('-')[0]], m=p&&p._m[code.split('-').slice(0,2).join('-')];
+    if(!m){errs.push(code);continue;}
+    m.children.push({lv:3,code,name:r['세분류'],desc:r['설명'],group:r['적용 사업군'],status:r['현재 상태'],where:r['지금 처리하는 곳'],stage:r['권장 단계'],note:r['비고'],
+      biz:{국가:r['국가사업'],CX:r['CX'],일반:r['일반사업']},mode:r['교육 방식'],menu:r['사업별 메뉴'],erp:r['현재 ERP'],move:r['이관 방식'],basis:r['운영 근거'],ask:r['현장 요청'],ver:r._ver});
+  }
+  const tree=order.map(k=>L1[k]); tree.forEach(t=>delete t._m);
+  const vm=(name||'').match(/v(\d+\.\d+)/);
+  const n2=tree.reduce((a,b)=>a+b.children.length,0), n3=tree.reduce((a,b)=>a+b.children.reduce((x,y)=>x+y.children.length,0),0);
+  return {version:vm?'v'+vm[1]:'', tree, counts:{l1:tree.length,l2:n2,l3:n3}, errs};
+}
+function setData(d,srcLabel,changed){
+  DATA=d; INDEX={};
+  d.tree.forEach(a=>{INDEX[a.code]={n:a};a.children.forEach(b=>{INDEX[b.code]={n:b,p:a};b.children.forEach(c=>INDEX[c.code]={n:c,p:b,pp:a})})});
+  $('ver').textContent=d.version||'–'; $('s1').textContent=d.counts.l1; $('s2').textContent=d.counts.l2; $('s3').textContent=d.counts.l3;
+  const vs=[...new Set(d.tree.flatMap(a=>a.children.flatMap(b=>b.children.map(c=>c.ver))).filter(Boolean))].sort();
+  $('fver').innerHTML='<option value="">전체</option><option value="new">추가된 것 전체</option>'+vs.map(v=>`<option value="${v}">${v} 추가</option>`).join('');
+  $('fver').value=S.fver&&(S.fver==='new'||vs.includes(S.fver))?S.fver:'';
+  $('srcTxt').textContent=srcLabel;
+  if(changed){$('live').classList.remove('flash');void $('live').offsetWidth;$('live').classList.add('flash');}
+  if(d.errs.length) console.warn('상위 중분류가 없는 세분류:',d.errs);
+  if(S.sel&&!INDEX[S.sel]) S.sel=null;
+  render(); if(S.sel) showDetail(S.sel,true);
+}
+const now=()=>new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+/* 1) 같은 서버 폴더의 엑셀을 주기적으로 확인 (NAS·웹서버) */
+const params=new URLSearchParams(location.search);
+let url=params.get('file')||CONFIG.xlsx, stamp='', pollT=null;
+async function head(u){try{const r=await fetch(u,{method:'HEAD',cache:'no-store'});if(!r.ok)return null;return (r.headers.get('last-modified')||'')+'|'+(r.headers.get('etag')||'')+'|'+(r.headers.get('content-length')||'');}catch(e){return null}}
+async function loadUrl(u,changed){
+  const r=await fetch(u+(u.includes('?')?'&':'?')+'_='+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error(r.status);
+  const buf=await r.arrayBuffer(); const name=decodeURIComponent(u.split('/').pop());
+  setData(parseWorkbook(buf,name),`${name} · ${now()} 읽음 · ${CONFIG.pollSec}초마다 확인`,changed); $('live').classList.add('on');
+}
+function nextNames(u){const m=u.match(/v(\d+)\.(\d+)/);if(!m)return[];const a=+m[1],b=+m[2];return[u.replace(m[0],`v${a+1}.0`),u.replace(m[0],`v${a}.${b+1}`)]}
+async function poll(){
+  try{
+    if(CONFIG.followNewVersion){ for(const n of nextNames(url)){ if(await head(n)){ url=n; stamp=await head(n); await loadUrl(n,true); return; } } }
+    const h=await head(url); if(h&&h!==stamp){stamp=h;await loadUrl(url,true);}
+    else if(h) $('srcTxt').textContent=$('srcTxt').textContent.replace(/· .* 확인|· \d\d:\d\d:\d\d.*$/,`· ${now()} 확인함`);
+  }catch(e){console.warn(e)}
+}
+async function startServer(){
+  if(!/^https?:/.test(location.protocol)) return false;
+  try{ stamp=await head(url)||''; await loadUrl(url,false); }catch(e){ return false; }
+  pollT=setInterval(poll,CONFIG.pollSec*1000); return true;
+}
+/* 2) 내 PC의 엑셀 파일을 직접 지켜보기 (크롬·엣지) / 그 밖은 한 번 읽기 */
+let fileWatch=null;
+async function readFile(f,changed,watching){setData(parseWorkbook(await f.arrayBuffer(),f.name),`${f.name} · ${now()} 읽음`+(watching?' · 저장하면 바로 반영':' (한 번 읽음)'),changed);}
+$('openX').onclick=async()=>{
+  if(window.showOpenFilePicker){
+    try{const [h]=await showOpenFilePicker({types:[{description:'엑셀',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','.xlsm']}}]});
+      clearInterval(pollT);clearInterval(fileWatch); let f=await h.getFile(), last=f.lastModified; await readFile(f,true,true); $('live').classList.add('on');
+      fileWatch=setInterval(async()=>{try{const g=await h.getFile(); if(g.lastModified!==last){last=g.lastModified; await readFile(g,true,true);}}catch(e){}},2000);
+      return;}catch(e){ if(e.name==='AbortError') return; }
+  }
+  $('fileIn').click();
+};
+$('fileIn').onchange=async e=>{const f=e.target.files[0]; if(!f) return; clearInterval(pollT);clearInterval(fileWatch);$('live').classList.remove('on'); try{await readFile(f,true,false);}catch(err){alertBox(err)} e.target.value='';};
+function alertBox(err){$('srcTxt').textContent='읽기 실패: '+err.message;}
+/* 3) 페이지에 넣어 둔 엑셀(기본값) */
+function loadEmbed(){
+  if(!EMBED.b64){$('srcTxt').textContent='엑셀 열기를 눌러 파일을 고르세요';return;}
+  const bin=atob(EMBED.b64), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  setData(parseWorkbook(u8.buffer,EMBED.name),`${EMBED.name} (페이지에 넣어 둔 사본)`,false);
+}
+
+/* ---------- 거르기 ---------- */
+const nz=s=>(s||'').toLowerCase();
+function pass(l,m,a){
+  if(S.fbiz){const v=l.biz[S.fbiz];if(S.fcore?v!=='●':!v)return false}else if(S.fcore&&!Object.values(l.biz).includes('●'))return false;
+  if(S.fmode&&!(l.mode===S.fmode||l.mode==='온·오프라인'))return false;
+  if(S.fstatus&&l.status!==S.fstatus)return false;
+  if(S.ferp&&l.erp!==S.ferp)return false;
+  if(S.fmove&&l.move!==S.fmove)return false;
+  if(S.fver&&(S.fver==='new'?!l.ver:l.ver!==S.fver))return false;
+  if(S.q){const q=nz(S.q);if(![l.code,l.name,l.desc,l.where,l.menu,m.code,m.name,a.code,a.name].map(nz).join(' ').includes(q))return false}
+  return true;
+}
+const filtering=()=>!!(S.q||S.fbiz||S.fcore||S.fmode||S.fstatus||S.ferp||S.fmove||S.fver);
+function filtered(){return DATA.tree.map(a=>({...a,children:a.children.map(m=>({...m,children:m.children.filter(l=>pass(l,m,a))})).filter(m=>m.children.length)})).filter(a=>a.children.length)}
+function leafColor(a,l){
+  if(S.color==='l1')return L1C[a];
+  if(BIZC[S.color]){const v=l.biz[S.color]||'',b=BIZC[S.color];return v==='●'?b:v==='○'?lighten(b,.6):'#e1e6ec'}
+  return (PAL[S.color]||{})[l[S.color]||'']||'#d5dbe2';
+}
+function legend(){
+  const it=(c,t)=>`<span><i style="background:${c}"></i>${esc(t)}</span>`;
+  if(S.color==='l1')return Object.entries(AREAC).map(([k,v])=>it(v,k+' 영역')).join('');
+  if(BIZC[S.color]){const b=BIZC[S.color];return it(b,'● 핵심')+it(lighten(b,.6),'○ 함께 씀')+it('#e1e6ec','쓰지 않음')}
+  return Object.entries(PAL[S.color]).map(([k,v])=>it(v,k||'처음부터 있던 항목')).join('');
+}
+const hl=s=>{s=esc(s);if(!S.q)return s;return s.replace(new RegExp(S.q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark>${m}</mark>`)};
+const vb=v=>v?`<span class="badge" style="background:${lighten(PAL.ver[v]||'#999',.75)};color:${PAL.ver[v]||'#555'}">${v}</span>`:'';
+
+/* ---------- 상세 ---------- */
+function showDetail(code,quiet){
+  const e=INDEX[code]; if(!e) return; const n=e.n, d=$('detail'); S.sel=code;
+  document.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));
+  document.querySelectorAll(`[data-c="${code}"]`).forEach(x=>x.classList.add('sel'));
+  const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
+  const pill=(p,v)=>v?`<span class="pill" style="background:${lighten((PAL[p]||{})[v]||'#999',.72)}">${esc(v)}</span>`:'';
+  let h='<button class="btn closeD" id="closeD">닫기 ✕</button>';
+  const kids=(arr,t)=>`<div class="d-kids"><h4>${t}</h4>${arr.map(c=>`<a data-go="${c.code}"><small>${c.code}</small>${esc(c.name)} ${vb(c.ver)}${c.children?`<small style="float:right">${c.children.length}</small>`:''}</a>`).join('')}</div>`;
+  if(n.lv===1){
+    h+=`<div class="d-path">${esc(n.area)} 영역</div><div class="d-code">${n.code}</div><div class="d-name">${esc(n.name)}</div><div class="d-desc">${esc(n.desc)}</div>
+      <dl class="d-grid">${row('중분류',n.children.length+'개')}${row('세분류',n.children.reduce((a,b)=>a+b.children.length,0)+'개')}</dl>${kids(n.children,'중분류')}`;
+  }else if(n.lv===2){
+    h+=`<div class="d-path">${esc(e.p.area)} › ${esc(e.p.name)}</div><div class="d-code">${n.code} ${vb(n.ver)}</div><div class="d-name">${esc(n.name)}</div><div class="d-desc">${esc(n.desc)}</div>
+      <dl class="d-grid">${row('현재 상태',pill('status',n.status))}${row('현재 ERP',pill('erp',n.erp))}${row('이관 방식',pill('move',n.move))}${row('권장 단계',esc(n.stage))}${row('지금 처리',esc(n.where))}${row('적용 사업군',esc(n.group))}${row('운영 근거',esc(n.basis))}</dl>${kids(n.children,`세분류 ${n.children.length}개`)}`;
+  }else{
+    const bz=['국가','CX','일반'].map(k=>{const v=n.biz[k]||'',b=BIZC[k];return `<span style="background:${v==='●'?b:v==='○'?lighten(b,.75):'#f0f2f5'};color:${v==='●'?'#fff':v?b:'#aab3bd'}">${k} ${v||'–'}</span>`}).join('');
+    h+=`<div class="d-path">${esc(e.pp.name)} › ${esc(e.p.name)}</div><div class="d-code">${n.code} ${vb(n.ver)}</div><div class="d-name">${esc(n.name)}</div><div class="d-desc">${esc(n.desc)}</div>
+      <dl class="d-grid">${row('사업 구분',`<span class="biz">${bz}</span>`)}${row('현재 상태',pill('status',n.status))}${row('현재 ERP',pill('erp',n.erp))}${row('이관 방식',pill('move',n.move))}
+      ${row('권장 단계',esc(n.stage))}${row('교육 방식',esc(n.mode))}${row('사업별 메뉴',esc(n.menu))}${row('지금 처리',esc(n.where))}${row('적용 사업군',esc(n.group))}${row('운영 근거',esc(n.basis))}${row('현장 요청',esc(n.ask))}${row('비고',esc(n.note))}</dl>
+      <div class="d-kids"><h4>같은 중분류</h4>${e.p.children.map(c=>`<a data-go="${c.code}"><small>${c.code}</small>${esc(c.name)}</a>`).join('')}</div>`;
+  }
+  if(S.view==='diagram') drawWires();
+  d.innerHTML=h; if(!quiet){d.classList.add('show');d.scrollTop=0;}
+  const cb=$('closeD'); if(cb) cb.onclick=()=>d.classList.remove('show');
+  d.querySelectorAll('[data-go]').forEach(a=>a.onclick=()=>{const c=a.dataset.go;const x=INDEX[c];
+    if(x.n.lv===2){S.open.add(c);S.open.add('L:'+x.p.code);} if(x.n.lv===3){S.open.add(x.p.code);S.open.add('L:'+x.pp.code);} if(x.n.lv===1)S.open.add('L:'+c); render(); showDetail(c); if(S.view==='diagram') focusNode(c);});
+}
+
+/* ---------- 구조도 ---------- */
+function distBar(a,leaves){return S.color==='l1'?'':`<div class="dist">${leaves.map(l=>`<i style="background:${leafColor(a.code,l)}"></i>`).join('')}</div>`}
+function renderDiagram(tree){
+  const auto=filtering(), areas=[];
+  tree.forEach(a=>{let g=areas.find(x=>x.name===a.area); if(!g){g={name:a.area,items:[]};areas.push(g)} g.items.push(a)});
+  const n2=tree.reduce((s,a)=>s+a.children.length,0), n3=tree.reduce((s,a)=>s+a.children.reduce((x,m)=>x+m.children.length,0),0);
+  const midHTML=(a,m)=>{const op=auto||S.open.has(m.code);
+    return `<div class="mid nd" data-c="${m.code}" data-k="mid" style="border-left-color:${L1C[a.code]}">
+      <div class="t"><span class="cd">${m.code}</span><span class="nm">${hl(m.name)}${vb(m.ver)}</span><span class="n">${op?'▾':'▸'} ${m.children.length}</span></div>${distBar(a,m.children)}
+      ${op?`<div class="lv">${m.children.map(l=>`<div class="lf" data-c="${l.code}" data-k="leaf"><span class="d" style="background:${leafColor(a.code,l)}"></span><span class="cd">${l.code.split('-')[2]}</span><span>${hl(l.name)}${vb(l.ver)}</span></div>`).join('')}</div>`:''}</div>`};
+  const l1HTML=a=>{const leaves=a.children.flatMap(m=>m.children), op=auto||S.open.has('L:'+a.code);
+    return `<div class="l1c"><div class="l1b nd" data-c="${a.code}" data-k="l1" style="background:${L1C[a.code]}">
+      <div class="cd"><span>${a.code}</span><span>${op?'▾':'▸'}</span></div><div class="nm">${hl(a.name)}</div><div class="ct">중분류 ${a.children.length} · 세분류 ${leaves.length}</div>${distBar(a,leaves)}</div>
+      ${op?`<div class="mids">${a.children.map(m=>midHTML(a,m)).join('')}</div>`:''}</div>`};
+  $('cv').innerHTML=`<svg id="wires"></svg><div class="hz"><div class="root nd" data-k="root" id="nRoot">FNJ 통합ERP<br>분류체계 ${esc(DATA.version)}<small>대분류 ${tree.length} · 중분류 ${n2}<br>세분류 ${n3}</small></div>
+    <div class="areas">${areas.map((g,i)=>`<div class="arow"><div class="area nd" data-k="area" data-i="${i}" style="border-color:${AREAC[g.name]||'#888'};color:${AREAC[g.name]||'#333'}">${esc(g.name)}<small>대분류 ${g.items.length}</small></div>
+      <div class="l1row">${g.items.map(l1HTML).join('')}</div></div>`).join('')}</div></div>`;
+  drawWires();
+  if(!S.fitted){fit();S.fitted=true;} else applyTf();
+  if(S.sel) document.querySelectorAll(`[data-c="${S.sel}"]`).forEach(x=>x.classList.add('sel'));
+}
+function rect(el){let x=0,y=0,n=el;while(n&&n!==cv){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent;}return{x,y,w:el.offsetWidth,h:el.offsetHeight}}
+function drawWires(){
+  const svg=$('wires'); if(!svg) return; const R=6, out=[];
+  const hot=new Set(); if(S.sel&&INDEX[S.sel]){const e=INDEX[S.sel]; const l1=e.n.lv===1?e.n:e.n.lv===2?e.p:e.pp; hot.add(l1.code); hot.add('A:'+l1.area);}
+  const root=rect($('nRoot')); const rx=root.x+root.w, ry=root.y+root.h/2, bx=rx+32;
+  const areaEls=[...cv.querySelectorAll('.area')];
+  const ays=areaEls.map(el=>{const r=rect(el);return{r,y:r.y+r.h/2,name:el.firstChild.textContent}});
+  out.push(`<path d="M${rx},${ry}H${bx}"/>`);
+  ays.forEach(a=>out.push(`<path class="${hot.has('A:'+a.name)?'hot':''}" d="M${bx},${ry}V${a.y}H${a.r.x}"/>`));
+  areaEls.forEach(el=>{const ar=rect(el), ax=ar.x+ar.w, ay=ar.y+ar.h/2, vx=ax+26; const name=el.firstChild.textContent;
+    const heads=[...el.nextElementSibling.querySelectorAll('.l1b')].map(h=>({r:rect(h),c:h.dataset.c}));
+    const lines={}; heads.forEach(h=>{(lines[h.r.y]=lines[h.r.y]||[]).push(h)});
+    let first=true;
+    Object.keys(lines).map(Number).sort((a,b)=>a-b).forEach(y=>{const hs=lines[y], by=y-15, last=hs[hs.length-1].r;
+      const isHot=hs.some(h=>hot.has(h.c));
+      const hc=isHot?'hot':'';
+      out.push(`<path class="${hc}" d="M${ax},${ay}H${vx}V${by}H${isHot?Math.max(...hs.filter(h=>hot.has(h.c)).map(h=>h.r.x+h.r.w/2)):vx}"/>`);
+      out.push(`<path d="M${vx},${by}H${last.x+last.w/2}"/>`);
+      hs.forEach(h=>out.push(`<path class="${hot.has(h.c)?'hot':''}" d="M${h.r.x+h.r.w/2},${by}V${h.r.y}"/>`));
+      first=false;});
+  });
+  const W=cv.scrollWidth,H=cv.scrollHeight; svg.setAttribute('width',W); svg.setAttribute('height',H); out.sort((a,b)=>a.includes('"hot"')-b.includes('"hot"')); svg.innerHTML=out.join('');
+}
+/* 확대·이동 */
+const dg=$('dg'), cv=$('cv');
+function applyTf(){const t=S.tf; cv.style.transform=`translate(${t.x}px,${t.y}px) scale(${t.k})`;}
+function fit(){const W=dg.clientWidth,H=dg.clientHeight,w=cv.offsetWidth,h=cv.offsetHeight; if(!w||!W) return;
+  const k=Math.max(.12,Math.min(1,Math.min(W/w,H/h)*.97)); S.tf={k,x:(W-w*k)/2,y:Math.max(8,(H-h*k)/2)}; applyTf();}
+function zoomAt(f,mx,my){const t=S.tf,k=Math.max(.12,Math.min(2.5,t.k*f)); t.x=mx-(mx-t.x)*(k/t.k); t.y=my-(my-t.y)*(k/t.k); t.k=k; applyTf();}
+function focusNode(code){const el=cv.querySelector(`[data-c="${code}"]`); if(!el) return; const t=S.tf; if(t.k<.8){t.k=.9;}
+  let x=0,y=0,n=el; while(n&&n!==cv){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent;}
+  t.x=dg.clientWidth/2-(x+el.offsetWidth/2)*t.k; t.y=dg.clientHeight/3-(y)*t.k; cv.style.transition='transform .35s'; applyTf(); setTimeout(()=>cv.style.transition='',380);}
+dg.addEventListener('wheel',e=>{e.preventDefault();const r=dg.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const P=new Map(); let moved=0, pinch0=0;
+dg.addEventListener('pointerdown',e=>{if(e.target.closest('.zoom'))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
+  if(P.size===2){const [a,b]=[...P.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);} dg.classList.add('grab');});
+dg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(P.size===1){moved+=Math.abs(dx)+Math.abs(dy);if(moved>4){if(!dg.hasPointerCapture(e.pointerId))dg.setPointerCapture(e.pointerId);S.tf.x+=dx;S.tf.y+=dy;applyTf();}}
+  p.x=e.clientX;p.y=e.clientY;
+  if(P.size===2){const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y),r=dg.getBoundingClientRect();if(pinch0){zoomAt(d/pinch0,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);moved+=99;}pinch0=d;}});
+const up=e=>{P.delete(e.pointerId);if(P.size<2)pinch0=0;if(!P.size)dg.classList.remove('grab');};
+dg.addEventListener('pointerup',up);dg.addEventListener('pointercancel',up);
+dg.addEventListener('click',e=>{
+  if(moved>6) return; const nd=e.target.closest('[data-k]'); if(!nd) return; e.stopPropagation();
+  const k=nd.dataset.k, c=nd.dataset.c;
+  if(k==='leaf'){showDetail(c);return;}
+  if(k==='mid'||k==='l1'){const t=k==='l1'?'L:'+c:c; S.open.has(t)?S.open.delete(t):S.open.add(t); S.sel=c; renderDiagram(filtered()); showDetail(c,mobile()); drawWires(); return;}
+  if(k==='root'||k==='area'){fit();}
+  if(k==='leaf') return;
+},true);
+$('zin').onclick=()=>zoomAt(1.25,dg.clientWidth/2,dg.clientHeight/2);
+$('zout').onclick=()=>zoomAt(.8,dg.clientWidth/2,dg.clientHeight/2);
+$('zfit').onclick=fit;
+
+/* ---------- 마인드맵·원형 (ECharts) ---------- */
+let chart=null;
+function ch(){if(!chart){chart=echarts.init($('chart'));chart.on('click',p=>{const c=p.data&&p.data.code;if(!c)return;
+  if(S.view==='mind'&&INDEX[c].n.lv<3){S.open.has(c)?S.open.delete(c):S.open.add(c);renderMind(filtered());if(mobile())return;}showDetail(c);});
+  addEventListener('resize',()=>chart&&chart.resize());}return chart}
+const tip={confine:true,formatter:p=>{const e=INDEX[p.data&&p.data.code];return e?`<b>${esc(e.n.code)} ${esc(e.n.name)}</b><br>${esc(e.n.desc||'')}`:esc(p.name)}};
+function renderMind(tree){
+  const auto=filtering(), st=$('stage'), el=$('chart');
+  const nodes=tree.map(a=>({name:`${a.code}  ${a.name}`,code:a.code,collapsed:!(auto||S.open.has(a.code)),symbolSize:12,itemStyle:{color:L1C[a.code]},label:{fontWeight:700},
+    children:a.children.map(m=>({name:`${m.code}  ${m.name} (${m.children.length})`,code:m.code,collapsed:!(auto||S.open.has(m.code)),symbolSize:9,itemStyle:{color:lighten(L1C[a.code],.35),borderColor:L1C[a.code]},
+      children:m.children.map(l=>({name:`${l.code}  ${l.name}`,code:l.code,symbolSize:8,itemStyle:{color:leafColor(a.code,l),borderColor:leafColor(a.code,l)}}))}))}));
+  const rows=ns=>ns.reduce((s,x)=>s+(x.children&&!x.collapsed?rows(x.children):1),0);
+  el.style.height=Math.max(st.clientHeight,rows(nodes)*22+60)+'px'; el.style.width=Math.max(st.clientWidth,1000)+'px'; ch().resize();
+  ch().setOption({tooltip:tip,series:[{type:'tree',data:[{name:`FNJ 통합ERP ${DATA.version}`,itemStyle:{color:'#0f2a43'},symbolSize:14,label:{fontWeight:800,fontSize:13,position:'left',align:'right'},children:nodes}],
+    top:20,bottom:20,left:150,right:300,orient:'LR',expandAndCollapse:false,
+    label:{position:'right',align:'left',verticalAlign:'middle',fontSize:12,backgroundColor:'rgba(255,255,255,.92)',padding:[2,4],borderRadius:3},
+    lineStyle:{color:'#c6d0da',width:1.3,curveness:.5},emphasis:{focus:'descendant'},animationDurationUpdate:400}]},true);
+}
+function renderSun(tree){
+  const el=$('chart'); el.style.height='100%'; el.style.width='100%'; ch().resize();
+  ch().setOption({tooltip:tip,series:[{type:'sunburst',radius:['12%','96%'],sort:null,nodeClick:'rootToNode',itemStyle:{borderColor:'#fff',borderWidth:1},emphasis:{focus:'ancestor'},label:{fontSize:11,color:'#fff',minAngle:4},
+    data:tree.map(a=>({name:a.name,code:a.code,itemStyle:{color:L1C[a.code]},children:a.children.map(m=>({name:m.name,code:m.code,itemStyle:{color:S.color==='l1'?lighten(L1C[a.code],.35):'#c3cbd4'},
+      children:m.children.map(l=>({name:l.name,code:l.code,value:1,itemStyle:{color:leafColor(a.code,l)}}))}))})),
+    levels:[{},{r0:'12%',r:'40%',label:{rotate:'radial',fontSize:12,fontWeight:700,overflow:'truncate',width:120}},{r0:'40%',r:'68%',label:{rotate:'radial',fontSize:10.5,overflow:'truncate',width:105}},
+      {r0:'68%',r:'96%',label:{rotate:'radial',fontSize:9.5,color:'#14202e',overflow:'truncate',width:100},itemStyle:{borderWidth:.5}}]}]},true);
+}
+
+/* ---------- 목록 ---------- */
+function renderList(tree){
+  const auto=filtering();
+  $('list').innerHTML=tree.map(a=>{const o1=auto||S.open.has('L:'+a.code);
+    return `<div class="l1"><div class="h" data-t="L:${a.code}" data-c="${a.code}"><span style="width:10px;height:22px;border-radius:3px;background:${L1C[a.code]}"></span><span class="code">${a.code}</span>${hl(a.name)}<span class="cnt">${a.children.length} · ${a.children.reduce((s,m)=>s+m.children.length,0)}</span></div>
+    ${o1?a.children.map(m=>{const o2=auto||S.open.has(m.code);return `<div class="l2"><div class="h" data-t="${m.code}" data-c="${m.code}"><span class="code">${m.code}</span>${hl(m.name)}${vb(m.ver)}<span class="cnt">${m.children.length}</span></div>
+      ${o2?m.children.map(l=>`<div class="l3" data-c="${l.code}"><span class="code">${l.code}</span><span style="flex:1">${hl(l.name)}${vb(l.ver)}</span><span style="width:10px;height:10px;border-radius:3px;margin-top:4px;background:${leafColor(a.code,l)}"></span></div>`).join(''):''}</div>`}).join(''):''}</div>`}).join('');
+  $('list').querySelectorAll('[data-t]').forEach(h=>h.onclick=()=>{const t=h.dataset.t;S.open.has(t)?S.open.delete(t):S.open.add(t);renderList(filtered());if(!mobile())showDetail(h.dataset.c);});
+  $('list').querySelectorAll('.l3').forEach(r=>r.onclick=()=>showDetail(r.dataset.c));
+}
+
+/* ---------- 그리기 ---------- */
+function render(){
+  if(!DATA) return;
+  const tree=filtered(), n3=tree.reduce((s,a)=>s+a.children.reduce((x,m)=>x+m.children.length,0),0);
+  $('sf').textContent=filtering()?`조건에 맞는 세분류 ${n3}개`:'';
+  $('legend').innerHTML=legend();
+  $('empty').style.display=tree.length?'none':'flex';
+  const v=S.view; $('dg').style.display=v==='diagram'?'block':'none'; $('chart').style.display=(v==='mind'||v==='sunburst')?'block':'none'; $('list').style.display=v==='list'?'block':'none';
+  $('stage').classList.toggle('scroll',v!=='diagram'); $('exBtns').style.display=v==='sunburst'?'none':'flex';
+  if(!tree.length){if(chart)chart.clear();$('cv').innerHTML='';$('list').innerHTML='';return;}
+  ({diagram:renderDiagram,mind:renderMind,sunburst:renderSun,list:renderList})[v](tree);
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));S.view=b.dataset.v;$('stage').scrollTop=0;render();});
+let qt; $('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{S.q=e.target.value.trim();render()},180)};
+['color','fbiz','fmode','fstatus','ferp','fmove','fver'].forEach(id=>$(id).onchange=e=>{S[id]=e.target.value;render()});
+$('fcore').onchange=e=>{S.fcore=e.target.checked;render()};
+$('reset').onclick=()=>{Object.assign(S,{q:'',fbiz:'',fcore:false,fmode:'',fstatus:'',ferp:'',fmove:'',fver:''});['q','fbiz','fmode','fstatus','ferp','fmove','fver'].forEach(i=>$(i).value='');$('fcore').checked=false;render();};
+$('tf').onclick=()=>$('filters').classList.toggle('show');
+$('exAll').onclick=()=>{DATA.tree.forEach(a=>{S.open.add(a.code);S.open.add('L:'+a.code);a.children.forEach(m=>S.open.add(m.code))});render();};
+$('coAll').onclick=()=>{S.open.clear();render();if(S.view==='diagram')fit();};
+addEventListener('resize',()=>{if(S.view==='diagram'&&DATA)applyTf()});
+
+(async()=>{ if(!(await startServer())) loadEmbed(); if(document.fonts) document.fonts.ready.then(()=>{if(S.view==='diagram'&&DATA){drawWires();}}); })();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python scripts/export_data.py*)",
+      "Bash(python scripts/check.py*)",
+      "Bash(python scripts/build_viz.py*)",
+      "Bash(python scripts/build_erp_map.py*)",
+      "Bash(python scripts/make_design_docs.py*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)"
+    ],
+    "deny": [
+      "Read(./raw/_민감/**)",
+      "Read(./erp-map/data/**)",
+      "Edit(./raw/**)",
+      "Bash(git add raw/*)",
+      "Bash(git push --force*)"
+    ]
+  }
+}
