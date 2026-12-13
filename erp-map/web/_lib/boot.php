@@ -11,7 +11,7 @@ function host_ok(){global $CFG;return in_array(strtolower(isset($_SERVER['HTTP_H
 function security_headers(){
   header('Cache-Control: no-store');
   header('X-Content-Type-Options: nosniff');
-  header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; frame-src 'self'; frame-ancestors 'none'; form-action 'self'");
   header('Referrer-Policy: same-origin');
 }
 function setup_cookie_ok(){

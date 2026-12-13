@@ -37,9 +37,17 @@ const server=createServer(async(req,res)=>{
  const cookie=(key,ttl)=>res.setHeader('Set-Cookie','fnj_session='+key+'; SameSite=Strict; Path=/; HttpOnly; Max-Age='+ttl+(external?'; Secure':''));
  res.setHeader('Cache-Control','no-store');
  res.setHeader('X-Content-Type-Options','nosniff');
- res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+ res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; frame-src 'self'; frame-ancestors 'none'; form-action 'self'");
  if(!local&&!external)return fail('등록된 서버 주소가 아닙니다.',403);
  if(url.pathname==='/'&&req.method==='GET'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
+ // 시각화 탭: 로그인한 사람에게만 viz 단독 사본(엑셀을 넣어 둔 구조도)을 줌. 그림 도구(ECharts·SheetJS)와 글꼴은 CDN에서 받음
+ if(url.pathname==='/viz'&&req.method==='GET'){
+  if(!me){res.writeHead(401,{'Content-Type':'text/plain; charset=utf-8'});return res.end('로그인한 뒤 볼 수 있습니다.')}
+  const file=path.join(__dirname,'..','viz','index_단독.html');
+  if(!fs.existsSync(file)){res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});return res.end('시각화 사본이 없습니다. python scripts/build_viz.py 를 먼저 실행하세요.')}
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(file))
+ }
  if(!url.pathname.startsWith('/api/'))return fail('찾을 수 없습니다.',404);
  if(req.headers['x-fnj-app']!=='erp-map'||(req.headers.origin&&req.headers.origin!==(local?'http://'+host:origin)))return fail('사이트에서 다시 요청하세요.',403);
  try{

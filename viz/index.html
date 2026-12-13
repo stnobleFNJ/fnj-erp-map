@@ -14,6 +14,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1
 button,select,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;height:100dvh}
+.embed header{display:none}.embed .app{grid-template-rows:auto 1fr}
 </style>
 </head>
 <body>
@@ -199,7 +200,7 @@ aside{border-left:1px solid var(--line);background:var(--card);overflow:auto;pad
 <script>
 {
 /* ===== 설정: NAS(Web Station)에 올릴 때 이 페이지와 같은 폴더의 엑셀 이름. 주소 뒤에 ?file=다른파일.xlsx 로 바꿀 수 있음 ===== */
-const CONFIG = { xlsx: '../taxonomy/FNJ_통합ERP_분류체계_v7.0.xlsx', pollSec: 15, followNewVersion: true };
+const CONFIG = { xlsx: '../taxonomy/FNJ_통합ERP_분류체계_v7.1.xlsx', pollSec: 15, followNewVersion: true };
 const EMBED = { name: /*__XLSX_NAME__*/"", b64: /*__XLSX_B64__*/"" };
 
 /* ---------- 색 ---------- */
@@ -210,10 +211,10 @@ const PAL={
   erp:{'있음·AI창구':'#6b4fa8','있음':'#2e9e5b','일부':'#e3a21a','없음':'#d3d9e0'},
   move:{'유지':'#2e9e5b','보강':'#9ccc65','흡수':'#3f77b5','연동':'#13a1b0','신규':'#e8873a'},
   stage:{'1단계 통합':'#0f2a43','2단계 핵심':'#3f77b5','3단계 확장':'#a9c4e2'},
-  ver:{'v3.0':'#e5b400','v4.0':'#26a65b','v5.0':'#3d8fe0','v6.0':'#8e6cc9','v7.0':'#e0609d','':'#d5dbe2'}
+  ver:{'v3.0':'#e5b400','v4.0':'#26a65b','v5.0':'#3d8fe0','v6.0':'#8e6cc9','v7.0':'#e0609d','v7.1':'#1a9e8f','':'#d5dbe2'}
 };
 const BIZC={국가:'#1f6feb',CX:'#e07a1f',일반:'#2e9e5b'};
-const FILLV={FFF2CC:'v3.0',E2EFDA:'v4.0',DDEBF7:'v5.0',E4DFEC:'v6.0',FCE4EC:'v7.0'};
+const FILLV={FFF2CC:'v3.0',E2EFDA:'v4.0',DDEBF7:'v5.0',E4DFEC:'v6.0',FCE4EC:'v7.0',E0F2F1:'v7.1'};
 const lighten=(h,a)=>{const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r+(255-r)*a);g=Math.round(g+(255-g)*a);b=Math.round(b+(255-b)*a);return'#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)};
 const esc=s=>(s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -273,6 +274,8 @@ const now=()=>new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-di
 
 /* 1) 같은 서버 폴더의 엑셀을 주기적으로 확인 (NAS·웹서버) */
 const params=new URLSearchParams(location.search);
+/* ERP Map '시각화' 탭 안에 들어갈 때(?embed=1): 머리글을 숨기고 ERP Map 머리글을 씀 */
+if(params.has('embed'))document.documentElement.classList.add('embed');
 let url=params.get('file')||CONFIG.xlsx, stamp='', pollT=null;
 async function head(u){try{const r=await fetch(u,{method:'HEAD',cache:'no-store'});if(!r.ok)return null;return (r.headers.get('last-modified')||'')+'|'+(r.headers.get('etag')||'')+'|'+(r.headers.get('content-length')||'');}catch(e){return null}}
 async function loadUrl(u,changed){

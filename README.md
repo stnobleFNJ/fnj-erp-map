@@ -7,7 +7,7 @@
 
 | 폴더 | 무엇이 들어 있나 | Git에 올리나 |
 |---|---|---|
-| `taxonomy/` | 기준 엑셀 `FNJ_통합ERP_분류체계_v7.0.xlsx` — **원본은 이 파일 하나** | 올림 |
+| `taxonomy/` | 기준 엑셀 `FNJ_통합ERP_분류체계_v7.1.xlsx` — **원본은 이 파일 하나** | 올림 |
 | `data/` | 엑셀에서 뽑은 CSV·JSON(변경 내용을 Git에서 줄 단위로 보려고) | 올림 |
 | `viz/` | 분류체계 구조도(`index.html`)와 ERP Map(`ERP_map.html`) | `index_단독.html`만 빼고 올림 |
 | `erp-map/` | ERP Map 앱 코드와 서버(원본 FNJ_ERP_Map v4.0), 분류 데이터는 현행 판 | 서버 데이터(`data/`)만 빼고 올림 |
@@ -46,4 +46,4 @@ Claude Code에서는 `/check`, `/export`, `/new-version` 명령을 씁니다(`.c
 - **VS Code Live Server**: `viz/index.html`을 열고 `Go Live` → 페이지가 `taxonomy/`의 엑셀을 직접 읽고, 15초마다 바뀌었는지 확인합니다. 새 판(`v7.1`, `v8.0`)이 생기면 자동으로 넘어갑니다.
 - **파일 하나로 보기**: `python scripts/build_viz.py` 뒤 `viz/index_단독.html`을 더블클릭합니다(메신저로 보내기 좋음).
 - 페이지의 **엑셀 열기** 버튼으로 다른 판을 골라 볼 수도 있습니다.
-- **ERP Map**: `viz/ERP_map.html`을 더블클릭(또는 Live Server에서 함께 열기). 구조도와 같은 v7.0 분류를 쓰며, 검토 의견·개발 상태·담당자를 기록합니다. 여러 사람이 함께 쓰려면 `erp-map/Start-FNJ.cmd`로 서버를 띄웁니다(`erp-map/README_저장소.md`).
+- **ERP Map**: `viz/ERP_map.html`을 더블클릭(또는 Live Server에서 함께 열기). 구조도와 같은 현행 분류(v7.1)를 쓰며, 분류 탐색·전체 지도·사업별 비교·개발 관리 화면에서 검토 의견·개발 상태·담당자를 기록합니다. **시각화** 탭은 viz 구조도(구조도·마인드맵·원형·목록)를 그대로 안에 띄웁니다(웹서버로 열면 `viz/index.html`, 파일로 열면 `viz/index_단독.html` — 단독 사본은 `python scripts/build_viz.py`로 만듦). 여러 사람이 함께 쓰려면 `erp-map/Start-FNJ.cmd`로 서버를 띄웁니다(`erp-map/README_저장소.md`).

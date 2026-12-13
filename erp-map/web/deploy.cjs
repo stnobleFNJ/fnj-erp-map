@@ -2,7 +2,7 @@
 // node erp-map/web/deploy.cjs <계정 정보 파일> [원격 폴더=erp_map]
 //   계정 정보 파일 형식: "* host : …", "* id : …", "* password : …" 세 줄 (Git에 올리지 않는 곳에 둠)
 // 하는 일: _lib/config.php가 없으면 만듦(DB = cafe24 기본값: localhost, DB 이름·아이디 = FTP 아이디, 비밀번호 = FTP 비밀번호)
-//          → 화면(app.html)을 로컬 서버와 같은 내용으로 만듦 → seed.json·version.txt와 함께 FTP로 올림
+//          → 화면(app.html)을 로컬 서버와 같은 내용으로 만듦 → seed.json·version.txt·시각화 사본(viz.html)과 함께 FTP로 올림
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto'),{execFileSync}=require('child_process');
 const {page}=require('../build.cjs');
@@ -22,10 +22,11 @@ if(!fs.existsSync(config)){
 
 // 올릴 파일: [로컬 경로 또는 내용, 원격 경로]
 const files=[
- ['.htaccess'],['index.php'],['api.php'],
+ ['.htaccess'],['index.php'],['api.php'],['viz.php'],
  ['_lib/.htaccess'],['_lib/boot.php'],['_lib/model.php'],['_lib/store.php'],['_lib/config.php'],
  [path.join(root,'seed.json'),'_lib/seed.json'],[path.join(root,'version.txt'),'_lib/version.txt'],
  [{text:page('local')},'_lib/app.html'],
+ [path.join(root,'..','viz','index_단독.html'),'_lib/viz.html'],   // 시각화 탭(먼저 python scripts/build_viz.py)
 ];
 const stage=fs.mkdtempSync(path.join(os.tmpdir(),'erp-map-web-'));
 try{
