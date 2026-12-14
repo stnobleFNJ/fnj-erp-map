@@ -24,8 +24,15 @@ function csv(text){
 function master(file='master_code.csv'){
  try{return JSON.stringify(csv(fs.readFileSync(path.join(__dirname,'..','master-code',file),'utf8').replace(/^\uFEFF/,''))).replaceAll('<','\\u003c')}catch{return '[]'}
 }
+// 모듈개발(module-dev/<id>.json, 있으면 <id>.schema.sql을 sql로 붙임) → 화면에 넣을 배열
+function modules(){
+ const dir=path.join(__dirname,'..','module-dev');
+ try{return JSON.stringify(fs.readdirSync(dir).filter(f=>/^[a-z0-9_-]+\.json$/.test(f)).sort().map(f=>{
+  const m=JSON.parse(fs.readFileSync(path.join(dir,f),'utf8')),sql=path.join(dir,f.replace(/\.json$/,'.schema.sql'));
+  if(fs.existsSync(sql))m.sql=fs.readFileSync(sql,'utf8');return m})).replaceAll('<','\\u003c')}catch(e){console.error('module-dev:',e.message);return '[]'}
+}
 function page(mode){
- const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv')};
+ const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv'),MODULES:modules()};
  return read('index.html').replace(/\/\*([A-Z]+)\*\//g,(_,k)=>parts[k]);
 }
 if(require.main===module){

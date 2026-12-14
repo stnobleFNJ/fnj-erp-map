@@ -1,0 +1,1573 @@
+{
+  "id": "attendance",
+  "name": "근태모듈",
+  "title": "외부 사업장 근태 모듈 — 1차 대상: 화폐박물관",
+  "status": "설계 검토 중",
+  "updated": "2026-12-14",
+  "area": "인사노무·CX",
+  "site": "화폐박물관(위탁 운영 시설). 같은 표에 site_id와 급여 기준만 더해 국립항공박물관·서울로봇인공지능과학관으로 넓힘",
+  "summary": "외부 사업장(위탁 운영 시설)의 근태를 사람 × 날짜 단위로 기록하고, 월말에 잠근 집계로 급여대장 입력값을 사람별로 내보낸다. 현장은 일별 근태·연장/휴일/무급·인사 변동 세 가지만 입력하고, 연차 원장과 월 집계는 기록에서 자동으로 나온다. 본사는 기준정보와 4대보험·세금만 맡는다.",
+  "goal": "월말에 근태 모듈이 사람별 집계값을 내면, 본사는 4대보험·소득세만 넣어 급여대장 두 시트(정규·단기)를 완성한다.",
+  "done": "2026년 11월 실제 자료(스케줄·단기 출근부·연차사용내역)를 넣었을 때 인수 시험(10장)의 기대값이 그대로 나온다. 9·10월 자료로도 재현한다.",
+  "sources": [
+    {
+      "name": "화폐박물관 근태 시스템 개발 요구사항 명세서 v1.0",
+      "note": "테이블 15개, 코드, 계산 규칙, 마감 흐름, 급여대장 형식, 검증 규칙, 권한, 인수 시험, 미결정 9건 (2026-12-14)"
+    },
+    {
+      "name": "화폐박물관 근태 시스템 필수 데이터 정의서 v1.0",
+      "note": "데이터 묶음 7개와 급여대장 칸 연결, 필수/권장 구분"
+    },
+    {
+      "name": "화폐박물관 급여대장 데이터 요건 분석 v1.0",
+      "note": "급여대장 칸별 출처, 현장 수령 자료 역할, 정비 필요 6건, 현장 요청 자료 A·B"
+    },
+    {
+      "name": "FNJ 통합 ERP 근태규정정리서 v1.0",
+      "note": "결정 14가지, 법 개정 9건 — docs/FNJ_통합ERP_근태규정정리_v1.0_요약.md"
+    }
+  ],
+  "taxonomy": [
+    {
+      "code": "HR-04-01",
+      "why": "출퇴근 기록(단기 필수, 정규 선택)"
+    },
+    {
+      "code": "HR-04-03",
+      "why": "연장·야간·휴일 근로 사전 신청·사후 확인"
+    },
+    {
+      "code": "HR-04-06",
+      "why": "월 마감·조정(현장 확정 → 본사 검토 → 잠금)"
+    },
+    {
+      "code": "HR-04-07",
+      "why": "근태 수정 신청·이력"
+    },
+    {
+      "code": "HR-04-11",
+      "why": "연장근로 주 12시간 한도(V07)"
+    },
+    {
+      "code": "HR-04-12",
+      "why": "단기인력 근태·매니저 대리 입력"
+    },
+    {
+      "code": "HR-05-01",
+      "why": "급여 계산 입력값(급여대장 내보내기)"
+    },
+    {
+      "code": "HR-05-05",
+      "why": "단기(3.3% 사업소득) 지급"
+    },
+    {
+      "code": "HR-09-02",
+      "why": "개인별 휴가(연차) 원장"
+    },
+    {
+      "code": "HR-09-07",
+      "why": "퇴직·계약 종료 연차 정산"
+    },
+    {
+      "code": "HR-10-02",
+      "why": "공휴일·휴일 달력(사업장 달력)"
+    },
+    {
+      "code": "HR-10-03",
+      "why": "사업장별 근무 설정(휴관일, 주 시작 요일, 최소 인원)"
+    },
+    {
+      "code": "HR-10-04",
+      "why": "근무 코드표"
+    },
+    {
+      "code": "HR-10-05",
+      "why": "수당 계산 규칙(급여 기준)"
+    },
+    {
+      "code": "CX-02-01",
+      "why": "근무표·교대(편성)"
+    },
+    {
+      "code": "CX-02-03",
+      "why": "대체 근무(단기인력의 연차 대체)"
+    },
+    {
+      "code": "CX-02-05",
+      "why": "근무 실적·수당 대조"
+    },
+    {
+      "code": "SY-01-02",
+      "why": "사업장(site)"
+    },
+    {
+      "code": "SY-04-01",
+      "why": "민감정보 보관소(주민번호·계좌)"
+    },
+    {
+      "code": "SY-09-05",
+      "why": "연차 원장·스케줄 엑셀 이관"
+    }
+  ],
+  "scope": {
+    "in": [
+      "직원·급여 기준·근무코드·사업장 달력 관리",
+      "사람 × 날짜 근태 기록(정규·단기), 현장 매니저 대리 입력",
+      "연차 원장, 연장·휴일근로 신청·승인, 무급 기록",
+      "인사 변동 등록, 월 마감(현장 확정 → 본사 검토 → 잠금)",
+      "검증 규칙, 급여대장 내보내기(xlsx)",
+      "발주처 제출 보고서의 근휴·대체·단기 근무 표 자동 생성"
+    ],
+    "out": [
+      "4대보험료, 소득세, 퇴사 보험 정산·중도퇴사 연말정산 계산(본사 급여 업무)",
+      "급여 이체, 급여명세서 발송",
+      "다른 사업장(본사·항공박물관·로봇과학관) — 다만 site_id로 넓힐 수 있게 설계"
+    ]
+  },
+  "roles": [
+    {
+      "role": "현장 직원",
+      "does": "본인 출퇴근, 휴가 신청, 연차 잔여 조회",
+      "cannot": "다른 사람 기록, 급여"
+    },
+    {
+      "role": "현장 총괄매니저",
+      "does": "근무 편성·실적 입력, 단기인력 대리 입력, 승인, 인사 변동 등록, 월 현장 확정",
+      "cannot": "급여 기준 금액, 주민번호·계좌"
+    },
+    {
+      "role": "본사 급여 담당",
+      "does": "기준정보·급여 기준 관리, 마감 검토·잠금·풀기, 급여대장 내보내기, 민감정보 읽기·쓰기",
+      "cannot": "—"
+    }
+  ],
+  "flow": [
+    {
+      "step": "기준정보 등록",
+      "who": "본사 급여 담당",
+      "what": "직원(직원번호·고용 구분·급여용 직급·배치 직무·입사일·계약 기간), 급여 기준(적용일별), 근무코드, 사업장 달력",
+      "data": "employee, pay_rule, work_code, site_calendar",
+      "out": "현장 기록이 참조할 기준"
+    },
+    {
+      "step": "근무 편성",
+      "who": "현장 총괄매니저",
+      "what": "사람 × 날짜 격자에 편성 코드(근무조·휴무·휴관)를 넣음. 기존 스케줄 엑셀 가져오기 지원",
+      "data": "attendance_day.planned_code",
+      "out": "월 스케줄"
+    },
+    {
+      "step": "일별 실적 기록",
+      "who": "현장 직원 · 현장 총괄매니저(단기 대리 입력)",
+      "what": "실적 코드 확정, 단기는 출퇴근 시각·휴게·근무 사유·대체 대상·확인자 필수",
+      "data": "attendance_day",
+      "out": "근무일·근로시간(자동 계산), 연차 사용(자동 생성)"
+    },
+    {
+      "step": "휴가 신청·승인",
+      "who": "현장 직원 → 현장 총괄매니저",
+      "what": "연차·반차·대휴 신청 → 승인 → 실적 코드 반영 → 연차 원장 차감",
+      "data": "leave_use, leave_grant",
+      "out": "잔여 = 발생 합 − 사용 합"
+    },
+    {
+      "step": "연장·휴일근로",
+      "who": "현장 직원 → 현장 총괄매니저",
+      "what": "사전 신청·승인 → 실제 시각 기록 → 사후 확인 → 보상 방식(수당/대휴) 선택. 주 12시간 초과 신청 차단",
+      "data": "overtime_request",
+      "out": "연장·휴일 시간, 대휴 적립"
+    },
+    {
+      "step": "인사 변동",
+      "who": "현장 총괄매니저 등록 → 본사 승인",
+      "what": "입사·퇴사·직급/직무 변경·급여 기준 변경·계좌 변경을 적용일과 함께 등록. 민감정보는 보안 경로로만",
+      "data": "personnel_change",
+      "out": "일할계산·퇴사 정산 신호"
+    },
+    {
+      "step": "현장 확정",
+      "who": "현장 총괄매니저",
+      "what": "익월 1~3일. 검증 규칙 일괄 실행, ERROR가 남으면 확정 불가",
+      "data": "month_close(SITE_CONFIRMED), validation_issue",
+      "out": "현장 확정된 달"
+    },
+    {
+      "step": "본사 검토",
+      "who": "본사 급여 담당",
+      "what": "사람별 집계·보고서 초안 검토. 고칠 것이 있으면 사유를 적고 DRAFT로 되돌림",
+      "data": "month_close_item",
+      "out": "검토된 집계"
+    },
+    {
+      "step": "잠금·내보내기",
+      "who": "본사 급여 담당",
+      "what": "익월 4~6일 잠금 → 집계 스냅샷 고정 → 급여대장 xlsx·연차사용내역·보고서 표·집계 근거 CSV 내보내기",
+      "data": "month_close(LOCKED), month_close_item",
+      "out": "급여대장(보험·세금 칸은 본사 입력), 익월 11일 지급"
+    }
+  ],
+  "data": [
+    {
+      "id": "employee",
+      "name": "직원",
+      "group": "기준정보",
+      "who": "본사",
+      "desc": "모든 기록은 성명이 아니라 직원번호로 잇는다. 직급·직무·퇴사일 변경은 personnel_change를 거쳐서만 한다.",
+      "fields": [
+        {
+          "name": "employee_id",
+          "type": "PK",
+          "need": "필수",
+          "desc": "직원번호. 모든 기록의 연결 열쇠"
+        },
+        {
+          "name": "site_id",
+          "type": "FK site",
+          "need": "필수",
+          "desc": "사업장",
+          "master": "사업장 유형"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "need": "필수",
+          "desc": "성명(급여대장 성명 칸)"
+        },
+        {
+          "name": "employment_type",
+          "type": "code",
+          "need": "필수",
+          "desc": "REGULAR 정규(4대보험) / SHORT 단기(3.3% 사업소득). 급여대장 시트 나눔·공제 방식",
+          "master": "고용 형태"
+        },
+        {
+          "name": "pay_grade",
+          "type": "code",
+          "need": "필수",
+          "desc": "급여용 직급(급여대장 직급 칸, 직책·업무수당)",
+          "master": "직무·직책"
+        },
+        {
+          "name": "duty",
+          "type": "code",
+          "need": "필수",
+          "desc": "현장 배치 직무(스케줄 행 구분). pay_grade와 다를 수 있음",
+          "master": "직무·직책"
+        },
+        {
+          "name": "hire_date",
+          "type": "date",
+          "need": "필수",
+          "desc": "입사일(단기는 처음 근무일). 일할계산·연차 발생"
+        },
+        {
+          "name": "leave_date",
+          "type": "date",
+          "need": "선택",
+          "desc": "퇴사일. 재직 중 NULL"
+        },
+        {
+          "name": "contract_start / contract_end",
+          "type": "date",
+          "need": "필수",
+          "desc": "근로계약 기간(계약만료 퇴사 예고 V09)",
+          "master": "계약 기간"
+        },
+        {
+          "name": "status",
+          "type": "code",
+          "need": "필수",
+          "desc": "ACTIVE / LEFT",
+          "master": "재직 상태"
+        }
+      ]
+    },
+    {
+      "id": "employee_secure",
+      "name": "민감정보(별도 저장소)",
+      "group": "기준정보",
+      "who": "본사 급여 담당만",
+      "desc": "근태 화면·API·로그에 값이 나오지 않게 한다. 컬럼 단위 암호화, 화면에는 뒤 네 자리만. 열람도 기록.",
+      "fields": [
+        {
+          "name": "employee_id",
+          "type": "PK, FK",
+          "need": "필수",
+          "desc": ""
+        },
+        {
+          "name": "resident_no",
+          "type": "암호화 text",
+          "need": "필수",
+          "desc": "주민등록번호"
+        },
+        {
+          "name": "bank_name / account_no",
+          "type": "암호화 text",
+          "need": "필수",
+          "desc": "급여 계좌"
+        },
+        {
+          "name": "effective_from",
+          "type": "date",
+          "need": "필수",
+          "desc": "계좌 변경 적용일"
+        }
+      ]
+    },
+    {
+      "id": "pay_rule",
+      "name": "급여 기준(이력)",
+      "group": "기준정보",
+      "who": "본사",
+      "desc": "값은 EMPLOYEE → GRADE → SITE 순서로 먼저 맞는 것을 쓴다. 적용 기간이 겹치면 저장 거부.",
+      "fields": [
+        {
+          "name": "pay_rule_id",
+          "type": "PK",
+          "need": "필수",
+          "desc": ""
+        },
+        {
+          "name": "scope_type",
+          "type": "code",
+          "need": "필수",
+          "desc": "EMPLOYEE / GRADE / SITE"
+        },
+        {
+          "name": "scope_key",
+          "type": "text",
+          "need": "필수",
+          "desc": "employee_id, pay_grade 또는 site_id"
+        },
+        {
+          "name": "item",
+          "type": "code",
+          "need": "필수",
+          "desc": "BASE_PAY, POSITION_ALLOW, DUTY_ALLOW, MEAL_MONTHLY, HOURLY_WAGE, DAILY_HOURS, MEAL_DAILY, MONTHLY_STD_HOURS, PRORATE_DAYS, PAY_DAY",
+          "master": "(새) 급여 기준 항목"
+        },
+        {
+          "name": "amount",
+          "type": "numeric",
+          "need": "필수",
+          "desc": "값(원 또는 시간·일)"
+        },
+        {
+          "name": "effective_from / effective_to",
+          "type": "date",
+          "need": "필수 / 선택",
+          "desc": "적용 기간"
+        }
+      ]
+    },
+    {
+      "id": "work_code",
+      "name": "근무코드",
+      "group": "기준정보",
+      "who": "본사",
+      "desc": "스케줄 칸에 들어가는 값은 모두 이 표의 코드여야 한다. 화면은 label, 저장은 code.",
+      "fields": [
+        {
+          "name": "code",
+          "type": "PK",
+          "need": "필수",
+          "desc": "예: W1, ANNUAL, HALF",
+          "master": "근무 코드(사업장)"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "need": "필수",
+          "desc": "화면 표시(1, 연차, 반차…) — 지금 스케줄 표기와 맞춤"
+        },
+        {
+          "name": "work_day_value",
+          "type": "numeric",
+          "need": "필수",
+          "desc": "근무일 산입값 1 / 0.5 / 0"
+        },
+        {
+          "name": "paid",
+          "type": "code",
+          "need": "필수",
+          "desc": "PAID / UNPAID / NONE"
+        },
+        {
+          "name": "leave_deduct",
+          "type": "numeric",
+          "need": "필수",
+          "desc": "연차 차감 일수 1 / 0.5 / 0"
+        },
+        {
+          "name": "comp_deduct",
+          "type": "numeric",
+          "need": "필수",
+          "desc": "대휴 차감 일수"
+        },
+        {
+          "name": "active",
+          "type": "bool",
+          "need": "필수",
+          "desc": "뜻이 확정되지 않은 코드는 false(예: 화휴)"
+        }
+      ]
+    },
+    {
+      "id": "site_calendar",
+      "name": "사업장 달력",
+      "group": "기준정보",
+      "who": "본사",
+      "desc": "공휴일 근무를 가려 휴일수당 계산. 사업장 설정에 week_start(SUN/MON)를 둔다(주휴 판정).",
+      "fields": [
+        {
+          "name": "site_id + date",
+          "type": "PK",
+          "need": "필수",
+          "desc": ""
+        },
+        {
+          "name": "day_type",
+          "type": "code",
+          "need": "필수",
+          "desc": "OPEN / CLOSED / HOLIDAY_OPEN / HOLIDAY_CLOSED",
+          "master": "(새) 사업장 날 구분"
+        },
+        {
+          "name": "holiday_name",
+          "type": "text",
+          "need": "선택",
+          "desc": "공휴일 이름"
+        }
+      ]
+    },
+    {
+      "id": "attendance_day",
+      "name": "일별 근태(핵심)",
+      "group": "현장 기록",
+      "who": "현장",
+      "desc": "급여의 원천은 사람 × 날짜 한 칸. 지금 PDF 스케줄과 수기 출근부에 흩어진 내용을 이 기록으로 모은다. 단기인력도 같은 기록.",
+      "fields": [
+        {
+          "name": "employee_id + work_date",
+          "type": "PK",
+          "need": "필수",
+          "desc": "사람·날짜당 1행"
+        },
+        {
+          "name": "planned_code",
+          "type": "FK work_code",
+          "need": "필수",
+          "desc": "편성(계획)",
+          "master": "근무 코드(사업장)"
+        },
+        {
+          "name": "actual_code",
+          "type": "FK work_code",
+          "need": "확정 시 필수",
+          "desc": "실적. 근무일수·연차 사용·무급 공제",
+          "master": "근무 코드(사업장)"
+        },
+        {
+          "name": "clock_in / clock_out",
+          "type": "time",
+          "need": "단기 필수, 정규 권장",
+          "desc": "출퇴근 시각"
+        },
+        {
+          "name": "break_min",
+          "type": "int",
+          "need": "단기 필수",
+          "desc": "휴게(분). 기본 60"
+        },
+        {
+          "name": "worked_min",
+          "type": "int",
+          "need": "필수(자동)",
+          "desc": "퇴근 − 출근 − 휴게"
+        },
+        {
+          "name": "late_min / early_leave_min",
+          "type": "int",
+          "need": "권장",
+          "desc": "지각·조퇴(급여 반영은 미결정 D3)"
+        },
+        {
+          "name": "work_reason",
+          "type": "code",
+          "need": "단기 필수",
+          "desc": "REGULAR / WEEKEND_SUPPORT / LEAVE_COVER / EXHIBIT_SUPPORT",
+          "master": "(새) 근무 사유"
+        },
+        {
+          "name": "cover_for_employee_id",
+          "type": "FK employee",
+          "need": "LEAVE_COVER면 필수",
+          "desc": "대체 대상(연차 사용과 1:1 짝맞춤, V03)"
+        },
+        {
+          "name": "confirmed_by / confirmed_at",
+          "type": "FK / datetime",
+          "need": "확정 시 필수",
+          "desc": "확인자(출근부 서명 대신)"
+        },
+        {
+          "name": "entered_by_proxy",
+          "type": "bool",
+          "need": "필수",
+          "desc": "매니저 대리 입력 여부"
+        }
+      ]
+    },
+    {
+      "id": "leave_grant / leave_use",
+      "name": "연차 원장",
+      "group": "현장 기록(자동)",
+      "who": "자동",
+      "desc": "본사가 손으로 갱신하던 연차사용내역을 대신한다. 잔여는 저장하지 않고 발생 합 − 사용 합으로 계산. 사용은 actual_code가 연차·반차·대휴면 자동 생성.",
+      "fields": [
+        {
+          "name": "leave_grant.employee_id, leave_type",
+          "type": "FK, code",
+          "need": "필수",
+          "desc": "ANNUAL / COMP / OFFICIAL",
+          "master": "휴가 종류"
+        },
+        {
+          "name": "leave_grant.grant_period_start / end",
+          "type": "date",
+          "need": "필수",
+          "desc": "부여 기간(계약 기간과 맞춤)"
+        },
+        {
+          "name": "leave_grant.grant_month, days",
+          "type": "date, numeric",
+          "need": "필수",
+          "desc": "월별 발생. 매월 초 배치가 생성"
+        },
+        {
+          "name": "leave_use.work_date",
+          "type": "FK attendance_day",
+          "need": "필수",
+          "desc": "사용 날짜(일별 기록과 연결)"
+        },
+        {
+          "name": "leave_use.days",
+          "type": "numeric",
+          "need": "필수",
+          "desc": "1 또는 0.5"
+        },
+        {
+          "name": "leave_use.requested_at, approved_by, approved_at",
+          "type": "datetime, FK",
+          "need": "필수",
+          "desc": "신청·승인 기록(증빙)"
+        }
+      ]
+    },
+    {
+      "id": "overtime_request",
+      "name": "연장·휴일근로",
+      "group": "현장 기록",
+      "who": "현장 신청 → 매니저 승인",
+      "desc": "인정 시간은 실제 시각 기준. 주간 누계(연장+휴일)로 주 12시간 초과 신청 차단.",
+      "fields": [
+        {
+          "name": "overtime_id",
+          "type": "PK",
+          "need": "필수",
+          "desc": ""
+        },
+        {
+          "name": "employee_id, work_date",
+          "type": "FK, date",
+          "need": "필수",
+          "desc": ""
+        },
+        {
+          "name": "ot_type",
+          "type": "code",
+          "need": "필수",
+          "desc": "OVERTIME / REST_DAY / HOLIDAY / NIGHT",
+          "master": "(새) 연장·휴일근로 구분"
+        },
+        {
+          "name": "planned_min, requested_at, pre_approved_by, pre_approved_at",
+          "type": "int, datetime, FK",
+          "need": "필수",
+          "desc": "사전 신청·승인(서명 대신)"
+        },
+        {
+          "name": "actual_start, actual_end, actual_min",
+          "type": "datetime, int",
+          "need": "필수",
+          "desc": "실제 시각"
+        },
+        {
+          "name": "post_confirmed_by, post_confirmed_at",
+          "type": "FK, datetime",
+          "need": "필수",
+          "desc": "사후 확인"
+        },
+        {
+          "name": "compensation",
+          "type": "code",
+          "need": "필수",
+          "desc": "PAY 수당 / COMP_LEAVE 대휴",
+          "master": "(새) 보상 방식"
+        },
+        {
+          "name": "status",
+          "type": "code",
+          "need": "필수",
+          "desc": "REQUESTED → APPROVED → DONE → CONFIRMED / REJECTED",
+          "master": "결재 상태"
+        }
+      ]
+    },
+    {
+      "id": "personnel_change",
+      "name": "인사 변동",
+      "group": "현장 기록",
+      "who": "현장 등록 → 본사 승인",
+      "desc": "입사·퇴사·직무 변경을 적용일과 함께 남겨야 일할계산과 퇴사 정산이 된다. 지금 결과보고 특이사항으로 알리던 내용.",
+      "fields": [
+        {
+          "name": "change_id",
+          "type": "PK",
+          "need": "필수",
+          "desc": ""
+        },
+        {
+          "name": "employee_id",
+          "type": "FK",
+          "need": "입사 외 필수",
+          "desc": "입사 승인 시 employee 생성"
+        },
+        {
+          "name": "change_type",
+          "type": "code",
+          "need": "필수",
+          "desc": "HIRE / LEAVE / GRADE_CHANGE / DUTY_CHANGE / PAY_CHANGE / ACCOUNT_CHANGE",
+          "master": "(새) 인사 변동 종류"
+        },
+        {
+          "name": "effective_date",
+          "type": "date",
+          "need": "필수",
+          "desc": "적용일(퇴사는 퇴사일)"
+        },
+        {
+          "name": "last_work_date",
+          "type": "date",
+          "need": "LEAVE면 필수",
+          "desc": "최종근무일"
+        },
+        {
+          "name": "reason",
+          "type": "code + text",
+          "need": "LEAVE면 필수",
+          "desc": "CONTRACT_END / PERSONAL / OTHER",
+          "master": "(새) 퇴사 사유"
+        },
+        {
+          "name": "before_value / after_value",
+          "type": "json",
+          "need": "변경이면 필수",
+          "desc": "바뀐 값"
+        },
+        {
+          "name": "attachment_id",
+          "type": "FK",
+          "need": "HIRE면 필수",
+          "desc": "근로계약서"
+        },
+        {
+          "name": "status",
+          "type": "code",
+          "need": "필수",
+          "desc": "SUBMITTED(현장) / APPROVED(본사) / REJECTED",
+          "master": "결재 상태"
+        }
+      ]
+    },
+    {
+      "id": "month_close / month_close_item",
+      "name": "월 마감",
+      "group": "마감",
+      "who": "현장 확정 → 본사 검토·잠금",
+      "desc": "잠금 때 사람별 집계 스냅샷 저장. 잠긴 뒤 수정 불가, 급여대장은 잠긴 스냅샷에서만 내보냄.",
+      "fields": [
+        {
+          "name": "month_close.site_id + close_month",
+          "type": "PK",
+          "need": "필수",
+          "desc": "마감월(귀속월)"
+        },
+        {
+          "name": "month_close.status",
+          "type": "code",
+          "need": "필수",
+          "desc": "DRAFT → SITE_CONFIRMED → HQ_REVIEWED → LOCKED (되돌림 REOPENED → DRAFT)",
+          "master": "(새) 월 마감 상태"
+        },
+        {
+          "name": "site_confirmed_by/at, hq_reviewed_by/at, locked_at, reopened_reason",
+          "type": "FK, datetime, text",
+          "need": "필수",
+          "desc": "단계별 담당·시각·되돌림 사유"
+        },
+        {
+          "name": "month_close_item.close_month, employee_id",
+          "type": "PK",
+          "need": "필수",
+          "desc": "사람별 한 행"
+        },
+        {
+          "name": "month_close_item 집계 컬럼",
+          "type": "numeric",
+          "need": "필수",
+          "desc": "급여산정 일수, 근무·연차·반차 일수, 연장시간, 휴무일·공휴일 근무, 8시간 초과, 무급 일수, 퇴사 여부·잔여 연차, 당월 직급 / 단기: 근무일수, 주별 시간, 주휴 대상 주"
+        },
+        {
+          "name": "month_close_item.calc_detail",
+          "type": "json",
+          "need": "필수",
+          "desc": "사람별 날짜·주별 시간·적용 단가(집계 근거)"
+        }
+      ]
+    },
+    {
+      "id": "validation_issue / audit_log",
+      "name": "검증 결과·감사 기록",
+      "group": "마감",
+      "who": "자동",
+      "desc": "모든 쓰기·수정·승인·잠금·내보내기·민감정보 열람을 audit_log에 남기고 지우지 않는다.",
+      "fields": [
+        {
+          "name": "validation_issue",
+          "type": "table",
+          "need": "필수",
+          "desc": "issue_id, close_month, rule_id, employee_id, work_date, severity(ERROR/WARN), message, resolved_by/at, resolution_note"
+        },
+        {
+          "name": "audit_log",
+          "type": "table",
+          "need": "필수",
+          "desc": "log_id, table_name, record_key, action, before(json), after(json), actor, at, reason — 삭제 불가"
+        }
+      ]
+    }
+  ],
+  "master": [
+    {
+      "field": "employee.employment_type",
+      "label": "고용 구분(정규/단기)",
+      "group": "고용 형태",
+      "status": "값 맞춤 필요",
+      "use": "급여대장 시트 나눔, 공제 방식, 필수 입력 항목(단기는 출퇴근 필수)",
+      "values": "REGULAR 정규(4대보험) · SHORT 단기(3.3% 사업소득)",
+      "action": "'고용 형태'는 기준이 섞여 '고쳐야 함'. 01_직원구분.md 안대로 계약 기간·근로시간·소속·소득 구분으로 나누면, 모듈의 REGULAR/SHORT는 그 조합(예: 단기 = 기간제 · 단시간 · 사업소득)으로 정의한다."
+    },
+    {
+      "field": "employee.employment_type",
+      "label": "소득 구분",
+      "group": "소득 구분",
+      "status": "있음 — 그대로 씀",
+      "use": "단기 시트 3.3%(소득세 3% + 지방세 0.3%) 원천징수",
+      "values": "근로소득 · 사업소득(3.3%)",
+      "action": "직원 기준표에 소득 구분을 따로 두면 정규/단기 판정이 코드로 된다."
+    },
+    {
+      "field": "employee.contract_start / end",
+      "label": "계약 기간",
+      "group": "계약 기간",
+      "status": "있음 — 그대로 씀",
+      "use": "연차 부여 기간, 계약만료 퇴사 예고(V09)",
+      "values": "기간 없음 · 기간제 · 일용",
+      "action": ""
+    },
+    {
+      "field": "employee.status",
+      "label": "재직 상태",
+      "group": "재직 상태",
+      "status": "값 맞춤 필요",
+      "use": "재직 기간 밖 근무 점검(V08), 월 집계 대상",
+      "values": "모듈: ACTIVE / LEFT",
+      "action": "마스터코드는 입사 대기 · 재직 · 휴직 · 퇴직 · 전적. 모듈은 재직→ACTIVE, 퇴직→LEFT로 매핑하고 휴직은 2단계에서 받는다."
+    },
+    {
+      "field": "employee.pay_grade",
+      "label": "급여용 직급",
+      "group": "직무·직책",
+      "status": "값 맞춤 필요",
+      "use": "급여대장 직급 칸, 직책수당·업무수당(pay_rule GRADE)",
+      "values": "GM 총괄매니저 · SUB_MGR 부매니저 · DOCENT 전시해설 · SAFETY 안전관리 · GUIDE 안내 · WEEKEND_AIDE 주말보조 · EXHIBIT_AIDE 전시보조",
+      "action": "'직무·직책'은 '분류표에만 있음'. 사업장 직책 값으로 이 7개를 넣는다(웹 입력으로 값 추가)."
+    },
+    {
+      "field": "employee.duty",
+      "label": "현장 배치 직무",
+      "group": "직무·직책",
+      "status": "값 맞춤 필요",
+      "use": "스케줄 행 구분, 직무별 최소 인원(V10), 근무 결과 보고 직무별 요약",
+      "values": "DOCENT · GUIDE · SAFETY · WEEKEND_AIDE · EXHIBIT_AIDE",
+      "action": "같은 사람이 문서마다 직무 이름이 달라(급여대장 '총괄매니저' / 보고서 '도슨트' / 스케줄 '전시해설') 급여용 직급과 배치 직무를 따로 둔다. 마스터코드 '직무·직책'을 직무 표준·직책 표준 두 묶음으로 나눌지 정해야 함. '강사 유형'의 도슨트와 이름을 맞춤."
+    },
+    {
+      "field": "employee.site_id",
+      "label": "사업장",
+      "group": "사업장 유형",
+      "status": "있음 — 그대로 씀",
+      "use": "모든 표의 site_id, 권한 범위(자기 사업장)",
+      "values": "위탁 운영 시설",
+      "action": "사업장 목록 자체(화폐박물관·항공박물관·로봇과학관)는 SY-01-02 사업장 기준정보. '근무지 유형'(고쳐야 함)의 '위탁 시설 상주'와 연결."
+    },
+    {
+      "field": "employee",
+      "label": "ERP 근태 대상",
+      "group": "ERP 근태 대상",
+      "status": "있음 — 그대로 씀",
+      "use": "단기인력도 ERP 근태 대상으로 넣음(대리 입력)",
+      "values": "대상 · 제외(수기 출근부)",
+      "action": "결정 013(단기인력의 ERP 근태 포함)이 확정되면 '대상'으로 고정. 이 모듈은 '대상'을 전제로 설계됨."
+    },
+    {
+      "field": "employee",
+      "label": "4대보험 적용",
+      "group": "4대보험 적용",
+      "status": "있음 — 그대로 씀",
+      "use": "정규 시트 고용보험 0.9% 수식, 보험 칸은 본사 입력",
+      "values": "국민연금 · 건강보험 · 고용보험 · 산재보험 적용/제외",
+      "action": ""
+    },
+    {
+      "field": "work_code.code",
+      "label": "근무코드",
+      "group": "근무 코드(사업장)",
+      "status": "값 맞춤 필요",
+      "use": "편성·실적 코드, 근무일 산입·유급·연차 차감 규칙",
+      "values": "W1~W4(근무조) · ANNUAL 연차 · HALF 반차 · COMP 대휴 · OFFICIAL 공가 · SICK_UNPAID 병가(무급) · ABSENT 결근 · OFF 휴무 · CLOSED 휴관 · HWAHYU 화휴(비활성)",
+      "action": "마스터코드 값(근무·휴무·휴관·화휴·기념일·대휴·연차·교육)에 반차·공가·병가(무급)·결근이 없고, 모듈에는 기념일·교육이 없다. 근무 코드표(HR-10-04) 하나로 합치고 코드별 산입·유급·차감 속성을 붙인다. '화휴'·'기념일' 뜻은 결정 014."
+    },
+    {
+      "field": "work_code W1~W4",
+      "label": "근무조",
+      "group": "근무조",
+      "status": "새로 채움",
+      "use": "사업장별 근무조(전시해설·안내·안전·보조)",
+      "values": "W1 전시해설 · W2 안내 · W3 안전 · W4 보조인력",
+      "action": "'근무조'는 '사업장별 근무조 코드'로만 있고 값이 없다. 화폐박물관 값으로 이 4개를 넣는다."
+    },
+    {
+      "field": "leave_grant.leave_type",
+      "label": "휴가 종류",
+      "group": "휴가 종류",
+      "status": "있음 — 그대로 씀",
+      "use": "연차 원장 종류별 잔여",
+      "values": "ANNUAL 연차 · COMP 대휴 · OFFICIAL 공가",
+      "action": "마스터코드 '휴가 종류' 값에서 고른다. 법정 모성·육아 휴가는 2단계."
+    },
+    {
+      "field": "overtime_request.status · personnel_change.status",
+      "label": "신청·승인 상태",
+      "group": "결재 상태",
+      "status": "값 맞춤 필요",
+      "use": "신청 → 승인/반려 흐름",
+      "values": "모듈: REQUESTED · APPROVED · DONE · CONFIRMED · REJECTED / SUBMITTED · APPROVED · REJECTED",
+      "action": "마스터코드 '결재 상태'(작성·상신·승인·반려·회수)와 이름을 맞춘다. 연장근로의 DONE·CONFIRMED(사후 확인)는 근태 전용 단계로 더한다."
+    },
+    {
+      "field": "site_calendar.day_type",
+      "label": "사업장 날 구분",
+      "group": "(새) 사업장 날 구분",
+      "status": "새 묶음 제안",
+      "use": "공휴일 근무 판정(휴일수당), 휴관일 근무 경고(V13)",
+      "values": "OPEN 운영 · CLOSED 휴관 · HOLIDAY_OPEN 공휴일 운영 · HOLIDAY_CLOSED 공휴일 휴관",
+      "action": "마스터코드에 새 묶음으로 입력"
+    },
+    {
+      "field": "attendance_day.work_reason",
+      "label": "근무 사유",
+      "group": "(새) 근무 사유",
+      "status": "새 묶음 제안",
+      "use": "단기 시트 비고, 보고서 근휴·대체자 표",
+      "values": "REGULAR 정기근무 · WEEKEND_SUPPORT 주말보조 · LEAVE_COVER 연차 대체 · EXHIBIT_SUPPORT 전시보조",
+      "action": "마스터코드에 새 묶음으로 입력"
+    },
+    {
+      "field": "overtime_request.ot_type",
+      "label": "연장·휴일근로 구분",
+      "group": "(새) 연장·휴일근로 구분",
+      "status": "새 묶음 제안",
+      "use": "연장수당 vs 휴일수당",
+      "values": "OVERTIME 연장 · REST_DAY 휴무일 · HOLIDAY 공휴일 · NIGHT 야간",
+      "action": "마스터코드에 새 묶음으로 입력"
+    },
+    {
+      "field": "overtime_request.compensation",
+      "label": "보상 방식",
+      "group": "(새) 보상 방식",
+      "status": "새 묶음 제안",
+      "use": "수당이면 급여, 대휴면 대휴 원장",
+      "values": "PAY 수당 · COMP_LEAVE 대휴",
+      "action": "마스터코드에 새 묶음으로 입력. 대휴 적립 비율은 결정 003."
+    },
+    {
+      "field": "personnel_change.change_type",
+      "label": "인사 변동 종류",
+      "group": "(새) 인사 변동 종류",
+      "status": "새 묶음 제안",
+      "use": "월 변동 신고, 일할계산·퇴사 정산",
+      "values": "HIRE 입사 · LEAVE 퇴사 · GRADE_CHANGE 직급 변경 · DUTY_CHANGE 직무 변경 · PAY_CHANGE 급여 기준 변경 · ACCOUNT_CHANGE 계좌 변경",
+      "action": "마스터코드에 새 묶음으로 입력"
+    },
+    {
+      "field": "personnel_change.reason",
+      "label": "퇴사 사유",
+      "group": "(새) 퇴사 사유",
+      "status": "새 묶음 제안",
+      "use": "퇴사 정산, 계약만료 예고",
+      "values": "CONTRACT_END 계약만료 · PERSONAL 개인사유 · OTHER 기타",
+      "action": "마스터코드에 새 묶음으로 입력"
+    },
+    {
+      "field": "month_close.status",
+      "label": "월 마감 상태",
+      "group": "(새) 월 마감 상태",
+      "status": "새 묶음 제안",
+      "use": "마감 단계별 쓰기 잠금",
+      "values": "DRAFT 작성 · SITE_CONFIRMED 현장 확정 · HQ_REVIEWED 본사 검토 · LOCKED 잠금 · REOPENED 다시 엶",
+      "action": "마스터코드에 새 묶음으로 입력. 순서는 결정 014."
+    },
+    {
+      "field": "pay_rule.item",
+      "label": "급여 기준 항목",
+      "group": "(새) 급여 기준 항목",
+      "status": "새 묶음 제안",
+      "use": "적용일별 급여 기준값 찾기",
+      "values": "BASE_PAY 기본급 · POSITION_ALLOW 직책수당 · DUTY_ALLOW 업무수당 · MEAL_MONTHLY 월 식대 · HOURLY_WAGE 시급 · DAILY_HOURS 1일 소정시간 · MEAL_DAILY 1일 식대 · MONTHLY_STD_HOURS 월 소정근로시간 · PRORATE_DAYS 일할 기준일수 · PAY_DAY 지급일",
+      "action": "마스터코드에 새 묶음으로 입력(금액은 넣지 않음 — 금액은 pay_rule에 본사만)"
+    },
+    {
+      "field": "급여대장 내보내기",
+      "label": "노무비 구분",
+      "group": "노무비 구분",
+      "status": "참고",
+      "use": "위탁 용역 노무비 따로 관리·지급 확인(FI-07-05)",
+      "values": "노무비 · 일반 경비 · 이윤",
+      "action": "급여대장 합계를 용역 기성 노무비와 대조할 때 씀(2단계 이후)."
+    }
+  ],
+  "master_rules": [
+    "모듈의 코드 칸(enum)은 직접 목록을 박지 않고 마스터코드 묶음에서 읽는다. 저장은 code, 화면은 label.",
+    "마스터코드에 없는 값이 필요하면 ERP Map '마스터코드 설정'에서 값 추가·새 묶음으로 입력하고, 반영되면 모듈 코드표에 들어온다.",
+    "뜻이 확정되지 않은 코드(예: 화휴)는 active=false로 두고 코드표 밖 값 점검(V02)에서 막는다.",
+    "같은 개념을 사업장마다 다른 이름으로 쓰지 않는다(직급·직무 이름 통일). 사업장별로 다른 것은 값 목록이 아니라 사업장 설정(site_id 범위)으로 나눈다.",
+    "금액·비율(시급, 수당, 가산율)은 마스터코드가 아니라 급여 기준(pay_rule)·규칙표에 적용일과 함께 둔다."
+  ],
+  "codes": [
+    {
+      "name": "근무코드(work_code 초기값)",
+      "cols": [
+        "code",
+        "label",
+        "근무일 산입",
+        "유급",
+        "연차 차감",
+        "비고"
+      ],
+      "rows": [
+        [
+          "W1",
+          "1",
+          "1",
+          "PAID",
+          "0",
+          "전시해설 근무조"
+        ],
+        [
+          "W2",
+          "2",
+          "1",
+          "PAID",
+          "0",
+          "안내 근무조"
+        ],
+        [
+          "W3",
+          "3",
+          "1",
+          "PAID",
+          "0",
+          "안전 근무조"
+        ],
+        [
+          "W4",
+          "4",
+          "1",
+          "PAID",
+          "0",
+          "보조인력 근무"
+        ],
+        [
+          "ANNUAL",
+          "연차",
+          "0",
+          "PAID",
+          "1",
+          ""
+        ],
+        [
+          "HALF",
+          "반차",
+          "0.5",
+          "PAID",
+          "0.5",
+          ""
+        ],
+        [
+          "COMP",
+          "대휴",
+          "0",
+          "PAID",
+          "0",
+          "comp_deduct 1"
+        ],
+        [
+          "OFFICIAL",
+          "공가",
+          "0",
+          "PAID",
+          "0",
+          ""
+        ],
+        [
+          "SICK_UNPAID",
+          "병가(무급)",
+          "0",
+          "UNPAID",
+          "0",
+          "무급 공제"
+        ],
+        [
+          "ABSENT",
+          "결근",
+          "0",
+          "UNPAID",
+          "0",
+          "무급 공제"
+        ],
+        [
+          "OFF",
+          "휴무",
+          "0",
+          "NONE",
+          "0",
+          "정기 휴무"
+        ],
+        [
+          "CLOSED",
+          "휴관",
+          "0",
+          "NONE",
+          "0",
+          "박물관 휴관일"
+        ],
+        [
+          "HWAHYU",
+          "화휴",
+          "0",
+          "미정",
+          "0",
+          "active=false로 시작. 뜻 확정 후 켬(D1·결정 014)"
+        ]
+      ]
+    }
+  ],
+  "calc_note": "아래 값·비율은 자료(2026년 11월 급여대장·절차서)의 지금 방식입니다. 근태 규정 결정 14가지와 미결정 D1~D9가 정해지기 전에는 확정값이 아니며, 코드가 아니라 설정값(pay_rule·규칙표)으로 둡니다.",
+  "calc": [
+    {
+      "area": "공통",
+      "items": [
+        [
+          "금액 끝수",
+          "원 단위 정수, 항목마다 10원 미만 버림 floor10(x)=floor(x/10)×10 (엑셀 ROUNDDOWN(x,-1)). 단기 기본급·식대·주휴는 버림 없이"
+        ],
+        [
+          "기준값",
+          "pay_rule에서 그 날짜에 유효한 값을 EMPLOYEE → GRADE → SITE 순으로 찾음"
+        ]
+      ]
+    },
+    {
+      "area": "일별",
+      "items": [
+        [
+          "worked_min",
+          "clock_out − clock_in − break_min (단기 기본 10:00~17:00, 휴게 60 → 360분)"
+        ],
+        [
+          "단기 인정 시간",
+          "min(worked_min, DAILY_HOURS×60). 초과분은 연장 신청 있을 때만"
+        ],
+        [
+          "연차 사용",
+          "actual_code의 leave_deduct > 0이면 leave_use 자동 생성"
+        ]
+      ]
+    },
+    {
+      "area": "정규 월 집계",
+      "items": [
+        [
+          "pay_days",
+          "만근 30(PRORATE_DAYS), 중간 입·퇴사면 재직 일수(달력 일수)"
+        ],
+        [
+          "base_pay · meal",
+          "pay_days=30이면 그대로, 아니면 floor10(값 ÷ 30 × pay_days)"
+        ],
+        [
+          "position_allow · duty_allow",
+          "그 달 말일 기준 pay_grade의 값(달 중간 변경은 D8)"
+        ],
+        [
+          "hourly_ordinary",
+          "BASE_PAY ÷ MONTHLY_STD_HOURS"
+        ],
+        [
+          "overtime_pay · holiday_pay",
+          "통상시급 × 가산율 × 시간(가산율·8시간 초과 처리는 결정 003·006, D7)"
+        ],
+        [
+          "unpaid_deduct",
+          "−floor10(hourly_ordinary × 8 × 무급 일수)"
+        ],
+        [
+          "leave_pay",
+          "퇴사자 중 잔여 연차 > 0인 사람만: 잔여 × 하루 단가(D6)"
+        ],
+        [
+          "gross",
+          "floor10(기본급+직책+업무+연장+휴일+연차수당+식대+무급공제)"
+        ],
+        [
+          "employment_ins",
+          "급여대장 수식으로 두고 시스템은 참고값만"
+        ]
+      ]
+    },
+    {
+      "area": "단기 월 집계",
+      "items": [
+        [
+          "work_days",
+          "actual_code가 W1~W4인 날 수"
+        ],
+        [
+          "base_pay · meal",
+          "HOURLY_WAGE × DAILY_HOURS × work_days · MEAL_DAILY × work_days"
+        ],
+        [
+          "weekly_hours[w]",
+          "주 w의 인정 시간 합. 주는 site.week_start부터 7일(D2)"
+        ],
+        [
+          "weekly_holiday_pay",
+          "주 15시간 이상인 주마다 시간 ÷ 40 × 8 × HOURLY_WAGE(= 시간 ÷ 5 × 시급)"
+        ],
+        [
+          "holiday_pay",
+          "공휴일 근무분(D7, 처음엔 수동 입력)"
+        ],
+        [
+          "income_tax · local_tax · net",
+          "floor10(gross×3%) · floor10(gross×0.3%) · gross − 세금"
+        ]
+      ]
+    },
+    {
+      "area": "연차 발생",
+      "items": [
+        [
+          "부여 기간",
+          "계약 기간(예: 2026.06.01~2027.05.31)"
+        ],
+        [
+          "월 발생",
+          "입사 1년 미만 정규직은 1개월 만근마다 1일(최대 11일). 매월 초 배치가 전월 만근을 보고 생성(결정 001·011)"
+        ],
+        [
+          "잔여",
+          "Σ발생 − Σ사용. 음수면 오류(V04)"
+        ]
+      ]
+    }
+  ],
+  "close": {
+    "states": [
+      [
+        "DRAFT",
+        "달이 시작되면 생김. 현장이 편성·실적·연장·변동 입력"
+      ],
+      [
+        "SITE_CONFIRMED",
+        "현장 총괄매니저가 다음 달 1일부터 확정. 검증 실행, ERROR가 있으면 확정 불가. 이후 현장은 못 고침"
+      ],
+      [
+        "HQ_REVIEWED",
+        "본사가 집계·보고서 초안 검토. 되돌릴 때 사유를 적고 DRAFT로"
+      ],
+      [
+        "LOCKED",
+        "본사가 잠금. month_close_item 고정, 그 달 근태·연장·연차 쓰기 막음"
+      ],
+      [
+        "REOPENED",
+        "잠금 뒤 수정이 필요하면 본사가 사유를 적고 풂 → DRAFT. 이전 스냅샷은 버전으로 남김"
+      ]
+    ],
+    "schedule": [
+      [
+        "익월 1~3일",
+        "현장 확정"
+      ],
+      [
+        "익월 4~6일",
+        "본사 검토·잠금, 급여대장 내보내기"
+      ],
+      [
+        "익월 11일",
+        "급여 지급"
+      ]
+    ]
+  },
+  "checks": [
+    [
+      "V01",
+      "빈칸",
+      "재직 기간 중 정규직 날짜의 actual_code가 NULL",
+      "ERROR",
+      "확정"
+    ],
+    [
+      "V02",
+      "코드표 밖 값",
+      "actual_code가 work_code에 없거나 active=false",
+      "ERROR",
+      "저장"
+    ],
+    [
+      "V03",
+      "연차 대체 짝",
+      "LEAVE_COVER 근무의 대체 대상이 그날 ANNUAL·HALF가 아님",
+      "ERROR",
+      "확정"
+    ],
+    [
+      "V03b",
+      "대체 없는 연차",
+      "정규직 연차 날에 대체 근무가 없음",
+      "WARN",
+      "확정"
+    ],
+    [
+      "V04",
+      "연차 잔여 음수",
+      "사용 후 잔여 < 0",
+      "ERROR",
+      "저장"
+    ],
+    [
+      "V05",
+      "단기 확인 누락",
+      "단기 근무일에 출근·퇴근·확인자 중 하나라도 없음",
+      "ERROR",
+      "확정"
+    ],
+    [
+      "V06",
+      "연장 승인 누락",
+      "사전승인 또는 사후확인이 없음",
+      "ERROR",
+      "확정"
+    ],
+    [
+      "V07",
+      "주 12시간",
+      "한 주 연장+휴일근로 > 12시간(8시간 초과는 WARN). 주 기준은 결정 010",
+      "ERROR",
+      "저장"
+    ],
+    [
+      "V08",
+      "재직 기간 밖 근무",
+      "입사일 전·퇴사일 뒤 근무",
+      "ERROR",
+      "저장"
+    ],
+    [
+      "V09",
+      "퇴사 예고",
+      "계약 종료일이 그 달인데 퇴사·재계약 변동이 없음",
+      "ERROR",
+      "확정"
+    ],
+    [
+      "V10",
+      "운영 인원",
+      "운영일에 직무별 최소 인원(사업장 설정) 미달",
+      "WARN",
+      "확정"
+    ],
+    [
+      "V11",
+      "승인 대기 변동",
+      "그 달 적용 인사 변동이 SUBMITTED로 남음",
+      "ERROR",
+      "잠금"
+    ],
+    [
+      "V12",
+      "급여 기준 없음",
+      "그 달 적용할 pay_rule을 찾지 못함",
+      "ERROR",
+      "잠금"
+    ],
+    [
+      "V13",
+      "휴관일 근무",
+      "day_type=CLOSED인데 근무 코드",
+      "WARN",
+      "저장"
+    ]
+  ],
+  "perms": {
+    "roles": [
+      "현장 직원",
+      "현장 총괄매니저",
+      "본사 급여 담당"
+    ],
+    "rows": [
+      [
+        "본인 출퇴근 기록·휴가 신청",
+        "쓰기",
+        "—",
+        "읽기"
+      ],
+      [
+        "다른 사람 근태(편성·실적)",
+        "—",
+        "쓰기(자기 사업장)",
+        "읽기, 되돌림 후 쓰기"
+      ],
+      [
+        "단기인력 대리 입력·확인",
+        "—",
+        "쓰기",
+        "읽기"
+      ],
+      [
+        "연차·연장 승인",
+        "—",
+        "승인",
+        "읽기"
+      ],
+      [
+        "인사 변동",
+        "—",
+        "등록",
+        "승인·반려"
+      ],
+      [
+        "기준정보·급여 기준·근무코드",
+        "—",
+        "읽기(금액 제외)",
+        "쓰기"
+      ],
+      [
+        "민감정보(주민번호·계좌)",
+        "—",
+        "—",
+        "읽기·쓰기(내보낼 때만)"
+      ],
+      [
+        "월 마감",
+        "—",
+        "현장 확정",
+        "검토·잠금·풀기"
+      ],
+      [
+        "급여대장 내보내기",
+        "—",
+        "—",
+        "실행"
+      ]
+    ]
+  },
+  "security": [
+    "주민번호·계좌는 별도 보관소(SY-04-01)에 컬럼 단위 암호화. 화면·로그·에러에는 뒤 네 자리만",
+    "급여대장을 내보낼 때만 직원번호로 붙임. 연차사용내역·보고서 내보내기에는 넣지 않음",
+    "모든 쓰기·수정·승인·잠금·내보내기와 민감정보 열람을 audit_log에 남기고 지우지 않음",
+    "근태 기록·승인 서류는 근로기준법에 따라 3년 이상 보관(실제 기간은 회사 규정)"
+  ],
+  "outputs": [
+    [
+      "급여대장 xlsx — 정규 시트",
+      "5행부터 1인 1행. 입사일·주민번호(급여 담당 권한)·부서·직급·성명·기본급·직책·업무·연장·휴일·연차수당·식대, 지급합계·고용보험·공제합계·차인지급은 수식, 보험·세금 칸은 빈칸(본사 입력). 퇴사자는 비고 '퇴사 YYYY-MM-DD, 보험·연말정산 정산 필요'"
+    ],
+    [
+      "급여대장 xlsx — 단기 시트",
+      "6행부터. 기본급 =시급*시간*일수, 식대 =1일식대*일수, 주휴 =시간/5*시급 처럼 숫자가 아니라 수식으로 넣어 근거가 보이게"
+    ],
+    [
+      "연차사용내역 xlsx",
+      "지금 서식(월별 발생·사용, 누계). 주민번호 열은 뺌"
+    ],
+    [
+      "보고서 표 초안",
+      "용역수행 결과보고의 근휴·대체자·보조인력 근무일수 표, 근무 결과 보고의 직무별 요약 표"
+    ],
+    [
+      "집계 근거 CSV",
+      "month_close_item.calc_detail — 사람별 날짜·주별 시간·적용 단가"
+    ]
+  ],
+  "inputs": [
+    [
+      "자료 A. 월간 근무 스케줄(엑셀 원본)",
+      "한 사람 한 행, 한 날 한 칸. 구분(정규/단기)·성명·배치 직무·1일~말일 근무코드·대체 대상·공휴일 근무 시간. 지금 PDF의 엑셀 원본 — 1단계 가져오기 대상"
+    ],
+    [
+      "자료 B. 월 변동 신고서",
+      "퇴사·입사·직무 변경·공휴일/연장 근무·무급·계좌 변경. 변동 없으면 '변동 없음'. 인적사항·계좌는 보안 경로로만"
+    ],
+    [
+      "증빙(계산에 안 씀)",
+      "단기 출근부 스캔, 용역수행 결과보고, 근무 결과 보고 — 자동 계산 결과와 날짜·인원·일수 대조용"
+    ]
+  ],
+  "fixes": [
+    [
+      "직무 이름이 문서마다 다름",
+      "급여용 직급과 현장 배치 직무를 직원 기준표에 따로 둔다"
+    ],
+    [
+      "결과보고서끼리 안 맞음",
+      "급여 계산은 스케줄·출근부로만, 보고서는 대조에만"
+    ],
+    [
+      "지급합계 수식이 행마다 다름",
+      "모든 행 같은 수식으로 통일"
+    ],
+    [
+      "단기 식대가 숫자로 들어간 칸",
+      "수식으로 통일"
+    ],
+    [
+      "퇴사 정산 공제 근거 불명",
+      "회계 담당자 확인(D9)"
+    ],
+    [
+      "주민번호가 일반 엑셀에 있음",
+      "민감정보 보관소로, 작업 파일에는 직원번호만"
+    ]
+  ],
+  "ask": "근태",
+  "open": [
+    {
+      "id": "D1",
+      "item": "'화휴'의 뜻과 유급 여부",
+      "default": "work_code HWAHYU active=false",
+      "who": "현장·재무",
+      "link": "결정:014"
+    },
+    {
+      "id": "D2",
+      "item": "주휴 판정의 주 기준, 달을 넘는 주의 귀속",
+      "default": "week_start=SUN, 주가 끝나는 달에 귀속(11월 급여대장은 일~토와 맞음, 결정 010은 월~일 제안)",
+      "who": "노무·재무",
+      "link": "결정:010"
+    },
+    {
+      "id": "D3",
+      "item": "지각·조퇴의 급여 반영",
+      "default": "기록만 하고 반영 안 함",
+      "who": "재무",
+      "link": "결정:007"
+    },
+    {
+      "id": "D4",
+      "item": "단기인력 연차",
+      "default": "발생 없음",
+      "who": "노무",
+      "link": "결정:011"
+    },
+    {
+      "id": "D5",
+      "item": "정규직 출퇴근 시각 기록",
+      "default": "선택 입력(급여 반영 안 함)",
+      "who": "경영지원",
+      "link": "결정:007"
+    },
+    {
+      "id": "D6",
+      "item": "연차수당 하루 단가",
+      "default": "floor10(통상기본급 ÷ 209 × 8)",
+      "who": "노무·재무",
+      "link": "결정:011"
+    },
+    {
+      "id": "D7",
+      "item": "휴일근로 8시간 초과 가산, 단기 휴일수당",
+      "default": "정규만 8시간 초과 가산, 단기는 수동 입력",
+      "who": "노무",
+      "link": "결정:006"
+    },
+    {
+      "id": "D8",
+      "item": "직급이 달 중간에 바뀔 때 수당",
+      "default": "말일 기준 직급",
+      "who": "재무",
+      "link": ""
+    },
+    {
+      "id": "D9",
+      "item": "퇴사 정산 공제 기준",
+      "default": "시스템 범위 밖, 비고만 표시",
+      "who": "회계",
+      "link": ""
+    }
+  ],
+  "phases": [
+    [
+      "1단계 — 기준정보와 일별 기록",
+      "employee·employee_secure·pay_rule·work_code·site_calendar·attendance_day, 스케줄 화면(사람 × 날짜 격자), 단기 대리 입력, 스케줄 엑셀 가져오기"
+    ],
+    [
+      "2단계 — 연차·변동·연장",
+      "leave_grant/leave_use·overtime_request·personnel_change, 신청·승인 흐름, 6~11월 연차사용내역 이관"
+    ],
+    [
+      "3단계 — 마감·검증·내보내기",
+      "month_close·validation_issue·audit_log, 계산 규칙, 마감 상태, 급여대장 xlsx, 검증 규칙"
+    ],
+    [
+      "4단계 — 인수 시험",
+      "11월 기대값 일치, 9·10월 재현. 현장·본사 한 달 병행 운영 뒤 엑셀 작업 중단"
+    ]
+  ],
+  "test": {
+    "summary": "2026년 11월: 11/1은 일요일, 운영일 25일, 공휴일 근무·연장·무급 0건. 정규 9명(각 연차 1일, 근무일 22일), 단기 3명. 실제 이름·금액이 든 기대값 표는 원본 명세서 10장(본사 급여 담당 보관)을 씁니다.",
+    "items": [
+      "단기 A: 근무 10일(주말보조 9 + 연차 대체 1), 주 15시간 이상인 주 1개(18시간) → 기본급 660,000 · 식대 100,000 · 주휴 39,600 · 지급합계 799,600 (일~토, 월~일 두 설정 모두 같은 결과)",
+      "단기 B: 근무 5일, 주휴 대상 주 없음 → 지급합계 380,000",
+      "단기 C: 근무 3일, 주휴 대상 주 없음 → 지급합계 228,000",
+      "정규 9명의 누적 사용 연차가 스케줄 '연차(누적)' 칸과 같아야 함",
+      "11/30 계약만료 퇴사자 1명: 잔여 0이라 연차수당 0, 비고 '퇴사 2026-11-30, 정산 필요'",
+      "단기 연차 대체 근무 9건이 정규직 연차 9건과 모두 짝을 이뤄 V03 오류 0건",
+      "내보낸 급여대장에 본사가 보험·세금을 넣으면 차인지급액이 실제 급여대장과 같음"
+    ]
+  }
+}

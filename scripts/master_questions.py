@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """마스터코드에서 확인해야 할 것 뽑기
 
-master-code/master_code.csv · docs/결정/ · master-code/04_출처.md를 읽어
+master-code/master_code.csv · docs/결정/ · master-code/04_출처.md · docs/FNJ_통합ERP_근태규정정리_v1.0_요약.md를 읽어
 아직 확정되지 않은 내용을 질문으로 만듭니다.
 
   master-code/check_questions.csv   ERP Map '마스터코드 설정 › 확인할 것'에 들어가는 질문 목록(빌드 때 넣음)
@@ -9,6 +9,8 @@ master-code/master_code.csv · docs/결정/ · master-code/04_출처.md를 읽�
 
 질문 종류
   결정      관련 결정(docs/결정/)이 아직 확정되지 않음 → 어떻게 정할지
+  근태      근태 규정 '결정 14가지'(docs/결정/ 001~014) · 법이 바뀌어 고칠 곳 · 가장 급한 다섯 가지
+            → 근태 값은 결정 전까지 확정값이 아니므로, 결정과 반영 여부를 묻는 질문으로만 둠
   고칠 안   현재 상태 '고쳐야 함' → 고치는 안에 동의하는지
   값 확인   현재 상태 '없음'·'분류표에만 있음' 또는 확정 여부 '제안' → 값 목록이 맞는지
   출처 확인 04_출처.md '다시 확인할 것' → 공식 출처로 확인한 값
@@ -28,8 +30,10 @@ OUT = os.path.join(MC, 'check_questions.csv')
 ANS = os.path.join(MC, 'check_answers.csv')
 MD = os.path.join(MC, '05_확인할_것.md')
 DEC = os.path.join(ROOT, 'docs', '결정')
-HEAD = ['키', '종류', '묶음', '질문', '지금 안', '선택지', '관련 결정', '물어볼 곳']
+HR = os.path.join(ROOT, 'docs', 'FNJ_통합ERP_근태규정정리_v1.0_요약.md')
+HEAD = ['키', '종류', '묶음', '질문', '지금 안', '선택지', '관련 결정', '물어볼 곳', '관련 코드']
 CHOICE = {'결정': '제안대로 · 다르게 · 보류',
+          '근태': '제안대로 · 다르게 · 보류',
           '고칠 안': '동의 · 다른 안 · 모름',
           '값 확인': '이대로 · 고쳐서 · 필요 없음 · 모름',
           '출처 확인': '확인함 · 다름 · 모름'}
@@ -44,11 +48,12 @@ def decisions():
     out = {}
     for f in glob.glob(os.path.join(DEC, '[0-9][0-9][0-9]_*.md')):
         t = open(f, encoding='utf-8').read()
-        meta = dict(re.findall(r'^(번호|제목|상태|정할 사람):\s*(.*?)\s*(?:#.*)?$', t, re.M))
+        meta = dict(re.findall(r'^(번호|제목|상태|정할 사람|관련 코드|출처):\s*(.*?)\s*(?:#.*)?$', t, re.M))
         prop = re.search(r'^## 제안\s*\n(.*?)\n\s*\n', t, re.S | re.M)
         out[meta.get('번호', os.path.basename(f)[:3])] = {
             '제목': meta.get('제목', ''), '상태': meta.get('상태', ''), '정할 사람': meta.get('정할 사람', ''),
-            '제안': prop.group(1).strip() if prop else '', '파일': os.path.basename(f)}
+            '제안': prop.group(1).strip() if prop else '', '파일': os.path.basename(f),
+            '관련 코드': meta.get('관련 코드', '').replace(' ', ' · '), '근태': '근태규정정리' in meta.get('출처', '')}
     return out
 
 
@@ -56,6 +61,16 @@ def recheck():
     t = open(os.path.join(MC, '04_출처.md'), encoding='utf-8').read()
     sec = re.search(r'^## 다시 확인할 것\s*\n(.*?)(?=^## |\Z)', t, re.S | re.M)
     return [l[2:].strip() for l in (sec.group(1).splitlines() if sec else []) if l.startswith('- ')]
+
+
+def hr_doc():
+    """근태 규정 요약에서 '법이 바뀌어 고칠 곳' 표와 '가장 급한 다섯 가지'를 읽음"""
+    t = open(HR, encoding='utf-8').read()
+    sec = lambda h: (re.search(r'^## ' + h + r'\s*\n(.*?)(?=^## |\Z)', t, re.S | re.M) or [None, ''])[1]
+    law = [[c.strip() for c in l.strip().strip('|').split('|')] for l in sec('법이 바뀌어 고칠 곳').splitlines()
+           if l.startswith('|') and not l.startswith('|---') and '번호' not in l]
+    urgent = [re.sub(r'^\d+\.\s*', '', l).strip() for l in sec('가장 급한 다섯 가지').splitlines() if re.match(r'^\d+\.', l)]
+    return law, urgent
 
 
 def build():
@@ -74,14 +89,34 @@ def build():
         if d and d['상태'].startswith('확정'):
             continue
         if d:
-            qs.append({'키': '결정:' + k, '종류': '결정', '묶음': ' · '.join(groups),
+            qs.append({'키': '결정:' + k, '종류': '근태' if d['근태'] else '결정', '묶음': ' · '.join(groups),
                        '질문': f"결정 {k} 「{d['제목']}」 — 어떻게 정할까요? 정해지면 걸리는 묶음의 값이 확정됩니다.",
-                       '지금 안': d['제안'], '관련 결정': f"{k} ({d['상태'] or '미결'})", '물어볼 곳': d['정할 사람']})
+                       '지금 안': d['제안'], '관련 결정': f"{k} ({d['상태'] or '미결'})", '물어볼 곳': d['정할 사람'],
+                       '관련 코드': d['관련 코드']})
         else:  # 아직 결정 기록이 없는 것(예: '(새) 강사 소득 구분 기준')
             name = re.sub(r'^\(새\)\s*', '', k)
             qs.append({'키': '결정:' + name, '종류': '결정', '묶음': ' · '.join(groups),
                        '질문': f"「{name}」 — 어떻게 정할까요? 아직 결정 기록이 없습니다(/decide로 만들 것).",
                        '지금 안': '', '관련 결정': '기록 없음', '물어볼 곳': '', '선택지': '정함(응답에 적기) · 보류 · 모름'})
+    # 1-2) 근태: 결정 14가지 중 마스터코드에 안 걸린 것 · 법이 바뀌어 고칠 곳 · 가장 급한 다섯 가지
+    for k, d in sorted(decs.items()):
+        if d['근태'] and k not in linked and not d['상태'].startswith('확정'):
+            qs.append({'키': '결정:' + k, '종류': '근태', '묶음': '',
+                       '질문': f"결정 {k} 「{d['제목']}」 — 어떻게 정할까요? 정해져야 근태 규칙표 값이 확정됩니다.",
+                       '지금 안': d['제안'], '관련 결정': f"{k} ({d['상태'] or '미결'})", '물어볼 곳': d['정할 사람'],
+                       '관련 코드': d['관련 코드']})
+    law, urgent = hr_doc()
+    for no, item, change, codes in (r[:4] for r in law if len(r) >= 4):
+        qs.append({'키': '근태 법:' + no, '종류': '근태', '묶음': '',
+                   '질문': f"[법 개정 {no}] {item} — 취업규칙·연차 달력·근태 규칙에 반영됐습니까? 반영 계획이나 막힌 점을 적어 주세요.",
+                   '지금 안': change, '관련 결정': '', '물어볼 곳': '경영지원·노무사',
+                   '관련 코드': codes.replace('·', ' · ') if re.search(r'[A-Z]{2}-', codes) else codes,
+                   '선택지': '반영함 · 반영 중 · 아직 · 모름'})
+    for i, item in enumerate(urgent, 1):
+        qs.append({'키': f'근태 급함:{i}', '종류': '근태', '묶음': '',
+                   '질문': f"[가장 급한 것 {i}] {item} — 지금 어떻게 처리하고 있습니까?",
+                   '지금 안': '', '관련 결정': '', '물어볼 곳': '경영지원·사업장', '관련 코드': '',
+                   '선택지': '처리함 · 처리 중 · 아직 · 모름'})
     # 2) 묶음마다: 고칠 안 / 값 확인
     for r in rows:
         g, st = r['묶음'], r['현재 상태']
@@ -107,7 +142,10 @@ def build():
                    '지금 안': '', '관련 결정': '', '물어볼 곳': '경영지원'})
     for q in qs:
         q.setdefault('선택지', CHOICE[q['종류']])
-    qs.sort(key=lambda q: ORDER.index(q['종류']))
+    rank = lambda q: (ORDER.index(q['종류']),                                   # 종류 순서
+                      0 if q['키'].startswith('결정:') else 1 if q['키'].startswith('근태 법') else 2,
+                      q['키'] if q['종류'] == '근태' and q['키'].startswith('결정:') else '')  # 근태 결정은 번호 순
+    qs.sort(key=rank)
     keys = [q['키'] for q in qs]
     dup = {k for k in keys if keys.count(k) > 1}
     if dup:
@@ -153,17 +191,22 @@ def write(qs):
             n += 1
             name = q['키'].split(':', 1)[1]
             title = re.search(r'「(.*?)」', q['질문'])
-            if kind == '결정' and name.isdigit() and title:
+            item = re.match(r'\[[^\]]+\]\s*(.*?)\s+—', q['질문'])
+            if kind in ('결정', '근태') and name.isdigit() and title:
                 name = f'{name} {title.group(1)}'
+            elif item:
+                name = f'{name} {item.group(1)}' if q['키'].startswith('근태 법') else item.group(1)
             lines.append(f"### {n}. {name}")
             lines.append('')
             lines.append(f"- 질문: {cell(q['질문'])}")
             if q['지금 안']:
                 lines.append(f"- 지금 안: {cell(q['지금 안'])}")
-            if q['묶음'] and kind == '결정':
+            if q['묶음'] and kind in ('결정', '근태'):
                 lines.append(f"- 걸리는 묶음: {cell(q['묶음'])}")
-            if q['관련 결정'] and kind != '결정':
+            if q['관련 결정'] and kind not in ('결정', '근태'):
                 lines.append(f"- 관련 결정: {cell(q['관련 결정'])}")
+            if q.get('관련 코드'):
+                lines.append(f"- 관련 코드: {cell(q['관련 코드'])}")
             if q['물어볼 곳']:
                 lines.append(f"- 물어볼 곳: {cell(q['물어볼 곳'])}")
             lines.append(f"- 고를 것: {q['선택지']}")
