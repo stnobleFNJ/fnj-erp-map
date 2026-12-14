@@ -100,7 +100,7 @@ function paint(){
  const ls=MC.get(bid)||[];if(!ls.some(l=>l.code===picked))picked=ls[0]?.code||'';
  let stats=view==='history'?`<span>전체 기록 <b>${db.log.length}</b></span><span>승인 대기 <b>${db.pending.length}</b></span>`:names.map((t,i)=>`<span>${t}<b>${nf([BC.size,MC.size,rows.length][i])}</b></span>`).join('');
  if(view==='board')stats+=`<span>개발 완료 <b>${rows.filter(r=>r.dev==='완료').length}</b></span>`;
- if(view==='master'){if(minputs===null)loadInputs();const ins=minputs||[];stats=asking()?(p=>`<span>질문 <b>${p.length}</b></span><span>응답 받은 질문 <b>${p.filter(r=>manswers.some(a=>a.key===r['키'])).length}</b></span><span>응답 <b>${manswers.filter(a=>p.some(r=>r['키']===a.key)).length}</b></span>`)(askPool()):`<span>묶음 <b>${masterCodes.length}</b></span><span>웹 입력 <b>${ins.length}</b></span><span>검토 대기 <b>${ins.filter(x=>x.status==='검토 대기').length}</b></span>`}
+ if(view==='master'){if(minputs===null)loadInputs();const ins=minputs||[];stats=asking()?(p=>`<span>질문 <b>${p.length}</b></span><span>응답 받은 질문 <b>${p.filter(r=>manswers.some(a=>a.key===r['키'])).length}</b></span><span>응답 <b>${manswers.filter(a=>p.some(r=>r['키']===a.key)).length}</b></span>`)(askPool()):(n=>`<span>기준 원장 <b>${n('기준 원장')}</b></span><span>공통 코드 <b>${n('공통 코드')}</b></span>`)(k=>new Set(masterCodes.filter(r=>r['마스터 구분']===k).map(r=>r['마스터 번호'])).size)+`<span>묶음 <b>${masterCodes.length}</b></span><span>웹 입력 <b>${ins.length}</b></span><span>검토 대기 <b>${ins.filter(x=>x.status==='검토 대기').length}</b></span>`}
  if(view==='module'){if(minputs===null)loadInputs();const m=curMod();stats=m?`<span>모듈 <b>${modules.length}</b></span><span>테이블 <b>${m.data.length}</b></span><span>마스터코드 연계 <b>${m.master.length}</b></span><span>미결정 <b>${m.open.length}</b></span>`:''}
  $('#heading').innerHTML=`<div><div class="row"><h1>${keys[view]}</h1><span class="version">v4.0</span></div><div class="stats">${stats}</div></div><div class="tools">${btn('reload','새로고침','refresh')}${view==='module'&&modules.length?btn('modmd','AI 개발 명세','data','',{id:curMod().id}):view!=='history'?btn('xlsx','엑셀 내보내기','data'):''}${writer()&&['tree','map'].includes(view)?btn('new','분류 추가','add','primary'):''}${view==='master'&&asking()?btn('mprint','인쇄','list'):''}${view==='master'&&!asking()&&writer()&&!offline?btn('minput','새로 입력','add','primary'):''}</div>`;
  if(view==='viz'){if(!$('#vizframe'))$('#panel').innerHTML=vizView()}else $('#panel').innerHTML=view==='master'?masterView():view==='module'?modView():view==='history'?logView():!BC.size?empty('조건에 맞는 업무가 없습니다.',btn('clear','검색 조건 초기화')):({tree,map:overview,board,matrix})[view]();
@@ -188,19 +188,24 @@ function vizView(){
    입력은 서버 DB(ERP_MASTER_INPUT)에 '검토 대기'로 저장. 반영 여부는 분류표 저장소에서 scripts/master_inbox.py로 정함 */
 const mstate={'기준코드에 있음':'s0','고쳐야 함':'s1','분류표에만 있음':'s2'},istate={'검토 대기':'s1','반영':'s0','반려':''};
 const splitVals=v=>String(v).split(/\s+·\s+/).filter(Boolean);
+/* 마스터 구분(06_전사_마스터코드.md): 기준 원장·공통 코드가 전사 마스터. 필터 기본값('')은 마스터만, '전체'는 모든 묶음 */
+const MKINDS=['기준 원장','공통 코드','파트 코드','합침','코드 아님'],isMaster=r=>r['마스터 구분']==='기준 원장'||r['마스터 구분']==='공통 코드';
+const kstate={'기준 원장':'s0','공통 코드':'s0','합침':'s2','코드 아님':''};
+const mkOk=r=>!mf.mk?isMaster(r):mf.mk==='전체'||r['마스터 구분']===mf.mk;
+const mOrder=r=>{const n=r['마스터 번호']||'',k=MKINDS.indexOf(r['마스터 구분']);return n?(n[0]==='M'?0:1)*100+parseInt(n.slice(1)):200+(k<0?9:k)};
 function loadInputs(){
  if(offline){minputs=[];return}
  minputs=[];api('master').then(r=>{minputs=r.inputs;manswers=r.answers||[];if(view==='master')paint()}).catch(e=>notify(e.message))
 }
 function masterFilters(){
  const uniq=(k,list=masterCodes)=>[...new Set(list.map(r=>r[k]).filter(Boolean))];
- const tabs=`<div class="mtabs" role="tablist">${[['codes','묶음 '+masterCodes.length],['ask','확인할 것 '+masterAsk.length],['hr','근태 '+masterAsk.filter(r=>r['종류']==='근태').length]].map(([k,l])=>`<button type="button" role="tab" aria-selected="${(mf.tab||'codes')===k}" data-action="mtab" data-tab="${k}">${l}</button>`).join('')}</div>`;
+ const tabs=`<div class="mtabs" role="tablist">${[['codes','마스터 '+masterCodes.filter(isMaster).map(r=>r['마스터 번호']).filter((v,i,a)=>a.indexOf(v)===i).length+' · 묶음 '+masterCodes.length],['ask','확인할 것 '+masterAsk.length],['hr','근태 '+masterAsk.filter(r=>r['종류']==='근태').length]].map(([k,l])=>`<button type="button" role="tab" aria-selected="${(mf.tab||'codes')===k}" data-action="mtab" data-tab="${k}">${l}</button>`).join('')}</div>`;
  if(asking()){
   const sel=(k,label,list)=>`<select class="${mf[k]?'picked':''}" aria-label="${label}" data-mfilter="${k}">${options([['',label],...list],mf[k]||'')}</select>`;
   return tabs+`<div class="filters"><label class="search">${ico('search',20)}<input type="search" id="mkeyword" autocomplete="off" placeholder="질문, 묶음, 지금 안, 응답 검색" aria-label="검색" value="${esc(mf.q)}"></label>${mf.tab==='hr'?sel('sub','근태 전체',Object.entries(hrSub)):sel('kind','종류 전체',uniq('종류',masterAsk))}${sel('ans','응답 전체',[['없음','응답 없음'],['있음','응답 있음']])}<button class="clear" data-action="mclear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
  }
  const sel=(k,label,list)=>`<select class="${mf[k]?'picked':''}" aria-label="${label}" data-mfilter="${k}">${options([['',label],...list],mf[k]||'')}</select>`;
- return tabs+`<div class="filters"><label class="search">${ico('search',20)}<input type="search" id="mkeyword" autocomplete="off" placeholder="묶음, 값, 근거, 관련 결정 검색" aria-label="검색" value="${esc(mf.q)}"></label>${sel('state','현재 상태 전체',uniq('현재 상태'))}${sel('area','영역 전체',uniq('주로 쓰는 영역'))}${sel('input','웹 입력 전체',[['있음','웹 입력 있음'],['대기','검토 대기 있음']])}<button class="clear" data-action="mclear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
+ return tabs+`<div class="filters"><label class="search">${ico('search',20)}<input type="search" id="mkeyword" autocomplete="off" placeholder="묶음, 값, 근거, 관련 결정 검색" aria-label="검색" value="${esc(mf.q)}"></label>${sel('mk','마스터 (원장·공통 코드)',[...MKINDS.map(k=>[k,k]),['전체','전체 묶음']])}${sel('state','현재 상태 전체',uniq('현재 상태'))}${sel('area','영역 전체',uniq('주로 쓰는 영역'))}${sel('input','웹 입력 전체',[['있음','웹 입력 있음'],['대기','검토 대기 있음']])}<button class="clear" data-action="mclear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
 }
 function inputRow(x){
  return `<div class="minput"><div class="sides"><span>${tag(x.kind)} <b>${esc(x.group)}</b></span>${tag(x.status,istate[x.status])}</div><p>${esc(x.value)}</p>${x.reason?`<p class="minor">이유·근거: ${esc(x.reason)}</p>`:''}<p class="minor">${esc([x.area,x.codes].filter(Boolean).join(' · '))}${x.area||x.codes?' · ':''}${esc(x.byName)} · ${esc(time(x.created))}${x.decision?' · 결정 메모: '+esc(x.decision):''}</p></div>`
@@ -208,11 +213,11 @@ function inputRow(x){
 function masterView(){
  if(asking())return askView();
  const q=norm(mf.q),ins=minputs||[],by=g=>ins.filter(x=>x.group===g),known=new Set(masterCodes.map(r=>r['묶음']));
- const list=masterCodes.filter(r=>{const g=by(r['묶음']);return (!mf.state||r['현재 상태']===mf.state)&&(!mf.area||r['주로 쓰는 영역']===mf.area)&&(!mf.input||(mf.input==='있음'?g.length:g.some(x=>x.status==='검토 대기')))&&(!q||norm(Object.values(r).join(' ')+' '+g.map(x=>x.value+' '+x.reason).join(' ')).includes(q))});
+ const list=masterCodes.filter(r=>{const g=by(r['묶음']);return mkOk(r)&&(!mf.state||r['현재 상태']===mf.state)&&(!mf.area||r['주로 쓰는 영역']===mf.area)&&(!mf.input||(mf.input==='있음'?g.length:g.some(x=>x.status==='검토 대기')))&&(!q||norm(Object.values(r).join(' ')+' '+g.map(x=>x.value+' '+x.reason).join(' ')).includes(q))}).sort((a,b)=>mOrder(a)-mOrder(b));
  const fresh=ins.filter(x=>!known.has(x.group)&&(!q||norm(x.group+' '+x.value+' '+x.reason).includes(q)));
  const note=offline?'내 PC판에서는 볼 수만 있습니다. 입력은 웹판(로그인)에서 하면 DB에 저장됩니다.':!writer()?'조회자는 볼 수만 있습니다. 입력은 편집자 이상이 합니다.':"입력한 내용은 '검토 대기'로 DB에 저장되고, 분류표 담당이 저장소에서 반영 여부를 정합니다. 반영되면 다음 배포 때 이 목록에 들어옵니다.";
- const card=r=>{const i=masterCodes.indexOf(r),g=by(r['묶음']),have=new Set(splitVals(r['값'])),dl=[['주로 쓰는 영역',r['주로 쓰는 영역']],['분류 코드',r['분류 코드']],['관련 결정',r['관련 결정']],['근거',r['근거']]];
-  return `<article class="mcard"><div class="sides"><h3>${esc(r['묶음'])}</h3><div class="row">${tag(r['현재 상태'],mstate[r['현재 상태']]||'')}${r['확정 여부']?tag(r['확정 여부']):''}</div></div><div class="chips">${splitVals(r['값']).map(v=>'<span>'+esc(v)+'</span>').join('')}${g.filter(x=>x.kind==='값 추가'&&x.status!=='반려').flatMap(x=>splitVals(x.value).filter(v=>!have.has(v)).map(v=>`<span class="pend${x.status==='반영'?' ok':''}" title="${esc(x.status+' · '+x.byName)}">+ ${esc(v)}</span>`)).join('')}</div>${writer()&&!offline?`<div class="maddval"><input id="mv-${i}" data-addval="${i}" value="${esc(draft['mv-'+i]||'')}" maxlength="200" autocomplete="off" placeholder="더할 값 (여러 개는 ' · '로 나눔)" aria-label="${esc(r['묶음'])}에 값 추가"><button type="button" class="mini" data-action="maddval" data-i="${i}">${ico('add')}추가</button></div>`:''}<dl class="details">${dl.filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl>${g.length?'<div class="minputs">'+g.map(inputRow).join('')+'</div>':''}${writer()&&!offline?'<div class="row btm">'+btn('minput','고침·자세히 입력','edit','mini',{group:r['묶음']})+'</div>':''}</article>`};
+ const card=r=>{const i=masterCodes.indexOf(r),g=by(r['묶음']),have=new Set(splitVals(r['값'])),dl=[['주인',r['주인']],['옮긴 곳',r['옮긴 곳']],['주로 쓰는 영역',r['주로 쓰는 영역']],['분류 코드',r['분류 코드']],['관련 결정',r['관련 결정']],['근거',r['근거']]];
+  return `<article class="mcard"><div class="sides"><h3>${r['마스터 번호']?code(r['마스터 번호'])+' ':''}${esc(r['묶음'])}</h3><div class="row">${r['마스터 구분']?tag(r['마스터 구분'],kstate[r['마스터 구분']]||''):''}${tag(r['현재 상태'],mstate[r['현재 상태']]||'')}${r['확정 여부']?tag(r['확정 여부']):''}</div></div><div class="chips">${splitVals(r['값']).map(v=>'<span>'+esc(v)+'</span>').join('')}${g.filter(x=>x.kind==='값 추가'&&x.status!=='반려').flatMap(x=>splitVals(x.value).filter(v=>!have.has(v)).map(v=>`<span class="pend${x.status==='반영'?' ok':''}" title="${esc(x.status+' · '+x.byName)}">+ ${esc(v)}</span>`)).join('')}</div>${writer()&&!offline?`<div class="maddval"><input id="mv-${i}" data-addval="${i}" value="${esc(draft['mv-'+i]||'')}" maxlength="200" autocomplete="off" placeholder="더할 값 (여러 개는 ' · '로 나눔)" aria-label="${esc(r['묶음'])}에 값 추가"><button type="button" class="mini" data-action="maddval" data-i="${i}">${ico('add')}추가</button></div>`:''}<dl class="details">${dl.filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl>${g.length?'<div class="minputs">'+g.map(inputRow).join('')+'</div>':''}${writer()&&!offline?'<div class="row btm">'+btn('minput','고침·자세히 입력','edit','mini',{group:r['묶음']})+'</div>':''}</article>`};
  return `<div class="sheet"><p class="hint">${note}</p>${fresh.length?`<h3 class="note">새 묶음 입력 ${num(fresh.length)}</h3><div class="minputs">${fresh.map(inputRow).join('')}</div>`:''}<div class="mgrid note">${list.map(card).join('')||empty('조건에 맞는 묶음이 없습니다.',btn('mclear','검색 조건 초기화'))}</div></div>`
 }
 /* 확인할 것: master-code/check_questions.csv(scripts/master_questions.py가 만듦)의 질문을 보이고, 응답을 ERP_MASTER_ANSWER에 저장
@@ -388,7 +393,7 @@ async function click(d){
  case 'mclear': mf={tab:mf.tab};draw();break;
  case 'modpick': mod.id=d.id;draw();window.scrollTo(0,0);break;
  case 'modjump': document.getElementById(d.sec)?.scrollIntoView({behavior:'smooth',block:'start'});break;
- case 'mgoto': view='master';mf={q:d.group};draw();window.scrollTo(0,0);break;
+ case 'mgoto': view='master';mf={q:d.group,mk:'전체'};draw();window.scrollTo(0,0);break;
  case 'qgoto': view='master';mf={tab:curMod()?.ask==='근태'?'hr':'ask',q:d.key||''};draw();window.scrollTo(0,0);break;
  case 'mnew':{if(offline||!writer())throw Error('입력은 웹판에서 편집자 이상이 합니다.');const m=curMod(),x=m.master[+d.i];
   masterForm(mgName(x.group),{kind:'새 묶음',value:x.values,area:m.area||'',reason:`${m.name}: ${x.field} — ${x.use}`.slice(0,1000)});break}
