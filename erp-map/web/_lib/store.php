@@ -27,6 +27,12 @@ class Store {
       "CREATE TABLE IF NOT EXISTS ERP_LOG(`id` INT PRIMARY KEY, `type` VARCHAR(20) NOT NULL, `by_name` VARCHAR(40), `time` VARCHAR(30), `level` VARCHAR(10), `code` VARCHAR(20), `entry` MEDIUMTEXT NOT NULL,
         KEY ERP_LOG_CODE(`code`))$t",
       "CREATE TABLE IF NOT EXISTS ERP_PENDING(`id` INT PRIMARY KEY, `sort` INT NOT NULL, CONSTRAINT ERP_PENDING_FK FOREIGN KEY(`id`) REFERENCES ERP_LOG(`id`))$t",
+      // 마스터코드 설정 탭의 입력. 반영 여부는 저장소에서 정함(동기화 키로 status를 바꿈)
+      "CREATE TABLE IF NOT EXISTS ERP_MASTER_INPUT(`id` INT AUTO_INCREMENT PRIMARY KEY, `kind` VARCHAR(10) NOT NULL, `grp` VARCHAR(60) NOT NULL, `value` TEXT NOT NULL,
+        `area` VARCHAR(60) NOT NULL DEFAULT '', `codes` VARCHAR(80) NOT NULL DEFAULT '', `reason` TEXT NOT NULL, `by_id` VARCHAR(70) NOT NULL, `by_name` VARCHAR(40) NOT NULL,
+        `created` VARCHAR(30) NOT NULL, `status` VARCHAR(10) NOT NULL DEFAULT '검토 대기', `decision` VARCHAR(500) NOT NULL DEFAULT '', `decided` VARCHAR(30) NOT NULL DEFAULT '')$t",
+      "CREATE TABLE IF NOT EXISTS ERP_MASTER_ANSWER(`id` INT AUTO_INCREMENT PRIMARY KEY, `qkey` VARCHAR(80) NOT NULL, `choice` VARCHAR(20) NOT NULL DEFAULT '', `answer` TEXT NOT NULL,
+        `by_id` VARCHAR(70) NOT NULL, `by_name` VARCHAR(40) NOT NULL, `created` VARCHAR(30) NOT NULL, KEY ERP_MASTER_ANSWER_KEY(`qkey`))$t",
       "CREATE TABLE IF NOT EXISTS ERP_SESSIONS(`token` CHAR(64) PRIMARY KEY, `user_id` VARCHAR(70) NOT NULL, `end_at` BIGINT NOT NULL, KEY ERP_SESSIONS_USER(`user_id`))$t",
       "CREATE TABLE IF NOT EXISTS ERP_ATTEMPTS(`user_id` VARCHAR(70) PRIMARY KEY, `count` INT NOT NULL, `until` BIGINT NOT NULL)$t",
       "CREATE OR REPLACE VIEW ERP_V_SMALL AS
@@ -46,8 +52,8 @@ class Store {
       PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>true]);
     $db->exec("SET time_zone='+00:00'");
     // 표·보기가 하나라도 없으면 schema 전체를 다시 실행(IF NOT EXISTS·OR REPLACE라 있는 것은 그대로)
-    $have=$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN('ERP_META','ERP_USERS','ERP_LARGE','ERP_MIDDLE','ERP_SMALL','ERP_LOG','ERP_PENDING','ERP_SESSIONS','ERP_ATTEMPTS','ERP_V_SMALL')")->fetchColumn();
-    if((int)$have<10)foreach(self::schema() as $q)$db->exec($q);
+    $have=$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN('ERP_META','ERP_USERS','ERP_LARGE','ERP_MIDDLE','ERP_SMALL','ERP_LOG','ERP_PENDING','ERP_SESSIONS','ERP_ATTEMPTS','ERP_V_SMALL','ERP_MASTER_INPUT','ERP_MASTER_ANSWER')")->fetchColumn();
+    if((int)$have<12)foreach(self::schema() as $q)$db->exec($q);
     return $db;
   }
 

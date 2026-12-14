@@ -21,6 +21,29 @@ ERP에서 **기록 하나를 만들 때 반드시 골라야 하는 구분값**(�
 | [03_사업·돈·물건_구분값.md](03_사업·돈·물건_구분값.md) | 이미 있는 묶음 목록과 빠진 묶음(수행건 상태·노무비·결재 상태 등) |
 | [04_출처.md](04_출처.md) | 법령·제도 근거와 웹 출처 |
 | [master_code.csv](master_code.csv) | 위 내용을 한 표로 — 묶음·값·영역·분류 코드·현재 상태·근거·관련 결정 |
+| [05_확인할_것.md](05_확인할_것.md) | 아직 확정되지 않은 것을 질문 38개로 뽑은 목록(결정·고칠 안·값 확인·출처 확인)과 받은 응답 — 출력용 |
+| [check_questions.csv](check_questions.csv) | 위 질문 목록(웹 '확인할 것'에 들어감). `python scripts/master_questions.py`가 만듦 — 직접 고치지 않음 |
+| check_answers.csv | 웹에서 받은 응답(응답자 이름은 뺌). `master_inbox.py answers --save`가 만듦 |
+
+## 웹에서 보고 입력하기 → 여기서 반영 여부 정하기
+
+1. **보기·입력(웹)**: ERP Map 상단 **'마스터코드 설정'** 탭(https://fnjdev.cafe24.com/erp_map/ 또는 로컬 서버)에서 이 표를 봅니다. 편집자 이상은 묶음 카드의 **'더할 값' 칸에 값을 적고 추가**(예: 계약 기간 → 기간제)하거나, '고침·자세히 입력'으로 **값 추가 · 고침 · 새 묶음**을 입력하고, 입력은 서버 DB 표 `ERP_MASTER_INPUT`에 '검토 대기'로 저장됩니다. 조회자와 내 PC판(파일로 연 ERP_map.html)은 보기만 합니다.
+2. **받아 보기(여기)**: `python scripts/master_inbox.py list` (로컬 서버는 `--src local`, 정한 것까지 보려면 `--all`)
+3. **정하기(여기)**: `python scripts/master_inbox.py decide <번호> 반영|반려 --note "메모"`
+   - 반영: 이 표(`master_code.csv`)에 넣고(값 추가는 끝에 ` · `로 더함, 고침은 값을 바꿈, 새 묶음은 줄을 더함 — 근거 칸에 `웹 입력 #번호`) 서버 상태를 '반영'으로 바꿈. 표는 그대로 두고 상태만 정하려면 `--no-apply`
+   - 반려: 서버 상태만 '반려'로 바꿈. 메모는 웹에 보입니다.
+4. **다시 올리기**: `python scripts/build_erp_map.py` → `node erp-map/web/deploy.cjs <계정 정보 파일>` 해야 웹 목록에 반영한 값이 보입니다.
+
+## 확인할 것 → 응답 받기
+
+1. **목록 만들기(여기)**: `python scripts/master_questions.py` — `master_code.csv`·`docs/결정/`·`04_출처.md`를 읽어 `check_questions.csv`와 출력용 `05_확인할_것.md`를 만듭니다(`--show`면 화면에 모두 출력). 표·결정이 바뀌면 다시 돌리고 `build_erp_map.py` → `deploy.cjs`로 올립니다.
+   - 결정: 관련 결정이 아직 확정되지 않음 / 고칠 안: 현재 상태 '고쳐야 함' / 값 확인: '없음'·'분류표에만 있음'·'제안' / 출처 확인: `04_출처.md` '다시 확인할 것'
+2. **응답(웹)**: '마스터코드 설정 › 확인할 것'에서 고를 것(예: 이대로·고쳐서·필요 없음·모름)을 누르고 이유를 적어 '응답 저장'. 로그인한 사람 누구나(조회자 포함) 응답할 수 있고, 서버 DB 표 `ERP_MASTER_ANSWER`에 누가·언제와 함께 쌓입니다. '인쇄' 버튼으로 응답 칸이 있는 종이 목록을 뽑을 수 있습니다.
+3. **받아 오기(여기)**: `python scripts/master_inbox.py answers` (화면에 질문별 응답) · `--save`면 `check_answers.csv`로 저장하고 `05_확인할_것.md`에 응답을 채웁니다.
+4. 응답은 참고 자료입니다. 결정은 `/decide 번호 결정 내용`으로, 값은 `master_code.csv`(또는 웹 입력 반영)로 확정합니다.
+
+- 스크립트는 서버의 동기화 키로만 접속합니다(웹판 `erp-map/web/_lib/config.php`의 `sync_key`, 로컬 서버 `erp-map/data/sync.key` — 둘 다 Git에 올리지 않음).
+- 이 표는 여전히 **제안 정리본**입니다. 확정된 값은 `/new-version`으로 분류표 `기준코드` 시트에 옮깁니다.
 
 ## `master_code.csv`의 '현재 상태' 뜻
 

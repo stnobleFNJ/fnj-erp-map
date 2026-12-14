@@ -27,6 +27,28 @@ function add_user($db,$data,$role){
 }
 function first($db){return !q($db,'SELECT id FROM ERP_USERS LIMIT 1')->fetch();}
 function revoke($db,$id){q($db,'DELETE FROM ERP_SESSIONS WHERE user_id=?',[$id]);}
+// ---- 마스터코드 설정 — server.cjs와 같게 맞춤
+function master_input($d){
+  $kind=(string)(isset($d['kind'])?$d['kind']:'');if(!in_array($kind,['값 추가','고침','새 묶음'],true))throw new UserError('입력 종류를 고르세요.');
+  $t=function($k,$max,$need,$label)use($d){$v=trim((string)(isset($d[$k])&&!is_array($d[$k])?$d[$k]:''));$n=mb_strlen($v,'UTF-8');
+    if(($need&&$n===0)||$n>$max)throw new UserError($label.'은(는) '.($need?'1~':'').$max.'자로 입력하세요.');return $v;};
+  return [$kind,$t('group',60,true,'묶음'),$t('value',1000,true,'값'),$t('area',60,false,'영역'),$t('codes',80,false,'분류 코드'),$t('reason',1000,false,'이유·근거')];
+}
+function master_list($db){
+  $rows=q($db,'SELECT id,kind,grp AS `group`,value,area,codes,reason,by_name AS byName,created,status,decision,decided FROM ERP_MASTER_INPUT ORDER BY id DESC')->fetchAll();
+  foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
+}
+function master_answer($d){
+  $t=function($k,$max,$label)use($d){$v=trim((string)(isset($d[$k])&&!is_array($d[$k])?$d[$k]:''));if(mb_strlen($v,'UTF-8')>$max)throw new UserError($label.'은(는) '.$max.'자까지 입력하세요.');return $v;};
+  $key=$t('key',80,'질문');$choice=$t('choice',20,'선택');$answer=$t('answer',1000,'응답');
+  if($key==='')throw new UserError('질문을 고르세요.');if($choice===''&&$answer==='')throw new UserError('선택하거나 응답을 적으세요.');
+  return [$key,$choice,$answer];
+}
+function answer_list($db){
+  $rows=q($db,'SELECT id,qkey AS `key`,choice,answer,by_name AS byName,created FROM ERP_MASTER_ANSWER ORDER BY id DESC')->fetchAll();
+  foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
+}
+function key_ok(){global $CFG;$k=isset($_SERVER['HTTP_X_FNJ_KEY'])?(string)$_SERVER['HTTP_X_FNJ_KEY']:'';return !empty($CFG['sync_key'])&&$k!==''&&hash_equals((string)$CFG['sync_key'],$k);}
 function cookie($key,$ttl){
   header('Set-Cookie: fnj_session='.$key.'; SameSite=Strict; Path='.APP_PATH.'; HttpOnly; Max-Age='.$ttl.(is_https()?'; Secure':''),false);
 }
@@ -52,7 +74,9 @@ try{
 
   if($method==='GET'){
     if($action==='session')json_out(['me'=>$me,'first'=>$setupOk()]);
+    if($action==='masterinbox'&&key_ok())json_out(['inputs'=>master_list($db),'answers'=>answer_list($db)]);
     if(!$me)fail('세션이 만료됐습니다.',401);
+    if($action==='master')json_out(['inputs'=>master_list($db),'answers'=>answer_list($db)]);
     if($action==='state'){
       $rev=Store::rev($db);
       json_out(['me'=>$me,'state'=>(isset($_GET['rev'])&&$_GET['rev']===(string)$rev)?null:Store::load($db)]);
@@ -87,7 +111,23 @@ try{
     $k=token();q($db,'INSERT INTO ERP_SESSIONS(token,user_id,end_at) VALUES(?,?,?)',[hash('sha256',$k),$id,$now+28800000]);
     cookie($k,28800);json_out(['ok'=>true]);
   }
+  if($action==='masterdecide'&&key_ok()){
+    $status=(string)(isset($data['status'])?$data['status']:'');$note=trim((string)(isset($data['note'])?$data['note']:''));
+    if(!in_array($status,['반영','반려'],true)||mb_strlen($note,'UTF-8')>500)fail('반영 또는 반려와 500자 이하 메모를 보내세요.');
+    $n=q($db,"UPDATE ERP_MASTER_INPUT SET status=?,decision=?,decided=? WHERE id=? AND status='검토 대기'",[$status,$note,gmdate('c'),(int)(isset($data['id'])?$data['id']:0)])->rowCount();
+    if(!$n)fail('이미 정했거나 없는 입력입니다.',409);
+    json_out(['ok'=>true]);
+  }
   if(!$me)fail('다시 로그인하세요.',401);
+  if($action==='master'){
+    if($me['role']==='viewer')fail('편집자 이상만 입력할 수 있습니다.',403);
+    q($db,'INSERT INTO ERP_MASTER_INPUT(kind,grp,value,area,codes,reason,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',array_merge(master_input($data),[$me['id'],$me['name'],gmdate('c')]));
+    json_out(['inputs'=>master_list($db)]);
+  }
+  if($action==='masteranswer'){
+    q($db,'INSERT INTO ERP_MASTER_ANSWER(qkey,choice,answer,by_id,by_name,created) VALUES(?,?,?,?,?,?)',array_merge(master_answer($data),[$me['id'],$me['name'],gmdate('c')]));
+    json_out(['answers'=>answer_list($db)]);
+  }
   if($action==='logout'){q($db,'DELETE FROM ERP_SESSIONS WHERE token=?',[hash('sha256',$ticket)]);cookie('',0);json_out(['ok'=>true]);}
   if($action==='password'){
     if(!matches(q($db,'SELECT pass FROM ERP_USERS WHERE id=?',[$me['id']])->fetch(),isset($data['old'])?$data['old']:null))fail('현재 비밀번호가 일치하지 않습니다.');

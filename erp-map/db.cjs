@@ -36,6 +36,17 @@ CREATE TABLE IF NOT EXISTS ERP_LOG(
  entry TEXT NOT NULL);                                    -- 앱이 쓰는 기록 한 건 전체(JSON)
 CREATE INDEX IF NOT EXISTS ERP_LOG_CODE ON ERP_LOG(code);
 CREATE TABLE IF NOT EXISTS ERP_PENDING(id INTEGER PRIMARY KEY REFERENCES ERP_LOG(id), sort INTEGER NOT NULL);
+-- 마스터코드 설정 탭에서 받은 입력. 반영 여부는 분류표 저장소에서 정함(scripts/master_inbox.py → 동기화 키로 status를 바꿈)
+CREATE TABLE IF NOT EXISTS ERP_MASTER_INPUT(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL,   -- 값 추가 · 고침 · 새 묶음
+ grp TEXT NOT NULL, value TEXT NOT NULL, area TEXT NOT NULL DEFAULT '', codes TEXT NOT NULL DEFAULT '', reason TEXT NOT NULL DEFAULT '',
+ by_id TEXT NOT NULL, by_name TEXT NOT NULL, created TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT '검토 대기',                   -- 검토 대기 · 반영 · 반려
+ decision TEXT NOT NULL DEFAULT '', decided TEXT NOT NULL DEFAULT '');
+-- 마스터코드 '확인할 것' 질문에 대한 응답(질문 키 = master-code/check_questions.csv의 키). 저장소로는 master_inbox.py answers로 받아 감
+CREATE TABLE IF NOT EXISTS ERP_MASTER_ANSWER(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, qkey TEXT NOT NULL, choice TEXT NOT NULL DEFAULT '', answer TEXT NOT NULL DEFAULT '',
+ by_id TEXT NOT NULL, by_name TEXT NOT NULL, created TEXT NOT NULL);
 -- 사람이 읽기 좋은 보기: 세분류에 대·중분류 이름과 사업 구분 기호를 붙임
 CREATE VIEW IF NOT EXISTS ERP_V_SMALL AS
 SELECT s.code AS 코드, l.code AS 대분류코드, l.name AS 대분류, l.zone AS 영역, m.code AS 중분류코드, m.name AS 중분류,

@@ -23,6 +23,8 @@
 | `ERP_LOG` | 변경·제안·검토 의견 기록(한 건 전체는 `entry` 열에 JSON) |
 | `ERP_PENDING` | 승인 대기 중인 제안 번호 |
 | `ERP_USERS` | 계정(비밀번호는 암호화해 저장) |
+| `ERP_MASTER_INPUT` | '마스터코드 설정' 탭의 입력(값 추가·고침·새 묶음, 입력한 사람, 상태: 검토 대기·반영·반려, 결정 메모). 반영 여부는 저장소에서 `scripts/master_inbox.py`가 동기화 키로 정함 |
+| `ERP_MASTER_ANSWER` | '마스터코드 설정 › 확인할 것' 질문에 받은 응답(질문 키, 고른 것, 응답, 응답한 사람·때). 로그인한 사람 누구나 응답. 저장소로는 `scripts/master_inbox.py answers --save`로 받아 감 |
 | `ERP_META` | `rev`(변경 번호), `version`(채운 분류표 판), 채운 출처·시각 |
 | `ERP_V_SMALL` | 보기 전용 — 세분류에 대·중분류 이름과 ●○ 표시를 붙인 한글 열 이름 표 |
 

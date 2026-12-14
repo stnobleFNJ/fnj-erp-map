@@ -16,8 +16,12 @@ if(!cred.host||!cred.id||!cred.password){console.error('계정 정보 파일에�
 const php=v=>"'"+String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
 const config=path.join(here,'_lib','config.php');
 if(!fs.existsSync(config)){
- fs.writeFileSync(config,`<?php\n// deploy.cjs가 만든 설정 — Git에 올리지 않음\nreturn [\n  'db_host'=>'localhost',\n  'db_name'=>${php(cred.id)},\n  'db_user'=>${php(cred.id)},\n  'db_pass'=>${php(cred.password)},\n  'hosts'=>[${php(cred.host.toLowerCase())}],\n  'setup_key'=>${php(crypto.randomBytes(24).toString('hex'))},\n];\n`);
+ fs.writeFileSync(config,`<?php\n// deploy.cjs가 만든 설정 — Git에 올리지 않음\nreturn [\n  'db_host'=>'localhost',\n  'db_name'=>${php(cred.id)},\n  'db_user'=>${php(cred.id)},\n  'db_pass'=>${php(cred.password)},\n  'hosts'=>[${php(cred.host.toLowerCase())}],\n  'setup_key'=>${php(crypto.randomBytes(24).toString('hex'))},\n  'sync_key'=>${php(crypto.randomBytes(32).toString('hex'))},\n];\n`);
  console.log('만듦: '+config);
+}else{
+ // 예전에 만든 config.php에 마스터코드 동기화 키가 없으면 더함(값은 화면에 찍지 않음)
+ const c=fs.readFileSync(config,'utf8');
+ if(!/'sync_key'/.test(c)){fs.writeFileSync(config,c.replace(/\];\s*$/,`  'sync_key'=>${php(crypto.randomBytes(32).toString('hex'))},\n];\n`));console.log('더함: config.php sync_key')}
 }
 
 // 올릴 파일: [로컬 경로 또는 내용, 원격 경로]

@@ -9,6 +9,24 @@ const db=Store.open(folder);
 Store.fill(db,folder,seed,(()=>{try{return fs.readFileSync(path.join(__dirname,'version.txt'),'utf8').trim()}catch{return ''}})());
 const run=(q,...values)=>db.prepare(q).run(...values),get=(q,...values)=>db.prepare(q).get(...values);
 const sessions=new Map(),attempts=new Map(),html=page('local');
+// ---- 마스터코드 설정: 입력 저장(편집자 이상)·목록, 저장소 쪽 반영 결정(동기화 키). web/api.php와 같게 맞춤
+const KINDS=['값 추가','고침','새 묶음'],DECIDE=['반영','반려'];
+function masterInput(d){
+ const kind=String(d.kind||'');if(!KINDS.includes(kind))throw Error('입력 종류를 고르세요.');
+ const t=(k,max,need,label)=>{const v=String(d[k]??'').trim();if((need&&!v)||v.length>max)throw Error(label+'은(는) '+(need?'1~':'')+max+'자로 입력하세요.');return v};
+ return [kind,t('group',60,true,'묶음'),t('value',1000,true,'값'),t('area',60,false,'영역'),t('codes',80,false,'분류 코드'),t('reason',1000,false,'이유·근거')]
+}
+// 확인할 것(master-code/check_questions.csv)에 대한 응답 — 로그인한 사람 누구나(조회자 포함). 응답은 기록으로 쌓기만 함
+function masterAnswer(d){
+ const t=(k,max,label)=>{const v=String(d[k]??'').trim();if(v.length>max)throw Error(label+'은(는) '+max+'자까지 입력하세요.');return v};
+ const key=t('key',80,'질문'),choice=t('choice',20,'선택'),answer=t('answer',1000,'응답');
+ if(!key)throw Error('질문을 고르세요.');if(!choice&&!answer)throw Error('선택하거나 응답을 적으세요.');
+ return [key,choice,answer]
+}
+const answerList=()=>db.prepare('SELECT id,qkey AS "key",choice,answer,by_name AS byName,created FROM ERP_MASTER_ANSWER ORDER BY id DESC').all();
+const masterList=()=>db.prepare('SELECT id,kind,grp AS "group",value,area,codes,reason,by_name AS byName,created,status,decision,decided FROM ERP_MASTER_INPUT ORDER BY id DESC').all();
+const syncKey=(()=>{const f=path.join(folder,'sync.key');try{return fs.readFileSync(f,'utf8').trim()}catch{const k=crypto.randomBytes(32).toString('hex');fs.writeFileSync(f,k,{mode:0o600});return k}})();
+const keyOk=req=>{const k=Buffer.from(String(req.headers['x-fnj-key']||'')),s=Buffer.from(syncKey);return k.length===s.length&&crypto.timingSafeEqual(k,s)};
 const token=()=>crypto.randomBytes(32).toString('hex');
 function protect(password,salt=token()){
  if(typeof password!=='string'||password.length<7||password.length>140)throw Error('비밀번호는 7~140자로 입력하세요.');
@@ -53,7 +71,9 @@ const server=createServer(async(req,res)=>{
  try{
  if(req.method==='GET'){
   if(action==='session')return json({me:me||null,first:local&&first()});
+  if(action==='masterinbox'&&keyOk(req))return json({inputs:masterList(),answers:answerList()});
   if(!me)return fail('세션이 만료됐습니다.',401);
+  if(action==='master')return json({inputs:masterList(),answers:answerList()});
   if(action==='state'){
     const rev=Store.rev(db);
     return json({me,state:url.searchParams.get('rev')===String(rev)?null:Store.load(db)})
@@ -74,7 +94,22 @@ const server=createServer(async(req,res)=>{
    }
    attempts.delete(id);const k=token();sessions.set(k,{id,end:Date.now()+28800000});cookie(k,28800);return json({ok:true})
  }
+ if(action==='masterdecide'&&keyOk(req)){
+   const status=String(data.status||''),note=String(data.note||'').trim();
+   if(!DECIDE.includes(status)||note.length>500)return fail('반영 또는 반려와 500자 이하 메모를 보내세요.');
+   const r=run("UPDATE ERP_MASTER_INPUT SET status=?,decision=?,decided=? WHERE id=? AND status='검토 대기'",status,note,new Date().toISOString(),Number(data.id)||0);
+   return r.changes?json({ok:true}):fail('이미 정했거나 없는 입력입니다.',409)
+ }
  if(!me)return fail('다시 로그인하세요.',401);
+ if(action==='master'){
+   if(me.role==='viewer')return fail('편집자 이상만 입력할 수 있습니다.',403);
+   run('INSERT INTO ERP_MASTER_INPUT(kind,grp,value,area,codes,reason,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',...masterInput(data),me.id,me.name,new Date().toISOString());
+   return json({inputs:masterList()})
+ }
+ if(action==='masteranswer'){
+   run('INSERT INTO ERP_MASTER_ANSWER(qkey,choice,answer,by_id,by_name,created) VALUES(?,?,?,?,?,?)',...masterAnswer(data),me.id,me.name,new Date().toISOString());
+   return json({answers:answerList()})
+ }
  if(action==='logout'){sessions.delete(ticket);cookie('',0);return json({ok:true})}
  if(action==='password'){
   if(!matches(get('SELECT pass FROM ERP_USERS WHERE id=?',me.id),data.old))return fail('현재 비밀번호가 일치하지 않습니다.');

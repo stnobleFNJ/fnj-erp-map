@@ -10,8 +10,22 @@ function app(){
   .replace("'fnj-erp-map-v4-local'","'fnj-erp-map-"+key+"-local'")
   .replaceAll("'FNJ_ERP_v4_","'FNJ_ERP_"+key+"_");
 }
+// 마스터 코드(master-code/master_code.csv) → 화면에 넣을 배열. 따옴표 칸 안의 쉼표·줄바꿈을 지킴
+function csv(text){
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}
+ const [h=[],...body]=rows;return body.filter(r=>r.some(Boolean)).map(r=>Object.fromEntries(h.map((k,j)=>[k,r[j]||''])))
+}
+// master_code.csv(묶음) · check_questions.csv(확인할 것 — scripts/master_questions.py가 만듦)
+function master(file='master_code.csv'){
+ try{return JSON.stringify(csv(fs.readFileSync(path.join(__dirname,'..','master-code',file),'utf8').replace(/^\uFEFF/,''))).replaceAll('<','\\u003c')}catch{return '[]'}
+}
 function page(mode){
- const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null'};
+ const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv')};
  return read('index.html').replace(/\/\*([A-Z]+)\*\//g,(_,k)=>parts[k]);
 }
 if(require.main===module){

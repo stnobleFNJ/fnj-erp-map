@@ -47,6 +47,27 @@ async function req(url,body,cookie='',status=200){
  assert.equal(t.small[0].dev,'진행 중');
  await req('save',{...edit,rev:4,row:{...row,parent:'bad'}},a,400);
  await req('save',{type:'review',code:row.code,text:'검토',rev:4},e);
+ // 마스터코드 설정: 조회자는 입력 못 함, 편집자 입력 → 검토 대기, 동기화 키로만 받아 가고 반영 여부를 정함
+ await req('master',{kind:'값 추가',group:'강사 유형',value:'멘토'},v,403);
+ await req('master',{kind:'모름',group:'강사 유형',value:'멘토'},e,400);
+ await req('master',{kind:'값 추가',group:'',value:'멘토'},e,400);
+ const {inputs}=await req('master',{kind:'값 추가',group:'강사 유형',value:'멘토',reason:'검증'},e);
+ assert.equal(inputs.length,1);assert.equal(inputs[0].status,'검토 대기');assert.equal(inputs[0].byName,name);
+ assert.equal((await req('master',null,v)).inputs.length,1);
+ await req('masterinbox',null,'',401);
+ const key=fs.readFileSync(path.join(tmp,'sync.key'),'utf8').trim(),sync=async(url,body,k=key)=>(await fetch(base+'api/'+url,{method:body?'POST':'GET',headers:{'X-FNJ-App':'erp-map','X-FNJ-Key':k,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})).status;
+ assert.equal(await sync('masterinbox',null,'0'.repeat(64)),401);assert.equal(await sync('masterinbox'),200);
+ assert.equal(await sync('masterdecide',{id:inputs[0].id,status:'반영',note:'좋음'},'x'),401);
+ assert.equal(await sync('masterdecide',{id:inputs[0].id,status:'반영',note:'좋음'}),200);
+ assert.equal(await sync('masterdecide',{id:inputs[0].id,status:'반려'}),409);
+ assert.equal((await req('master',null,v)).inputs[0].status,'반영');
+ // 확인할 것 응답: 조회자도 응답, 빈 응답·긴 키는 막음, 동기화 키로 받아 감
+ await req('masteranswer',{key:'값 확인:계약 기간'},v,400);
+ await req('masteranswer',{key:'x'.repeat(81),choice:'이대로'},v,400);
+ const {answers}=await req('masteranswer',{key:'값 확인:계약 기간',choice:'고쳐서',answer:'일용은 따로'},v);
+ assert.equal(answers.length,1);assert.equal(answers[0].choice,'고쳐서');
+ assert.equal((await req('master',null,e)).answers.length,1);
+ console.log('PASS: master code input (viewer blocked, editor saved), answers (viewer allowed), sync key inbox and decision');
  const {state:u}=await req('save',{type:'batch',rows:[{level:'small',row:{...row,code:'MG-01-84'}}],rev:5},a);
  assert.equal(u.small.length,data.small.length+1);
  await req('access',{id:'ed',disabled:true},a);
