@@ -47,6 +47,7 @@
 | `db.cjs` (SQLite) | `web/_lib/store.php` (MySQL) | 표 이름·열 |
 
 - 웹판에만 있는 표: `ERP_SESSIONS`(로그인 세션), `ERP_ATTEMPTS`(로그인 실패 횟수). 로컬판은 이 둘을 메모리에 둡니다.
+- 로그인 세션은 아무 조작이 없으면 **20분** 뒤 풀립니다(`server.cjs`의 `IDLE_MS`, `web/api.php`의 `SESSION_IDLE_MS`). 사람이 쓴 요청마다 20분 연장되고, 25초마다 하는 자동 새로고침은 최근 30초 안에 클릭·입력·스크롤이 없으면 연장하지 않습니다.
 - 처음 열 때 MySQL에 표가 없으면 만들고 `seed.json`(현행 판)으로 채웁니다. 로컬 DB 내용은 옮기지 않습니다.
 - 첫 관리자 계정: `…/erp_map/?setup=<설정 키>`로 들어가면 그 브라우저에서만 계정 만들기 화면이 열립니다. 설정 키는 `web/_lib/config.php`의 `setup_key`에 있습니다.
 - 올리기: `node erp-map/web/deploy.cjs <계정 정보 파일>` — `config.php`가 없으면 계정 정보로 만들고(**Git에 안 올림**), 화면을 로컬판과 같게 만들어 FTP로 올립니다.

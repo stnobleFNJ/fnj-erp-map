@@ -24,16 +24,19 @@ CREATE TABLE site (
 
 CREATE TABLE employee (
   employee_id     text PRIMARY KEY,
-  site_id         text NOT NULL REFERENCES site,
+  person_id       text NOT NULL,          -- 통합 인물 번호(M04 사람, SY-02-01)
+  site_id         text NOT NULL REFERENCES site,  -- M02 사업장
   name            text NOT NULL,
-  employment_type text NOT NULL,          -- master_code: 고용 형태 → REGULAR / SHORT
-  pay_grade       text NOT NULL,          -- master_code: 직무·직책(직책)
-  duty            text NOT NULL,          -- master_code: 직무·직책(배치 직무)
+  employment_type text NOT NULL,          -- REGULAR / SHORT — C10 소득 구분(근로→REGULAR, 사업→SHORT)에서 정함
+  work_hours      text NOT NULL,          -- master_code: 근로시간(C10②) 통상 / 단시간
+  weekly_hours    numeric(4,1),           -- 주 소정근로시간(단시간이면 필수)
+  pay_grade       text NOT NULL,          -- M03 조직·직책(직책 표준)
+  duty            text NOT NULL,          -- M03 조직·직책(직무 표준)
   hire_date       date NOT NULL,
   leave_date      date,
   contract_start  date NOT NULL,
   contract_end    date NOT NULL,
-  status          text NOT NULL           -- master_code: 재직 상태 → ACTIVE / LEFT
+  status          text NOT NULL           -- master_code: 재직 상태(C11) → ACTIVE / LEFT
 );
 
 -- 민감정보: 별도 저장소(SY-04-01). 본사 급여 담당만, 컬럼 단위 암호화
@@ -57,7 +60,7 @@ CREATE TABLE pay_rule (
 
 CREATE TABLE work_code (
   site_id         text NOT NULL REFERENCES site,
-  code            text NOT NULL,          -- master_code: 근무 코드(사업장) · 근무조
+  code            text NOT NULL,          -- master_code: 근태 코드(C12) · 근무조(HR 파트 코드)
   label           text NOT NULL,
   work_day_value  numeric NOT NULL,       -- 1 / 0.5 / 0
   paid            text NOT NULL,          -- PAID / UNPAID / NONE (미정 코드는 active=false)
@@ -97,7 +100,7 @@ CREATE TABLE attendance_day (
 CREATE TABLE leave_grant (
   leave_grant_id      bigserial PRIMARY KEY,
   employee_id         text NOT NULL REFERENCES employee,
-  leave_type          text NOT NULL,      -- master_code: 휴가 종류 ANNUAL / COMP / OFFICIAL
+  leave_type          text NOT NULL,      -- master_code: 근태 코드(C12) 휴가 값 ANNUAL / COMP / OFFICIAL
   grant_period_start  date NOT NULL,
   grant_period_end    date NOT NULL,
   grant_month         date NOT NULL,

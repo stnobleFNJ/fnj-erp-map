@@ -31,8 +31,13 @@ function modules(){
   const m=JSON.parse(fs.readFileSync(path.join(dir,f),'utf8')),sql=path.join(dir,f.replace(/\.json$/,'.schema.sql'));
   if(fs.existsSync(sql))m.sql=fs.readFileSync(sql,'utf8');return m})).replaceAll('<','\\u003c')}catch(e){console.error('module-dev:',e.message);return '[]'}
 }
+// 마스터코드 검토본(master-code/FNJ_ERP_마스터코드_검토.html — scripts/build_master_review.py가 만듦) → 문자열 하나.
+// '마스터코드 검토' 탭이 iframe에 그대로 띄우고, '마스터코드 설정'은 그 안의 데이터(<script id="data">)를 읽어 카드에 붙임
+function review(){
+ try{return JSON.stringify(fs.readFileSync(path.join(__dirname,'..','master-code','FNJ_ERP_마스터코드_검토.html'),'utf8')).replaceAll('<','\\u003c')}catch{return '""'}
+}
 function page(mode){
- const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv'),MODULES:modules()};
+ const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv'),MODULES:modules(),REVIEW:review()};
  return read('index.html').replace(/\/\*([A-Z]+)\*\//g,(_,k)=>parts[k]);
 }
 if(require.main===module){

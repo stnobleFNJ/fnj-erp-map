@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FNJ 통합 ERP | 마스터코드 검토</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#182e43;font:14px/1.6 "Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}button,input,select{font:inherit;color:inherit;border:1px solid #d4dfe8;background:white;padding:9px 13px;border-radius:8px;cursor:pointer}button:hover,select:hover{border-color:#527eab;color:#165997}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #5cacf6}a{color:#135885}h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-1.4px}h2{font-size:21px;letter-spacing:-.7px}h3{font-size:16px;margin:22px 0 7px}p{margin:6px 0}header{background:#132e47;color:white}main,.shell{width:min(1430px,94vw);margin:auto}.top,.tools,.line,nav,.tabs{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.top{padding:22px 0;justify-content:space-between}.brand{font-weight:700;color:#8edaca;font-size:13px;letter-spacing:1px}.top button{background:#24445f;color:white;border-color:#4a667d}.top button:first-child{background:#d3f9ef;color:#143c43;font-weight:bold}nav{gap:22px}nav button{padding:11px 0;border:0;background:none;color:#c4d1de;border-radius:0;border-bottom:3px solid transparent}nav button.sel,nav button:hover{color:white;border-bottom-color:#62d4c0;font-weight:bold}main{margin-top:22px;margin-bottom:45px}.brief{color:#465b6f;margin:8px 0 16px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.stats button{text-align:left;padding:14px 18px;border-radius:12px}.stats strong{font-size:25px;margin-right:6px;line-height:1.3;display:block}.stats span{font-weight:bold}.stats small{display:block;color:#587080;font-size:12px}.stats button.sel{background:#e6f3ff;border-color:#4284c3;box-shadow:inset 0 0 0 1px #4284c3}.stats button.new{color:#056656;background:#e3f8f1}.stats button.new.sel{border-color:#09896f;box-shadow:inset 0 0 0 1px #09896f}.tools{margin:16px 0 12px}input{flex:1;min-width:195px;cursor:text}select{min-width:114px}.muted,small{color:#587083}.count{font-size:13px;color:#475c6e;margin-bottom:8px}.paper,article{background:white;border:1px solid #dce4ec;border-radius:12px;overflow:auto}.paper{max-height:75vh}table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}th{text-align:left;white-space:nowrap;background:#e9eff4;color:#3f586e;position:sticky;top:0;z-index:1}td,th{padding:12px 14px;vertical-align:top;border-bottom:1px solid #e5ebf0}tr:last-child td{border:0}tr[data-open]{cursor:pointer}tr[data-open]:hover{background:#f0f8ff}td b{font-size:14px}code,.key{font-family:Consolas,monospace;font-size:13px;color:#175b99}.key{font-weight:700;background:#eef5fc;padding:3px 7px;border:0;display:inline-block;margin:1px 5px 2px 0;border-radius:5px}tr[data-open] button.key{white-space:nowrap;min-width:42px}button.key:hover{text-decoration:underline}.pill{display:inline-block;font-size:12px;font-weight:700;background:#edf1f5;color:#435c75;border-radius:5px;padding:3px 7px;white-space:nowrap}.green{color:#056858;background:#def6ed}.blue{color:#165993;background:#e5f0ff}.orange{color:#8f4a08;background:#fff0da}.purple{color:#67409a;background:#f0e9fc}.samples{color:#3f5669;margin-top:4px}dialog{border:0;border-radius:15px;padding:0;width:min(940px,96vw);max-height:91vh;color:inherit}dialog::backdrop{background:#10263788}#dhead{position:sticky;top:0;background:white;border-bottom:1px solid #dce3eb;padding:16px 23px;z-index:3;display:flex;gap:10px;align-items:center;justify-content:space-between}#detail{padding:16px 24px 26px}.example{border-left:3px solid #11977e;padding:11px 16px;background:#eff9f6;margin:14px 0}.notice{padding:12px 16px;background:#fff4e4;color:#754819;margin-top:12px;border-radius:6px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}article{padding:19px}article h3{margin:4px 0 8px}article p+div{margin:12px 0 0}.empty{text-align:center;padding:42px;color:#4b6376}.smalltable{overflow:auto;margin:9px 0;border:1px solid #dae3ec;border-radius:8px}.smalltable table{min-width:550px}.smalltable td,.smalltable th{padding:8px 12px}summary{cursor:pointer;color:#135885;padding:6px 0}details{margin:5px 0}.nowrap{white-space:nowrap}.wide{min-width:960px}.hide,[hidden]{display:none!important}.stack{margin-top:8px}.sep{margin-top:20px;padding-top:10px;border-top:1px solid #dae3ec}.foot{font-size:12px;color:#536778;margin:17px 0}.stack b{margin-right:9px}.fv{margin:1px 0}.fv small{font-weight:normal;margin-right:4px}mark{background:#fff1a8;color:inherit}
+@media(max-width:950px){.stats{grid-template-columns:repeat(3,1fr);gap:6px}.stats button{padding:10px 12px}.stats small{display:none}nav{gap:15px;flex-wrap:nowrap;overflow:auto;white-space:nowrap}nav button{flex-shrink:0}.grid{grid-template-columns:1fr}.wide{min-width:0}.wide tbody,.wide td,.wide tr{display:block}.wide th{display:none}.wide tr{border-bottom:1px solid #dbe4ed;padding:11px 13px}.wide td{padding:2px;border:0}.wide td:before{content:attr(data-label);font-size:11px;color:#6a7989;margin-right:8px}.paper{max-height:none}.tools input{flex-basis:100%}.tools select{max-width:100%;flex:1;min-width:125px}.stats strong{font-size:20px}h1{font-size:24px}#detail{padding:12px}#dhead{padding:12px}#close{white-space:nowrap}.smalltable table{min-width:465px}.stats{font-size:12px}}
+@media print{header,nav,.tools,.stats,.foot,#close{display:none!important}body,main,.paper,dialog,#detail{width:100%;max-height:none;margin:0;padding:0;background:white;overflow:visible}.wide,.smalltable table{min-width:0}tr,article{break-inside:avoid}th,#dhead{position:static}.grid{grid-template-columns:1fr}body:has(dialog[open]) main{display:none}dialog[open]{position:static;display:block}dialog::backdrop{background:white}}
+</style></head>
+<body>
+<header><div class="shell"><div class="top"><div><div class="brand">FNJ 통합 ERP / 분류체계 v7.1</div><h1>마스터코드 검토</h1></div><div class="line"><button id="csv">목록 CSV 저장</button><button id="json">전체 JSON 저장</button></div></div><nav id="nav"></nav></div></header>
+<main><h2 id="heading"></h2><div id="intro" class="brief"></div><div id="stats" class="stats"></div>
+<div class="tools"><input id="q" type="search" placeholder="코드, 옵션값, 현장 사례 검색" aria-label="검색"><select id="kind" aria-label="유형"></select><select id="phase" aria-label="도입 순서"><option value="">도입 순서 전체</option><option value="1">1차</option><option value="2">2차</option><option value="3">3차</option></select><select id="compare" aria-label="내부 대조 근거" hidden></select><button id="reset">초기화</button></div>
+<div id="count" role="status" class="count"></div><section id="results"></section>
+<div class="foot">2026-12-14 검토안 · 마스터 번호와 영문 키는 설계 식별자입니다. 운영 DB 등록 여부와 최종 승인은 별도로 확인합니다. 원장 예시를 실제 ID로 입력하지 마세요.</div></main>
+<dialog id="dlg"><div id="dhead"><div id="dt"></div><button id="close">닫기 ×</button></div><div id="detail"></div></dialog>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const $=s=>document.getElementById(s),D=JSON.parse($('data').textContent),G=D.groups,
+byId=Object.fromEntries(G.map(g=>[g.id,g])),master=g=>/^[MC]/.test(g.id),all=G.filter(master),
+values=g=>g.fields.flatMap(f=>f.values),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+norm=v=>String(v).toLowerCase().replace(/\s/g,''),tabs=['전사 마스터','파트·근태·계산','원본 대조','근태 연결','값 전환','업무 사례','근거와 결정','FNJ 내부값'],
+intros=['전사 마스터 35개(기준 원장 12 · 공통 코드 23)를 번호순으로 한 목록에 모았습니다. 주요 값은 필드마다 모두 보입니다. 행을 누르면 값별 근거와 적용 사례가 열립니다. FNJ 내부값 탭에서는 사내 명칭을 표준 키와 대조할 수 있습니다.','파트 코드 24개, 근태 전용 10개와 계산·설정 4개입니다. 전사 마스터 수에 포함하지 않습니다.','기존 표 75행을 전부 연결했습니다. 기준코드 33행은 엑셀 행 번호를 함께 표시합니다. 원문 표기는 과거 값 대조용입니다.','화폐박물관 근태 초안의 연결 항목 23개입니다. 기존 모듈의 명칭과 검토안을 구분했습니다. HR 전용 8개 신규 묶음과 사후 확인 단계를 포함합니다.','대표 전환 규칙입니다. 모호한 옛 값은 원문과 증빙을 보존하고 담당자가 확인합니다.','프로젝트에 기록된 실제 자료와 외부 사례를 바탕으로 입력·검증 방식을 제안합니다. 예시의 세부 조합은 설계 시나리오입니다.','운영 원칙, 내부 자료, 법령과 공개 사례, 사내 미결 사항을 모았습니다. 법령은 적용일과 실제 요건을 다시 확인합니다.','Campus 분석·근태 명세와 사내 분류표·설계안을 구분했습니다. 신규 검토는 동일한 내부 옵션이 확인되지 않은 항목입니다. 원문은 대조용으로 보존하고 필드마다 표준 키 하나를 사용합니다.'],
+tag=(s,c='')=>'<span class="pill '+(c||({'신규 제안':'green','기준코드':'blue','사업군 시트':'blue','통합·분리안':'purple','보류':'orange','수동 검토':'orange','07 초안':'purple'}[s]||''))+'">'+esc(s)+'</span>',
+links=ids=>ids.map(id=>'<button data-open="'+id+'" class="key">'+esc(id)+' '+esc(byId[id].name)+'</button>').join(' '),
+table=(heads,rows,ids=null,mini=false)=>'<div class="'+(mini?'smalltable':'paper')+'"><table class="'+(mini?'':'wide')+'"><thead><tr>'+heads.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr'+(ids?' data-open="'+ids[i]+'"':'')+'>'+r.map((v,j)=>'<td data-label="'+esc(heads[j])+'">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>',
+sources=keys=>keys.map(k=>{let [title,why,url]=D.sources[k];return '<p><a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(title)+'</a> — '+esc(why)+'</p>'}).join(''),
+decision=id=>{let d=D.decisions[id];return '<p>'+tag(id+' '+d.상태,'orange')+' '+esc(d.제목)+' <small>'+esc(d['정할 사람'])+'</small></p>'},
+small=t=>'<div class="muted">'+esc(t)+'</div>',bold=t=>'<b>'+esc(t)+'</b>',
+stage=g=>g.stage+'차',opts=(el,title,items)=>el.innerHTML='<option value="">'+title+'</option>'+[...new Set(items)].map(x=>'<option>'+esc(x)+'</option>').join('');
+let tab=0,exportRows=[];
+function openTab(t){
+ tab=t;$('q').value='';$('phase').value='';
+ $('heading').textContent=['전사 기준 원장과 공통 코드','업무별 관리 항목','원본 묶음별 적용 위치','근태 모듈과 마스터 연결','기존 값의 전환 기준','현장 적용 사례','설계 근거와 미결 사항','FNJ 내부 표기와 표준값 대조'][t];$('intro').textContent=intros[t];
+ $('nav').innerHTML=[0,7,1,2,3,4,5,6].map(i=>'<button data-tab="'+i+'" class="'+(t===i?'sel':'')+'">'+tabs[i]+'</button>').join('');
+ $('stats').hidden=true;
+ for(let id of ['kind','phase'])$(id).hidden=t>1;
+ if(t===7)$('kind').hidden=false;
+ $('compare').hidden=t!==7;
+ opts($('compare'),'내부 대조 전체',G.flatMap(g=>values(g).map(v=>v.internal.kind)));
+ $('compare').value='';
+ $('q').hidden=$('reset').hidden=t===6;$('csv').hidden=t===6;
+ $('csv').textContent=t<2?'선택 묶음 옵션 CSV':'목록 CSV 저장';
+ let set=t===7?G:G.filter(g=>master(g)===(t===0));
+ opts($('kind'),'유형 전체',set.map(g=>g.kind));
+ render()
+}
+function render(){
+ let term=norm($('q').value),hit=x=>norm(JSON.stringify(x)).includes(term),html='',num=0,desc='';
+ if(tab<2){
+ let rows=G.filter(g=>master(g)===(tab===0)&&(!$('kind').value||g.kind===$('kind').value)&&(!$('phase').value||g.stage==$('phase').value)&&hit([g,g.refs.map(r=>D.features[r].name),D.crosswalk.filter(x=>x.targets[0]===g.id).map(x=>x.name)]));
+ num=rows.length;
+ let options=rows.flatMap(g=>g.fields.flatMap(f=>f.values.map(v=>[g.id,g.name,g.kind,g.owner,stage(g),g.record,f.key,f.title,f.mode,v.code,v.label,v.internal.raw,v.internal.kind,v.internal.ref,v.internal.note,v.origin,v.use,v.case,g.example,g.rule,f.note,g.evidence,g.pending.map(d=>'결정 '+d).join(' / '),g.refs.join(' '),g.web.map(k=>D.sources[k][2]).join(' ')])));
+ exportRows=[['번호','묶음','유형','주관 기능','도입 제안','관리 단위','필드 키','필드','입력 방식','값 키','표준값','FNJ 내부 표기','대조 근거','자료 위치','내부 대조 메모','값 출처','검토 구분','값별 조건·사례','적용 사례','단일값 규칙','필드 조건','근거','미결','관련 기능','참고 URL'],...options];
+ desc='개 묶음 · 값 '+options.length+'개(원장 예시·산출값 포함) · 검색은 묶음 단위입니다.';
+ html=table(['번호','마스터코드','주관 기능','주요 값과 관리 기준','값 수','도입'],rows.map(g=>{
+ let vals=g.fields.map(f=>'<div class="fv"><small>'+esc(f.title)+'</small> '+f.values.map(v=>term&&hit(v)?'<mark>'+esc(v.label)+'</mark>':esc(v.label)).join(' · ')+'</div>').join('');
+ return ['<button class="key" data-open="'+g.id+'">'+g.id+'</button>','<div class="nowrap">'+bold(g.name)+'</div>'+small(g.kind),'<code class="nowrap">'+g.owner+'</code>'+small('기능 '+D.features[g.owner].state),'<b>'+vals+'</b><div class="samples">'+esc(g.record)+'</div>',bold(values(g).length),'<span class="nowrap">'+stage(g)+'</span>']
+ }),rows.map(g=>g.id))
+ }else if(tab===7){
+ let mode=$('compare').value,h=['묶음','필드','FNJ 내부 표기','표준값','표준 키','대조 근거','자료 위치','검토 상태','적용 조건','내부 대조 메모'];
+ let a=G.flatMap(g=>g.fields.flatMap(f=>f.values.flatMap(v=>{
+ let i=v.internal,key=[g.id,f.key,v.code].join('.');
+ let r=[g.id+' '+g.name,f.title,i.raw,v.label,key,i.kind,i.ref,v.use,v.case,i.note];
+ return (!$('kind').value||g.kind===$('kind').value)&&(!mode||i.kind===mode)&&hit(r)?[r]:[];
+ })));
+ num=a.length;exportRows=[h,...a];desc='행 · 원장 예시와 산출값 포함 · 묶음을 누르면 상세 기준이 열립니다.';
+ html=table(['묶음','필드','FNJ 내부 표기','표준값','표준 키','대조 근거','자료 위치','판정·조건'],a.map(r=>[links([r[0].split(' ')[0]]),esc(r[1]),bold(r[2]),bold(r[3]),'<code>'+esc(r[4])+'</code>',tag(r[5],r[5]==='신규 검토'?'orange':'blue'),esc(r[6]),(r[7]==='검토'?'':tag(r[7],'orange')+' ')+esc(r[8])+small(r[9])]));
+ }else if(tab===2||tab===3){
+ let r=(tab===2?D.crosswalk:D.attendance).filter(x=>hit([x,x.targets.map(t=>byId[t].name)]));num=r.length;
+ let h=tab===2?['CSV 행','기준코드 행','원래 묶음','원문 상태','기존 값','검토안']:['필드','모듈 항목','초안 상태','모듈의 값','검토안'];
+ let a=r.map(x=>tab===2?[x.row,x.baseRow||'—',x.name,x.status,x.raw]:[x.field,x.name,x.status,x.raw]);
+ exportRows=[h,...a.map((v,i)=>[...v,r[i].targets.join(' ')])];html=table(h,a.map((v,i)=>[...v.map(esc),links(r[i].targets)]))
+ }else if(tab===4){
+ let a=D.rules.filter(hit),h=['출처','이전 표기','대표 키·대상 필드','처리','적용 조건'];num=a.length;exportRows=[h,...a];html=table(h,a.map(v=>[esc(v[0]),bold(v[1]),v[2].split(' ').map(k=>'<button class="key" data-open="'+k.split('.')[0]+'">'+esc(k)+'</button>').join(' '),tag(v[3]),esc(v[4])]))
+ }else if(tab===5){
+ let a=D.cases.filter(hit);num=a.length;exportRows=[['사례','출처','상황','관련 묶음','제안'],...a];html='<div class="grid">'+a.map(([name,ref,issue,ids,rule])=>'<article>'+tag(ref,'blue')+'<h3>'+esc(name)+'</h3><p>'+esc(issue)+'</p><div class="example">'+esc(rule)+'</div>'+links(ids.split(' '))+'</article>').join('')+'</div>'
+ }else{
+ num=1;html='<div class="grid"><article><h2>단일 값 운영 원칙</h2>'+D.governance.map(([k,v])=>'<h3>'+esc(k)+'</h3>'+esc(v)).join('')+'<h3>내부 자료</h3>'+D.internal.map(s=>'<p>'+esc(s)+'</p>').join('')+'</article><article><h2>사내 결정 23건</h2>'+Object.keys(D.decisions).sort().map(decision).join('')+'<div class="notice">강사 소득 구분 절차는 별도 결정 기록이 필요합니다. 담당자가 계약 및 지급 근거를 검토한 뒤 적용합니다.</div></article></div><article class="stack"><h2>법령·공공 데이터·외부 사례</h2>'+sources(Object.keys(D.sources))+'</article>'
+ }
+ $('count').textContent=tab===6?'':num+(desc||'건');$('results').innerHTML=num?html:'<div class="paper empty">일치하는 항목이 없습니다. 검색어 또는 필터를 변경하세요.</div>';$('csv').disabled=exportRows.length<2;
+}
+function detail(id){
+ const g=byId[id],refs=g.refs.map(r=>[esc(r),esc(D.features[r].name),esc(D.features[r].state),esc(D.features[r].erp)]),cross=D.crosswalk.filter(x=>x.targets.includes(id)),m=D.attendance.filter(x=>x.targets.includes(id)),rules=D.rules.filter(r=>r[2].split(' ').some(k=>k.startsWith(id+'.')));
+ $('dt').innerHTML='<h2><span class="key">'+id+'</span>'+esc(g.name)+'</h2><div>'+esc(g.kind)+' · '+g.owner+' 주관 · '+stage(g)+' 도입 제안</div>';
+ $('detail').innerHTML='<div class="stack">'+bold('관리 단위')+esc(g.record)+'</div><div class="stack">'+bold('입력 원칙')+esc(g.rule)+'</div><div class="example">'+bold('적용 사례')+'<p>'+esc(g.example)+'</p>'+small('근거: '+g.evidence)+'</div>'+
+ (g.rationale?'<p>'+bold('공통으로 두는 이유')+esc(g.rationale)+'</p>':'')+
+ (g.compare?'<p>'+esc(g.compare)+'</p>':'')+(g.policy?'<div class="notice">'+esc(g.policy)+'</div>':'')+
+ (id==='C02'?'<h3>상위 사업군</h3>'+Object.entries(D.parents).map(([k,v])=>tag(k+' '+v,'blue')).join(' '):'')+
+ g.fields.map(f=>'<h3>'+esc(f.title)+' '+tag(f.mode)+' <code>'+g.id+'.'+f.key+'</code></h3>'+small(f.note)+table(['값 키','표준값','FNJ 내부 표기','대조 근거','적용 조건·예시'],f.values.map(v=>['<code>'+esc(v.code)+'</code>',bold(v.label)+(v.use==='검토'?'':' '+tag(v.use,'orange')),esc(v.internal.raw),tag(v.internal.kind,v.internal.kind==='신규 검토'?'orange':'blue')+small(v.internal.ref),esc(v.case||'')+small(v.internal.note)]),null,true)).join('')+
+ (rules.length?'<h3>전환할 때</h3>'+table(['이전 값','처리','조건'],rules.map(r=>[bold(r[1]),tag(r[3]),esc(r[4])]),null,true):'')+
+ (g.pending.length?'<h3>관련 결정</h3>'+g.pending.map(decision).join(''):'')+
+ '<h3>분류표의 기능 현황</h3>'+small('아래 상태는 해당 업무 기능에 대한 평가입니다. 세부 값의 등록 여부는 별도 확인합니다.')+
+ table(['기능 코드','세분류','현재 상태','현재 ERP'],refs,null,true)+
+ (cross.length?'<details><summary>원본 묶음 '+cross.length+'행 보기</summary>'+cross.map(x=>'<p>'+bold('CSV '+x.row+'행 '+x.name)+'</p>'+small(x.raw)).join('')+'</details>':'')+
+ (m.length?'<details><summary>근태 연결 '+m.length+'건 보기</summary>'+m.map(x=>'<p>'+bold(x.field)+'</p>'+small(x.raw)).join('')+'</details>':'')+
+ (g.web.length?'<h3>관련 법령과 외부 사례</h3>'+sources(g.web):'')+
+ '<p class="foot">값 출처는 개념이나 명칭이 나타난 자료입니다. 영문 키는 기존 모듈·07 초안의 식별자를 우선 활용한 검토안입니다. 동일 키도 묶음과 필드를 함께 확인하세요.</p>';
+ if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;
+}
+document.addEventListener('click',e=>{
+ let d=e.target.closest('[data-open],[data-tab]')?.dataset;
+ if(!d)return;
+ if(d.open)detail(d.open);else if(d.tab!==undefined)openTab(Number(d.tab))
+});
+$('close').onclick=()=>$('dlg').close();
+$('dlg').onclick=e=>{if(e.target===$('dlg')&& (e.clientX<$('dlg').getBoundingClientRect().left||e.clientX>$('dlg').getBoundingClientRect().right))$('dlg').close()};
+$('q').oninput=render;for(let id of ['phase','kind','compare'])$(id).onchange=render;
+$('reset').onclick=()=>openTab(tab);
+function save(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download='FNJ_ERP_'+name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+$('json').onclick=()=>save('master_review.json',JSON.stringify(D,null,2),'application/json;charset=utf-8');
+$('csv').onclick=()=>save(tabs[tab].replaceAll(' ','_')+'.csv','\uFEFF'+exportRows.map(r=>r.map(v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8');
+openTab(0);
+</script></body></html>

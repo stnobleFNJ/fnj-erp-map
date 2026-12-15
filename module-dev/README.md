@@ -28,7 +28,7 @@ ERP Map 상단 **'모듈개발'** 탭이 이 폴더의 파일을 읽어 한 화�
 | `sources` | 근거 자료 `{name, note}` |
 | `taxonomy` | 연결되는 분류 코드 `{code, why}` — 화면에서 누르면 분류 탐색으로 |
 | `scope` `roles` | 포함·제외, 역할별 하는 일·볼 수 없는 것 |
-| `flow` | 프로세스 단계 `{step, who, what, data, out}` |
+| `flow` | 프로세스 단계 `{step, who, what, data, out, master:[{group, use}]}` — `master`는 그 단계에서 값을 읽거나 막는 마스터코드 묶음(새 묶음은 `(새) 이름`)과 쓰는 곳. 화면에 단계별 목록과 '마스터코드 × 단계 대조' 표로 나옴 |
 | `data` | 테이블 `{id, name, group, who, desc, fields:[{name, type, need, desc, master}]}` — `master`는 마스터코드 묶음 이름(없는 묶음은 `(새) 이름`) |
 | `master` | **마스터코드 연계·사용** `{field, label, group, status, use, values, action}` — status: `있음 — 그대로 씀` · `값 맞춤 필요` · `새로 채움` · `새 묶음 제안` · `참고` |
 | `master_rules` | 마스터코드 사용 원칙 |

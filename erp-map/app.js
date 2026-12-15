@@ -4,8 +4,8 @@ const {levels,names,states,phases,ways,devs,biz,zones,fields,init,changes,apply}
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), dlg=$('#dlg');
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const attrs=obj=>Object.entries(obj).map(([k,v])=>' data-'+k+'="'+esc(v)+'"').join('');
-const keys={tree:'분류 탐색',map:'전체 지도',viz:'시각화',matrix:'사업별 비교',board:'개발 관리',master:'마스터코드 설정',module:'모듈개발',history:'변경 이력'};
-const paths={module:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7',master:'M4 6h16M4 12h16M4 18h10M18 16l2 2-2 2M7 3v6M13 9v6M10 15v6',viz:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 3v5M21 12h-5M5.6 18.4l3.6-3.6',tree:'M3 5h6v5H3zM15 3h6v5h-6zM15 16h6v5h-6zM9 7h3v12h3M12 6h3',map:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',board:'M3 4h18v16H3zM9 4v16M15 4v16M6 8v4M12 8v7M18 8v2',matrix:'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v6l4 2',add:'M12 5v14M5 12h14',edit:'m4 16 13-13 4 4-13 13-5 1zM14 6l4 4',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',close:'M5 5l14 14M19 5 5 19',refresh:'M4 10a8 8 0 0 1 14-4l2 3M20 3v6h-6M20 14a8 8 0 0 1-14 4l-2-3M4 21v-6h6',data:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 5 0 0 1 16 0v2',link:'M8 11l-3 3a4 4 0 1 0 5 6l4-4M16 13l3-3a4 4 0 0 0-5-6l-4 4M9 15l6-6',comment:'M3 4h18v13H9l-6 4zM7 9h10M7 13h6',list:'M4 6h1M9 6h12M4 12h1M9 12h12M4 18h1M9 18h12',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',work:'M3 7h18v13H3zM8 7V3h8v4M3 11l9 3 9-3',book:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',building:'M2 21h20M5 21V3h10v18M15 10h5v11M9 7h2M9 11h2M9 15h2',open:'M6 9l6 6 6-6',fold:'M6 15l6-6 6 6',people:'M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-3a8 5 0 0 1 16 0v3M18 4q6 4 0 7M20 14q3 1 3 6'};
+const keys={tree:'분류 탐색',map:'전체 지도',viz:'시각화',matrix:'사업별 비교',board:'개발 관리',master:'마스터코드 설정',review:'마스터코드 검토',module:'모듈개발',history:'변경 이력'};
+const paths={review:'M4 5h10M4 10h7M4 15h5M4 20h7M13 16l3 3 5-6',module:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7',master:'M4 6h16M4 12h16M4 18h10M18 16l2 2-2 2M7 3v6M13 9v6M10 15v6',viz:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 3v5M21 12h-5M5.6 18.4l3.6-3.6',tree:'M3 5h6v5H3zM15 3h6v5h-6zM15 16h6v5h-6zM9 7h3v12h3M12 6h3',map:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',board:'M3 4h18v16H3zM9 4v16M15 4v16M6 8v4M12 8v7M18 8v2',matrix:'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v6l4 2',add:'M12 5v14M5 12h14',edit:'m4 16 13-13 4 4-13 13-5 1zM14 6l4 4',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',close:'M5 5l14 14M19 5 5 19',refresh:'M4 10a8 8 0 0 1 14-4l2 3M20 3v6h-6M20 14a8 8 0 0 1-14 4l-2-3M4 21v-6h6',data:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 5 0 0 1 16 0v2',link:'M8 11l-3 3a4 4 0 1 0 5 6l4-4M16 13l3-3a4 4 0 0 0-5-6l-4 4M9 15l6-6',comment:'M3 4h18v13H9l-6 4zM7 9h10M7 13h6',list:'M4 6h1M9 6h12M4 12h1M9 12h12M4 18h1M9 18h12',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',work:'M3 7h18v13H3zM8 7V3h8v4M3 11l9 3 9-3',book:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',building:'M2 21h20M5 21V3h10v18M15 10h5v11M9 7h2M9 11h2M9 15h2',open:'M6 9l6 6 6-6',fold:'M6 15l6-6 6 6',people:'M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-3a8 5 0 0 1 16 0v3M18 4q6 4 0 7M20 14q3 1 3 6'};
 const ico=(name,size=18)=>paths[name]?`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`:'';
 const btn=(act,label,i='',cl='',a={})=>`<button type="button" class="${cl}" data-action="${act}"${attrs(a)}>${ico(i)}${label}</button>`;
 const ib=(act,label,i,a={})=>`<button type="button" class="mini quiet" aria-label="${esc(label)}" title="${esc(label)}" data-action="${act}"${attrs(a)}>${ico(i)}</button>`;
@@ -29,10 +29,12 @@ function modal(title,body,foot=''){
 }
 const close=()=>dlg.close();
 const ok=(a,t,d={})=>btn('cancel','취소','','quiet')+btn(a,t,'','primary',d);
-async function api(path='',body){
- const res=await fetch('api/'+path,{method:body?'POST':'GET',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-FNJ-App':'erp-map'},body:body?JSON.stringify(body):undefined});
+// 로그인 세션은 아무 조작이 없으면 20분 뒤 풀림. 자동 새로고침은 최근 30초 안에 클릭·입력·스크롤이 없으면 idle로 보내 세션을 늘리지 않음
+let lastAct=Date.now();for(const t of ['pointerdown','keydown','wheel','touchstart'])addEventListener(t,()=>{lastAct=Date.now()},{capture:true,passive:true});
+async function api(path='',body,idle=false){
+ const res=await fetch('api/'+path,{method:body?'POST':'GET',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-FNJ-App':'erp-map',...(idle?{'X-FNJ-Idle':'1'}:{})},body:body?JSON.stringify(body):undefined});
  let data;try{data=await res.json()}catch{throw Error('서버 응답을 확인할 수 없습니다.')}
- if(res.status===401&&path!=='login'){location.reload();throw Error('로그인이 필요합니다.')}
+ if(res.status===401&&path!=='login'){location.reload();throw Error('로그인이 풀렸습니다. 다시 로그인하세요.')}
  if(!res.ok)throw Error(data.error||'요청 처리에 실패했습니다.');return data
 }
 function readLocal(){let json=localStorage.getItem(storageKey);if(!json)return init(seed);let s=JSON.parse(json);Model.validate(s);return s}
@@ -46,7 +48,7 @@ function remember(){try{history.replaceState(null,'','#'+view+(view==='tree'?'/'
 async function reload(silent=false){
  if(dlg.open||busy||!db)return;
  const old=db.rev;let x;
- if(offline)x=readLocal();else{const payload=await api('state?rev='+old);if(payload.me)me=payload.me;x=payload.state}
+ if(offline)x=readLocal();else{const payload=await api('state?rev='+old,undefined,silent&&Date.now()-lastAct>30000);if(payload.me)me=payload.me;x=payload.state}
  if(dlg.open||busy||db.rev!==old)return;
  if(x&&x.rev!==old){db=x;indices();draw();if(silent)notify('다른 사용자의 변경을 반영했습니다.')}
  if(!silent){if(view==='master')minputs=null;draw();notify('최신 데이터를 확인했습니다.')}
@@ -81,7 +83,7 @@ function filters(){
 function draw(){
  $('#nav').innerHTML=Object.entries(keys).map(([k,v])=>btn('view',v,k,view===k?'on':'',{view:k})).join('');
  $('#account').innerHTML=btn('data','데이터','data')+btn('account','<span>'+esc(offline?'내 PC':me.name)+'</span>','user','user');
- $('#filterbox').innerHTML=view==='viz'?'':view==='master'?masterFilters():view==='module'?modFilters():filters();
+ $('#filterbox').innerHTML=view==='viz'||view==='review'?'':view==='master'?masterFilters():view==='module'?modFilters():filters();
  paint()
 }
 function paint(){
@@ -100,10 +102,11 @@ function paint(){
  const ls=MC.get(bid)||[];if(!ls.some(l=>l.code===picked))picked=ls[0]?.code||'';
  let stats=view==='history'?`<span>전체 기록 <b>${db.log.length}</b></span><span>승인 대기 <b>${db.pending.length}</b></span>`:names.map((t,i)=>`<span>${t}<b>${nf([BC.size,MC.size,rows.length][i])}</b></span>`).join('');
  if(view==='board')stats+=`<span>개발 완료 <b>${rows.filter(r=>r.dev==='완료').length}</b></span>`;
- if(view==='master'){if(minputs===null)loadInputs();const ins=minputs||[];stats=asking()?(p=>`<span>질문 <b>${p.length}</b></span><span>응답 받은 질문 <b>${p.filter(r=>manswers.some(a=>a.key===r['키'])).length}</b></span><span>응답 <b>${manswers.filter(a=>p.some(r=>r['키']===a.key)).length}</b></span>`)(askPool()):(n=>`<span>기준 원장 <b>${n('기준 원장')}</b></span><span>공통 코드 <b>${n('공통 코드')}</b></span>`)(k=>new Set(masterCodes.filter(r=>r['마스터 구분']===k).map(r=>r['마스터 번호'])).size)+`<span>묶음 <b>${masterCodes.length}</b></span><span>웹 입력 <b>${ins.length}</b></span><span>검토 대기 <b>${ins.filter(x=>x.status==='검토 대기').length}</b></span>`}
+ if(view==='master'){if(minputs===null)loadInputs();const ins=minputs||[];stats=asking()?(p=>`<span>질문 <b>${p.length}</b></span><span>응답 받은 질문 <b>${p.filter(r=>manswers.some(a=>a.key===r['키'])).length}</b></span><span>응답 <b>${manswers.filter(a=>p.some(r=>r['키']===a.key)).length}</b></span>`)(askPool()):(RV?`<span>전사 마스터 <b>${rvMasters().length}</b></span><span>값 <b>${rvMasters().reduce((a,g)=>a+rvVals(g).length,0)}</b></span>`:'')+`<span>원본 묶음 <b>${masterCodes.length}</b></span><span>웹 입력 <b>${ins.length}</b></span><span>검토 대기 <b>${ins.filter(x=>x.status==='검토 대기').length}</b></span>`}
+ if(view==='review')stats=RV?(n=>`<span>기준 원장 <b>${n('기준 원장')}</b></span><span>공통 코드 <b>${n('공통 코드')}</b></span><span>파트·근태·계산 <b>${RV.groups.length-n('기준 원장')-n('공통 코드')}</b></span><span>값 <b>${RV.groups.reduce((a,g)=>a+rvVals(g).length,0)}</b></span>`)(k=>RV.groups.filter(g=>g.kind===k).length):'';
  if(view==='module'){if(minputs===null)loadInputs();const m=curMod();stats=m?`<span>모듈 <b>${modules.length}</b></span><span>테이블 <b>${m.data.length}</b></span><span>마스터코드 연계 <b>${m.master.length}</b></span><span>미결정 <b>${m.open.length}</b></span>`:''}
- $('#heading').innerHTML=`<div><div class="row"><h1>${keys[view]}</h1><span class="version">v4.0</span></div><div class="stats">${stats}</div></div><div class="tools">${btn('reload','새로고침','refresh')}${view==='module'&&modules.length?btn('modmd','AI 개발 명세','data','',{id:curMod().id}):view!=='history'?btn('xlsx','엑셀 내보내기','data'):''}${writer()&&['tree','map'].includes(view)?btn('new','분류 추가','add','primary'):''}${view==='master'&&asking()?btn('mprint','인쇄','list'):''}${view==='master'&&!asking()&&writer()&&!offline?btn('minput','새로 입력','add','primary'):''}</div>`;
- if(view==='viz'){if(!$('#vizframe'))$('#panel').innerHTML=vizView()}else $('#panel').innerHTML=view==='master'?masterView():view==='module'?modView():view==='history'?logView():!BC.size?empty('조건에 맞는 업무가 없습니다.',btn('clear','검색 조건 초기화')):({tree,map:overview,board,matrix})[view]();
+ $('#heading').innerHTML=`<div><div class="row"><h1>${keys[view]}</h1><span class="version">v4.0</span></div><div class="stats">${stats}</div></div><div class="tools">${btn('reload','새로고침','refresh')}${view==='module'&&modules.length?btn('modmd','AI 개발 명세','data','',{id:curMod().id}):view==='review'?(masterReview?btn('reviewopen','새 창으로 열기','map'):''):view!=='history'?btn('xlsx','엑셀 내보내기','data'):''}${writer()&&['tree','map'].includes(view)?btn('new','분류 추가','add','primary'):''}${view==='master'&&asking()?btn('mprint','인쇄','list'):''}${view==='master'&&!asking()&&writer()&&!offline?btn('minput','새로 입력','add','primary'):''}</div>`;
+ if(view==='viz'){if(!$('#vizframe'))$('#panel').innerHTML=vizView()}else if(view==='review'){if(!$('#reviewframe')){$('#panel').innerHTML=reviewView();const f=$('#reviewframe');if(f)f.srcdoc=masterReview}}else $('#panel').innerHTML=view==='master'?masterView():view==='module'?modView():view==='history'?logView():!BC.size?empty('조건에 맞는 업무가 없습니다.',btn('clear','검색 조건 초기화')):({tree,map:overview,board,matrix})[view]();
  remember();schedule()
 }
 const empty=(t,action='')=>`<div class="zero"><p>${esc(t)}</p>${action}</div>`;
@@ -184,6 +187,28 @@ function vizView(){
  return `<iframe id="vizframe" class="vizframe" title="분류체계 시각화 — 구조도·마인드맵·원형·목록" src="${src}"></iframe><p class="minor vizsrc">엑셀 원본(taxonomy/ 현행 판)을 읽어 그립니다. ERP Map에서 고친 검토 의견·개발 상태는 여기에 나오지 않습니다. <a href="${src.replace('?embed=1','')}" target="_blank" rel="noopener">새 창으로 열기</a></p>`
 }
 
+/* ---------- 마스터코드 검토: master-code/FNJ_ERP_마스터코드_검토.html(빌드 때 문자열로 넣음, scripts/build_master_review.py가 만듦)
+   검토본을 iframe(srcdoc)에 그대로 띄움 — 내 PC판·로컬 서버·웹판 모두 같은 방식이라 따로 주소가 필요 없음.
+   그 안의 데이터(<script id="data">)는 RV로 읽어 '마스터코드 설정'의 전사 마스터 카드(번호순 35개, 필드별 모든 값)를 그림 */
+const RV=(()=>{try{const m=/<script type="application\/json" id="data">([\s\S]*?)<\/script>/.exec(masterReview||'');return m?JSON.parse(m[1]):null}catch{return null}})();
+const rvVals=g=>g.fields.flatMap(f=>f.values),rvGroup=id=>RV&&RV.groups.find(g=>g.id===id);
+const rvTargets=r=>{const c=RV&&RV.crosswalk.find(x=>x.name===r['묶음']);return c?c.targets.map(rvGroup).filter(Boolean):[]};
+// 전사 마스터(기준 원장 M · 공통 코드 C) 35개를 번호순 한 목록으로. 기존·신규를 나누지 않음
+const rvNum=g=>(g.id[0]==='M'?0:100)+parseInt(g.id.slice(1)),rvMasters=()=>RV?RV.groups.filter(g=>/^[MC]\d/.test(g.id)).sort((a,b)=>rvNum(a)-rvNum(b)):[];
+const rvKey=g=>g.id+' '+g.name,rvSrc=g=>RV.crosswalk.filter(x=>x.targets.includes(g.id)).map(x=>x.name);
+// 값 칩: 코드 + 표준값. 마우스를 올리면 사내 표기·근거·사례. 흐림 = 보류
+const rvChip=v=>`<span class="rv${v.use==='보류'?' rvhold':''}" title="${esc([v.internal.raw&&v.internal.raw!==v.label?'내부 표기 '+v.internal.raw:'',v.internal.kind+(v.internal.ref?' '+v.internal.ref:''),v.case,v.use==='검토'?'':v.use].filter(Boolean).join(' · '))}"><b>${esc(v.code)}</b> ${esc(v.label)}</span>`;
+function reviewView(){
+ if(!masterReview)return empty('마스터코드 검토본이 없습니다. python scripts/build_master_review.py 로 만든 뒤 다시 빌드하세요.');
+ return `<iframe id="reviewframe" class="vizframe" title="마스터코드 검토 — 기준 원장·공통 코드·파트 코드 옵션값과 내부값 대조"></iframe><p class="minor vizsrc">원본: master-code/FNJ_ERP_마스터코드_검토.html${RV?` (검토일 ${esc(RV.reviewDate)} · ${esc(RV.status)})`:''} — 검토 제안이며 회사 승인 전입니다. 값을 더하거나 고치자는 의견은 '마스터코드 설정'에서 입력합니다.</p>`
+}
+/* 마스터코드 설정 카드에 붙는 검토안 상자. 값 칩: 실선 = 내부 자료(기준코드·Campus·근태 명세 등)에 있던 값, 점선 = 신규 검토 값, 흐림 = 보류 */
+function rvBox(gs,open=false){
+ if(!gs.length)return '';
+ const one=g=>`<div class="rvg"><p><b>${code(g.id)} ${esc(g.name)}</b> ${tag(g.stage+'차')} ${g.pending.length?tag('결정 '+g.pending.join('·'),'s2'):''}</p><p class="minor">${esc(g.rule)}</p>${g.fields.map(f=>`<div class="rvf"><small>${esc(f.title)} · ${esc(f.mode)} · ${f.values.length}</small><div class="chips">${f.values.map(rvChip).join('')}</div>${f.note?`<p class="minor">${esc(f.note)}</p>`:''}</div>`).join('')}${g.compare?`<p class="minor">대조: ${esc(g.compare)}</p>`:''}</div>`;
+ const n=gs.reduce((a,g)=>a+rvVals(g).length,0);
+ return `<details class="mreview"${open?' open':''}><summary>검토안 ${gs.map(g=>g.id).join(' · ')} — 값 ${n}개</summary>${gs.map(one).join('')}<p class="minor">${btn('view','마스터코드 검토 열기','review','mini',{view:'review'})} 값에 마우스를 올리면 사내 표기와 근거가 보입니다 · 흐림 = 보류</p></details>`
+}
 /* ---------- 마스터코드 설정: master-code/master_code.csv(빌드 때 넣음)를 보고, 편집자 이상이 값 추가·고침·새 묶음을 입력
    입력은 서버 DB(ERP_MASTER_INPUT)에 '검토 대기'로 저장. 반영 여부는 분류표 저장소에서 scripts/master_inbox.py로 정함 */
 const mstate={'기준코드에 있음':'s0','고쳐야 함':'s1','분류표에만 있음':'s2'},istate={'검토 대기':'s1','반영':'s0','반려':''};
@@ -191,7 +216,7 @@ const splitVals=v=>String(v).split(/\s+·\s+/).filter(Boolean);
 /* 마스터 구분(06_전사_마스터코드.md): 기준 원장·공통 코드가 전사 마스터. 필터 기본값('')은 마스터만, '전체'는 모든 묶음 */
 const MKINDS=['기준 원장','공통 코드','파트 코드','합침','코드 아님'],isMaster=r=>r['마스터 구분']==='기준 원장'||r['마스터 구분']==='공통 코드';
 const kstate={'기준 원장':'s0','공통 코드':'s0','합침':'s2','코드 아님':''};
-const mkOk=r=>!mf.mk?isMaster(r):mf.mk==='전체'||r['마스터 구분']===mf.mk;
+const mkOk=r=>!mf.mk?isMaster(r):mf.mk==='전체'||r['마스터 구분']===mf.mk,unified=()=>!mf.mk&&!!RV;
 const mOrder=r=>{const n=r['마스터 번호']||'',k=MKINDS.indexOf(r['마스터 구분']);return n?(n[0]==='M'?0:1)*100+parseInt(n.slice(1)):200+(k<0?9:k)};
 function loadInputs(){
  if(offline){minputs=[];return}
@@ -199,13 +224,13 @@ function loadInputs(){
 }
 function masterFilters(){
  const uniq=(k,list=masterCodes)=>[...new Set(list.map(r=>r[k]).filter(Boolean))];
- const tabs=`<div class="mtabs" role="tablist">${[['codes','마스터 '+masterCodes.filter(isMaster).map(r=>r['마스터 번호']).filter((v,i,a)=>a.indexOf(v)===i).length+' · 묶음 '+masterCodes.length],['ask','확인할 것 '+masterAsk.length],['hr','근태 '+masterAsk.filter(r=>r['종류']==='근태').length]].map(([k,l])=>`<button type="button" role="tab" aria-selected="${(mf.tab||'codes')===k}" data-action="mtab" data-tab="${k}">${l}</button>`).join('')}</div>`;
+ const tabs=`<div class="mtabs" role="tablist">${[['codes','마스터 '+(RV?rvMasters().length:masterCodes.filter(isMaster).map(r=>r['마스터 번호']).filter((v,i,a)=>a.indexOf(v)===i).length)+' · 묶음 '+masterCodes.length],['ask','확인할 것 '+masterAsk.length],['hr','근태 '+masterAsk.filter(r=>r['종류']==='근태').length]].map(([k,l])=>`<button type="button" role="tab" aria-selected="${(mf.tab||'codes')===k}" data-action="mtab" data-tab="${k}">${l}</button>`).join('')}</div>`;
  if(asking()){
   const sel=(k,label,list)=>`<select class="${mf[k]?'picked':''}" aria-label="${label}" data-mfilter="${k}">${options([['',label],...list],mf[k]||'')}</select>`;
   return tabs+`<div class="filters"><label class="search">${ico('search',20)}<input type="search" id="mkeyword" autocomplete="off" placeholder="질문, 묶음, 지금 안, 응답 검색" aria-label="검색" value="${esc(mf.q)}"></label>${mf.tab==='hr'?sel('sub','근태 전체',Object.entries(hrSub)):sel('kind','종류 전체',uniq('종류',masterAsk))}${sel('ans','응답 전체',[['없음','응답 없음'],['있음','응답 있음']])}<button class="clear" data-action="mclear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
  }
  const sel=(k,label,list)=>`<select class="${mf[k]?'picked':''}" aria-label="${label}" data-mfilter="${k}">${options([['',label],...list],mf[k]||'')}</select>`;
- return tabs+`<div class="filters"><label class="search">${ico('search',20)}<input type="search" id="mkeyword" autocomplete="off" placeholder="묶음, 값, 근거, 관련 결정 검색" aria-label="검색" value="${esc(mf.q)}"></label>${sel('mk','마스터 (원장·공통 코드)',[...MKINDS.map(k=>[k,k]),['전체','전체 묶음']])}${sel('state','현재 상태 전체',uniq('현재 상태'))}${sel('area','영역 전체',uniq('주로 쓰는 영역'))}${sel('input','웹 입력 전체',[['있음','웹 입력 있음'],['대기','검토 대기 있음']])}<button class="clear" data-action="mclear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
+ return tabs+`<div class="filters"><label class="search">${ico('search',20)}<input type="search" id="mkeyword" autocomplete="off" placeholder="묶음, 값, 근거, 관련 결정 검색" aria-label="검색" value="${esc(mf.q)}"></label>${sel('mk','전사 마스터',[...(RV?MKINDS.slice(2):MKINDS).map(k=>[k,'원본 묶음 · '+k]),['전체','원본 묶음 전체']])}${sel('state','현재 상태 전체',uniq('현재 상태'))}${sel('area','영역 전체',uniq('주로 쓰는 영역'))}${sel('input','웹 입력 전체',[['있음','웹 입력 있음'],['대기','검토 대기 있음']])}<button class="clear" data-action="mclear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
 }
 function inputRow(x){
  return `<div class="minput"><div class="sides"><span>${tag(x.kind)} <b>${esc(x.group)}</b></span>${tag(x.status,istate[x.status])}</div><p>${esc(x.value)}</p>${x.reason?`<p class="minor">이유·근거: ${esc(x.reason)}</p>`:''}<p class="minor">${esc([x.area,x.codes].filter(Boolean).join(' · '))}${x.area||x.codes?' · ':''}${esc(x.byName)} · ${esc(time(x.created))}${x.decision?' · 결정 메모: '+esc(x.decision):''}</p></div>`
@@ -214,11 +239,18 @@ function masterView(){
  if(asking())return askView();
  const q=norm(mf.q),ins=minputs||[],by=g=>ins.filter(x=>x.group===g),known=new Set(masterCodes.map(r=>r['묶음']));
  const list=masterCodes.filter(r=>{const g=by(r['묶음']);return mkOk(r)&&(!mf.state||r['현재 상태']===mf.state)&&(!mf.area||r['주로 쓰는 영역']===mf.area)&&(!mf.input||(mf.input==='있음'?g.length:g.some(x=>x.status==='검토 대기')))&&(!q||norm(Object.values(r).join(' ')+' '+g.map(x=>x.value+' '+x.reason).join(' ')).includes(q))}).sort((a,b)=>mOrder(a)-mOrder(b));
+ for(const g of rvMasters()){known.add(rvKey(g));known.add(g.name)}
  const fresh=ins.filter(x=>!known.has(x.group)&&(!q||norm(x.group+' '+x.value+' '+x.reason).includes(q)));
+ // 기본 보기: 마스터코드 검토의 전사 마스터 35개. 카드마다 필드별 모든 값. 웹 입력의 묶음 이름은 '번호 이름'(예: C10 고용·지급 구분)
+ const rvIns=g=>{const src=rvSrc(g);return ins.filter(x=>x.group===rvKey(g)||x.group===g.name||src.includes(x.group))};
+ const masters=unified()?rvMasters().filter(g=>{const src=rvSrc(g),rows=masterCodes.filter(r=>src.includes(r['묶음'])),gi=rvIns(g);return (!mf.state||rows.some(r=>r['현재 상태']===mf.state))&&(!mf.area||rows.some(r=>r['주로 쓰는 영역']===mf.area))&&(!mf.input||(mf.input==='있음'?gi.length:gi.some(x=>x.status==='검토 대기')))&&(!q||norm([g.id,g.name,g.kind,g.owner,g.record,g.rule,g.example,g.rationale||'',src.join(' '),rvVals(g).map(v=>v.code+' '+v.label+' '+v.internal.raw).join(' '),gi.map(x=>x.value+' '+x.reason).join(' ')].join(' ')).includes(q))}):[];
+ const rcard=g=>{const k=rvKey(g),src=rvSrc(g),gi=rvIns(g),have=new Set(rvVals(g).flatMap(v=>[v.label,v.code])),dl=[['주관 기능',g.owner],['관리 단위',g.record],['입력 원칙',g.rule],['공통으로 두는 이유',g.rationale],['사례',g.example],['원본 묶음',src.join(' · ')],['관련 결정',g.pending.join(' · ')],['근거',g.evidence]];
+  const add=gi.filter(x=>x.kind==='값 추가'&&x.status!=='반려').flatMap(x=>splitVals(x.value).filter(v=>!have.has(v)).map(v=>`<span class="pend${x.status==='반영'?' ok':''}" title="${esc(x.status+' · '+x.byName)}">+ ${esc(v)}</span>`)).join('');
+  return `<article class="mcard" id="m-${g.id}"><div class="sides"><h3>${code(g.id)} ${esc(g.name)}</h3><div class="row">${tag(g.kind,'s0')}${tag(g.stage+'차')}${g.pending.length?tag('결정 '+g.pending.join('·'),'s2'):''}</div></div>${g.fields.map(f=>`<div class="rvf"><small>${esc(f.title)} · ${esc(f.mode)} · ${f.values.length}개</small><div class="chips">${f.values.map(rvChip).join('')}</div>${f.note?`<p class="minor">${esc(f.note)}</p>`:''}</div>`).join('')}${add?`<div class="rvf"><small>웹 입력</small><div class="chips">${add}</div></div>`:''}${writer()&&!offline?`<div class="maddval"><input id="mv-${g.id}" data-addval="${g.id}" value="${esc(draft['mv-'+g.id]||'')}" maxlength="200" autocomplete="off" placeholder="더할 값 (여러 개는 ' · '로 나눔)" aria-label="${esc(k)}에 값 추가"><button type="button" class="mini" data-action="maddval" data-i="${g.id}">${ico('add')}추가</button></div>`:''}<dl class="details">${dl.filter(x=>x[1]).map(([t,v])=>'<dt>'+t+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl>${gi.length?'<div class="minputs">'+gi.map(inputRow).join('')+'</div>':''}${writer()&&!offline?'<div class="row btm">'+btn('minput','고침·자세히 입력','edit','mini',{group:k})+btn('view','검토에서 보기','review','mini',{view:'review'})+'</div>':''}</article>`};
  const note=offline?'내 PC판에서는 볼 수만 있습니다. 입력은 웹판(로그인)에서 하면 DB에 저장됩니다.':!writer()?'조회자는 볼 수만 있습니다. 입력은 편집자 이상이 합니다.':"입력한 내용은 '검토 대기'로 DB에 저장되고, 분류표 담당이 저장소에서 반영 여부를 정합니다. 반영되면 다음 배포 때 이 목록에 들어옵니다.";
  const card=r=>{const i=masterCodes.indexOf(r),g=by(r['묶음']),have=new Set(splitVals(r['값'])),dl=[['주인',r['주인']],['옮긴 곳',r['옮긴 곳']],['주로 쓰는 영역',r['주로 쓰는 영역']],['분류 코드',r['분류 코드']],['관련 결정',r['관련 결정']],['근거',r['근거']]];
-  return `<article class="mcard"><div class="sides"><h3>${r['마스터 번호']?code(r['마스터 번호'])+' ':''}${esc(r['묶음'])}</h3><div class="row">${r['마스터 구분']?tag(r['마스터 구분'],kstate[r['마스터 구분']]||''):''}${tag(r['현재 상태'],mstate[r['현재 상태']]||'')}${r['확정 여부']?tag(r['확정 여부']):''}</div></div><div class="chips">${splitVals(r['값']).map(v=>'<span>'+esc(v)+'</span>').join('')}${g.filter(x=>x.kind==='값 추가'&&x.status!=='반려').flatMap(x=>splitVals(x.value).filter(v=>!have.has(v)).map(v=>`<span class="pend${x.status==='반영'?' ok':''}" title="${esc(x.status+' · '+x.byName)}">+ ${esc(v)}</span>`)).join('')}</div>${writer()&&!offline?`<div class="maddval"><input id="mv-${i}" data-addval="${i}" value="${esc(draft['mv-'+i]||'')}" maxlength="200" autocomplete="off" placeholder="더할 값 (여러 개는 ' · '로 나눔)" aria-label="${esc(r['묶음'])}에 값 추가"><button type="button" class="mini" data-action="maddval" data-i="${i}">${ico('add')}추가</button></div>`:''}<dl class="details">${dl.filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl>${g.length?'<div class="minputs">'+g.map(inputRow).join('')+'</div>':''}${writer()&&!offline?'<div class="row btm">'+btn('minput','고침·자세히 입력','edit','mini',{group:r['묶음']})+'</div>':''}</article>`};
- return `<div class="sheet"><p class="hint">${note}</p>${fresh.length?`<h3 class="note">새 묶음 입력 ${num(fresh.length)}</h3><div class="minputs">${fresh.map(inputRow).join('')}</div>`:''}<div class="mgrid note">${list.map(card).join('')||empty('조건에 맞는 묶음이 없습니다.',btn('mclear','검색 조건 초기화'))}</div></div>`
+  return `<article class="mcard"><div class="sides"><h3>${r['마스터 번호']?code(r['마스터 번호'])+' ':''}${esc(r['묶음'])}</h3><div class="row">${r['마스터 구분']?tag(r['마스터 구분'],kstate[r['마스터 구분']]||''):''}${tag(r['현재 상태'],mstate[r['현재 상태']]||'')}${r['확정 여부']?tag(r['확정 여부']):''}</div></div><div class="chips">${splitVals(r['값']).map(v=>'<span>'+esc(v)+'</span>').join('')}${g.filter(x=>x.kind==='값 추가'&&x.status!=='반려').flatMap(x=>splitVals(x.value).filter(v=>!have.has(v)).map(v=>`<span class="pend${x.status==='반영'?' ok':''}" title="${esc(x.status+' · '+x.byName)}">+ ${esc(v)}</span>`)).join('')}</div>${rvBox(rvTargets(r))}${writer()&&!offline?`<div class="maddval"><input id="mv-${i}" data-addval="${i}" value="${esc(draft['mv-'+i]||'')}" maxlength="200" autocomplete="off" placeholder="더할 값 (여러 개는 ' · '로 나눔)" aria-label="${esc(r['묶음'])}에 값 추가"><button type="button" class="mini" data-action="maddval" data-i="${i}">${ico('add')}추가</button></div>`:''}<dl class="details">${dl.filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl>${g.length?'<div class="minputs">'+g.map(inputRow).join('')+'</div>':''}${writer()&&!offline?'<div class="row btm">'+btn('minput','고침·자세히 입력','edit','mini',{group:r['묶음']})+'</div>':''}</article>`};
+ return `<div class="sheet"><p class="hint">${note}</p>${fresh.length?`<h3 class="note">새 묶음 입력 ${num(fresh.length)}</h3><div class="minputs">${fresh.map(inputRow).join('')}</div>`:''}<div class="mgrid note">${(unified()?masters.map(rcard):list.map(card)).join('')||empty('조건에 맞는 묶음이 없습니다.',btn('mclear','검색 조건 초기화'))}</div></div>`
 }
 /* 확인할 것: master-code/check_questions.csv(scripts/master_questions.py가 만듦)의 질문을 보이고, 응답을 ERP_MASTER_ANSWER에 저장
    응답은 로그인한 사람 누구나(조회자 포함). 저장소로는 scripts/master_inbox.py answers --save 로 받아 감 */
@@ -248,16 +280,26 @@ const mtbl=(cols,rows)=>`<div class="mtablewrap"><table class="mtable"><thead><t
 const raw=h=>({html:h});
 const msec=(id,t,body,sub='')=>`<section class="msec" id="${id}"><div class="sides"><h2>${t}</h2>${sub}</div>${body}</section>`;
 function mgChip(g){if(!g)return '';const has=mcRow(g);return `<button type="button" class="mchip${has?'':' new'}" data-action="mgoto" data-group="${esc(mgName(g))}" title="${has?'마스터코드에서 보기':'마스터코드에 아직 없는 묶음'}">${esc(g)}</button>`}
+/* 프로세스 단계별 적용 마스터코드(flow[].master): 번호 붙은 칩 — 전사 마스터(원장·공통 코드) / 파트 코드 / 새 묶음을 모양으로 나눔 */
+const mgKind=g=>{const r=mcRow(g);return !r?'새 묶음':isMaster(r)?'전사 마스터':r['마스터 구분']==='합침'?'합침':'파트 코드'};
+function fChip(g,use=''){const r=mcRow(g),k=mgKind(g),no=r&&r['마스터 번호'];return `<button type="button" class="mchip${k==='새 묶음'?' new':k==='전사 마스터'?' core':' part'}" data-action="mgoto" data-group="${esc(mgName(g))}" title="${esc((use?use+' · ':'')+k+(r?' — 마스터코드에서 보기':' — 마스터코드에 아직 없음'))}">${no?'<b>'+esc(no)+'</b> ':''}${esc(mgName(g))}</button>`}
+function flowMatrix(m){
+ const all=[...new Set(m.flow.flatMap(f=>(f.master||[]).map(x=>x.group)))];
+ const ord=g=>{const r=mcRow(g);return r?mOrder(r)+(isMaster(r)?0:1000):5000};
+ all.sort((a,b)=>ord(a)-ord(b)||a.localeCompare(b,'ko'));
+ const rows=all.map(g=>[raw(fChip(g)),mgKind(g),...m.flow.map(f=>{const x=(f.master||[]).find(y=>y.group===g);return x?raw(`<span class="fdot" title="${esc(x.use)}">●</span>`):''}),String(m.flow.filter(f=>(f.master||[]).some(y=>y.group===g)).length)]);
+ return `<h3 class="note">마스터코드 × 단계 대조</h3><p class="minor">● 위에 마우스를 올리면 그 단계에서 쓰는 곳이 보입니다. 단계: ${m.flow.map((f,i)=>(i+1)+' '+esc(f.step)).join(' · ')}</p>${mtbl(['마스터코드','구분',...m.flow.map((f,i)=>String(i+1)),'단계 수'],rows)}`
+}
 function modView(){
  if(!modules.length)return `<div class="sheet">${empty('등록된 모듈이 없습니다. module-dev/에 모듈 파일(JSON)을 더하고 다시 빌드하세요.')}</div>`;
  const m=curMod(),fields=m.data.reduce((n,t)=>n+t.fields.length,0),cnt=s=>m.master.filter(x=>x.status===s).length;
  const tiles=[['테이블',m.data.length],['필드',fields],['마스터코드 연계',m.master.length],['새 묶음 제안',cnt('새 묶음 제안')],['값 맞춤 필요',cnt('값 맞춤 필요')+cnt('새로 채움')],['검증 규칙',m.checks.length],['미결정',m.open.length]];
  const over=`<p class="lead">${esc(m.summary)}</p><div class="tiles">${tiles.map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join('')}</div><dl class="details"><dt>목표</dt><dd>${esc(m.goal)}</dd><dt>완료 기준</dt><dd>${esc(m.done)}</dd><dt>대상 사업장</dt><dd>${esc(m.site)}</dd></dl><div class="two">${mtbl(['포함'],m.scope.in.map(x=>[x]))}${mtbl(['제외'],m.scope.out.map(x=>[x]))}</div>${mtbl(['역할','하는 일','볼 수 없는 것'],m.roles.map(r=>[r.role,r.does,r.cannot]))}`;
- const flow=`<ol class="flow">${m.flow.map((f,i)=>`<li><span class="qno">${i+1}</span><b>${esc(f.step)}</b><span class="tag">${esc(f.who)}</span><p>${esc(f.what)}</p><p class="minor"><span class="code">${esc(f.data)}</span></p><p class="minor">→ ${esc(f.out)}</p></li>`).join('')}</ol>`;
+ const flow=`<ol class="flow">${m.flow.map((f,i)=>`<li><span class="qno">${i+1}</span><b>${esc(f.step)}</b><span class="tag">${esc(f.who)}</span><p>${esc(f.what)}</p><p class="minor"><span class="code">${esc(f.data)}</span></p><p class="minor">→ ${esc(f.out)}</p>${(f.master||[]).length?`<div class="fmaster"><small>적용 마스터코드 ${f.master.length}</small><ul>${f.master.map(x=>`<li>${fChip(x.group,x.use)}<span>${esc(x.use)}</span></li>`).join('')}</ul></div>`:''}</li>`).join('')}</ol><p class="minor flegend"><span class="mchip core">전사 마스터</span> <span class="mchip part">파트 코드</span> <span class="mchip new">새 묶음 제안</span> — 칩을 누르면 마스터코드 설정에서 그 묶음을 엽니다.</p>${m.flow.some(f=>(f.master||[]).length)?flowMatrix(m):''}`;
  const groups=[...new Set(m.data.map(t=>t.group))];
  const data=groups.map(g=>`<h3 class="note">${esc(g)}</h3>`+m.data.filter(t=>t.group===g).map(t=>`<details class="mtab" open><summary><span class="code">${esc(t.id)}</span> <b>${esc(t.name)}</b> <span class="minor">· 입력: ${esc(t.who)} · 필드 ${t.fields.length}</span></summary><p class="minor">${esc(t.desc)}</p>${mtbl(['필드','형식','필수','설명','마스터코드'],t.fields.map(f=>[raw('<span class="code">'+esc(f.name)+'</span>'),f.type,f.need,f.desc,raw(mgChip(f.master))]))}</details>`).join('')).join('');
  const mrows=m.master.map((x,i)=>{const r=mcRow(x.group),isNew=!r;
-  return [raw(`<b>${esc(x.label)}</b><br><span class="code">${esc(x.field)}</span>`),raw(mgChip(x.group)+'<br>'+tag(x.status,mstat[x.status]||'')),x.values,raw(r?esc(r['값'])+'<br><span class="minor">'+esc(r['현재 상태'])+' · '+esc(r['확정 여부'])+'</span>':'<span class="minor">없음</span>'),x.use,x.action,
+  return [raw(`<b>${esc(x.label)}</b><br><span class="code">${esc(x.field)}</span>`),raw(mgChip(x.group)+'<br>'+tag(x.status,mstat[x.status]||'')),x.values,raw(r?esc(r['값'])+'<br><span class="minor">'+esc([r['마스터 번호'],r['마스터 구분'],r['옮긴 곳']&&'→ '+r['옮긴 곳']].filter(Boolean).concat('').join(' · '))+esc(r['현재 상태'])+' · '+esc(r['확정 여부'])+'</span>':'<span class="minor">없음</span>'),x.use,x.action,
    raw(isNew&&x.status==='새 묶음 제안'?(writer()&&!offline?btn('mnew','마스터코드에 입력','add','mini',{i}):'<span class="minor">웹판에서 입력</span>'):btn('mgoto','보기','search','mini',{group:mgName(x.group)}))]});
  const master=`<div class="warnbox"><b>마스터코드 사용 원칙</b><ul>${m.master_rules.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div>${mtbl(['모듈 항목','마스터코드 묶음 · 상태','모듈이 쓰는 값','마스터코드 지금 값','쓰는 곳','할 일',''],mrows)}`;
  const code=m.codes.map(c=>`<h3 class="note">${esc(c.name)}</h3>`+mtbl(c.cols,c.rows)).join('')+`<h3 class="note">계산 규칙</h3><div class="warnbox">${esc(m.calc_note)}</div>`+m.calc.map(a=>`<h4>${esc(a.area)}</h4>`+mtbl(['항목','규칙'],a.items)).join('');
@@ -276,7 +318,7 @@ const mdt=(cols,rows)=>'| '+cols.map(mdc).join(' | ')+' |\n|'+cols.map(()=>'---'
 function modBundle(m){
  const {sql,...spec}=m,linked=[...new Set(m.master.map(x=>mgName(x.group)).concat(m.data.flatMap(t=>t.fields.map(f=>mgName(f.master))).filter(Boolean)))];
  return {format:'fnj-erp-module/1',generated:new Date().toISOString(),source:'FNJ ERP Map › 모듈개발',module:spec,
-  masterCodes:linked.map(g=>{const r=mcRow(g);return r?{group:g,values:splitVals(r['값']),state:r['현재 상태'],confirmed:r['확정 여부'],codes:r['분류 코드'],decisions:r['관련 결정']}:{group:g,values:[],state:'없음(새 묶음 제안)'}}),
+  masterCodes:linked.map(g=>{const r=mcRow(g);return r?{group:g,master_no:r['마스터 번호']||'',master_kind:r['마스터 구분']||'',moved_to:r['옮긴 곳']||'',owner:r['주인']||'',values:splitVals(r['값']),state:r['현재 상태'],confirmed:r['확정 여부'],codes:r['분류 코드'],decisions:r['관련 결정']}:{group:g,values:[],state:'없음(새 묶음 제안)'}}),
   taxonomy:m.taxonomy.map(t=>({code:t.code,name:S[t.code]?.name||'',description:S[t.code]?.desc||'',why:t.why})),
   questions:(m.ask?masterAsk.filter(r=>r['종류']===m.ask):[]).map(r=>({key:r['키'],question:r['질문'],proposal:r['지금 안'],choices:splitVals(r['선택지']),answers:manswers.filter(a=>a.key===r['키']).map(a=>({choice:a.choice,answer:a.answer,date:String(a.created).slice(0,10)}))})),
   sql:sql||''}
@@ -288,9 +330,10 @@ function modMarkdown(m){
  [...m.master_rules,'미결정(11장)과 근태 규정 결정 14가지가 정해지기 전의 값·비율은 확정값이 아니다. 코드에 상수로 박지 말고 설정값(pay_rule·규칙표·사업장 설정)으로 두고 기본값만 넣는다.',...m.security,'테스트·예시 데이터에 실제 이름·주민번호·계좌를 쓰지 않는다(직원 A·B처럼 가린다).','명세에 없는 규칙이 필요하면 지어내지 말고 질문 목록으로 정리해 사람에게 묻는다.','모든 표에 site_id를 두어 다른 사업장으로 넓힐 수 있게 한다.'].forEach(x=>L.push('- '+x));
  L.push('','**작업 순서**','',...m.phases.map(([a,c],i)=>`${i+1}. ${a}: ${c}`),'','**완료 기준**: '+m.done,'');
  L.push('## 1. 개요','',m.summary,'','- 목표: '+m.goal,'- 대상 사업장: '+m.site,'',mdt(['포함'],m.scope.in.map(x=>[x])),mdt(['제외'],m.scope.out.map(x=>[x])),mdt(['역할','하는 일','볼 수 없는 것'],m.roles.map(r=>[r.role,r.does,r.cannot])));
- L.push('## 2. 프로세스','',mdt(['단계','누가','무엇을','데이터','결과'],m.flow.map((f,i)=>[`${i+1}. ${f.step}`,f.who,f.what,f.data,f.out])));
+ L.push('## 2. 프로세스','',mdt(['단계','누가','무엇을','데이터','결과','적용 마스터코드'],m.flow.map((f,i)=>[`${i+1}. ${f.step}`,f.who,f.what,f.data,f.out,(f.master||[]).map(x=>{const r=mcRow(x.group);return (r&&r['마스터 번호']?r['마스터 번호']+' ':'')+mgName(x.group)}).join(' · ')])));
+ if(m.flow.some(f=>(f.master||[]).length)){L.push('','### 단계별 적용 마스터코드','','각 단계에서 아래 묶음의 값만 쓰고, 다른 값은 입력·검증에서 막는다.','');m.flow.forEach((f,i)=>{if(!(f.master||[]).length)return;L.push(`**${i+1}. ${f.step}**`,'',mdt(['마스터코드','구분','쓰는 곳'],f.master.map(x=>{const r=mcRow(x.group);return [(r&&r['마스터 번호']?r['마스터 번호']+' ':'')+mgName(x.group),mgKind(x.group),x.use]})),'')})}
  L.push('## 3. 필수 데이터','');m.data.forEach(t=>L.push(`### ${t.id} — ${t.name} (${t.group}, 입력: ${t.who})`,'',t.desc,'',mdt(['필드','형식','필수','설명','마스터코드 묶음'],t.fields.map(f=>[f.name,f.type,f.need,f.desc,f.master||'']))));
- L.push('## 4. 마스터코드 연계·사용','','코드 칸은 아래 마스터코드 묶음에서 값을 읽는다. "지금 값"은 내려받은 때의 ERP Map 마스터코드다.','',mdt(['모듈 항목','필드','마스터코드 묶음','상태','모듈이 쓰는 값','마스터코드 지금 값','쓰는 곳','할 일'],m.master.map(x=>{const r=mcRow(x.group);return [x.label,x.field,x.group,x.status,x.values,r?r['값']+' ('+r['현재 상태']+', '+r['확정 여부']+')':'없음',x.use,x.action]})));
+ L.push('## 4. 마스터코드 연계·사용','','코드 칸은 아래 마스터코드 묶음에서 값을 읽는다. "지금 값"은 내려받은 때의 ERP Map 마스터코드다.','',mdt(['모듈 항목','필드','마스터코드 묶음','상태','모듈이 쓰는 값','마스터코드 지금 값','쓰는 곳','할 일'],m.master.map(x=>{const r=mcRow(x.group);return [x.label,x.field,x.group,x.status,x.values,r?r['값']+' ('+[r['마스터 번호'],r['마스터 구분'],r['현재 상태'],r['확정 여부']].filter(Boolean).join(', ')+')':'없음',x.use,x.action]})));
  L.push('## 5. 코드 정의','');m.codes.forEach(c=>L.push('### '+c.name,'',mdt(c.cols,c.rows)));
  L.push('## 6. 계산 규칙','','> '+m.calc_note,'');m.calc.forEach(a=>L.push('### '+a.area,'',mdt(['항목','규칙'],a.items)));
  L.push('## 7. 월 마감','',mdt(['상태','뜻'],m.close.states),mdt(['일정(권장)','할 일'],m.close.schedule));
@@ -306,7 +349,7 @@ function modMarkdown(m){
  return L.join('\n')
 }
 function masterForm(group='',preset=null){
- modal('마스터코드 입력',`<p class="hint">입력한 내용은 '검토 대기'로 저장되고, 분류표 담당이 저장소에서 반영 여부를 정합니다.</p><form id="mform" class="form note">${fld('kind','종류',group?'값 추가':'새 묶음',['값 추가','고침','새 묶음'])}${fld('group','묶음 (있는 이름을 고르거나 새 이름)',group)}<label class="full">값 <small>값 추가는 더할 값만, 고침·새 묶음은 전체 값을 ' · '로 나눠 적습니다.</small><textarea name="value" maxlength="1000"></textarea></label>${fld('area','주로 쓰는 영역')}${fld('codes','분류 코드 (예: HR-02-02)')}<label class="full">이유·근거<textarea name="reason" maxlength="1000"></textarea></label></form><datalist id="mgroups">${masterCodes.map(r=>'<option value="'+esc(r['묶음'])+'">').join('')}</datalist>`,ok('msubmit','저장'));
+ modal('마스터코드 입력',`<p class="hint">입력한 내용은 '검토 대기'로 저장되고, 분류표 담당이 저장소에서 반영 여부를 정합니다.</p><form id="mform" class="form note">${fld('kind','종류',group?'값 추가':'새 묶음',['값 추가','고침','새 묶음'])}${fld('group','묶음 (있는 이름을 고르거나 새 이름)',group)}<label class="full">값 <small>값 추가는 더할 값만, 고침·새 묶음은 전체 값을 ' · '로 나눠 적습니다.</small><textarea name="value" maxlength="1000"></textarea></label>${fld('area','주로 쓰는 영역')}${fld('codes','분류 코드 (예: HR-02-02)')}<label class="full">이유·근거<textarea name="reason" maxlength="1000"></textarea></label></form><datalist id="mgroups">${[...rvMasters().map(rvKey),...masterCodes.map(r=>r['묶음'])].map(n=>'<option value="'+esc(n)+'">').join('')}</datalist>`,ok('msubmit','저장'));
  $('#mform [name=group]').setAttribute('list','mgroups');$('#mform [name=group]').maxLength=60;$('#mform [name=area]').maxLength=60;$('#mform [name=codes]').maxLength=80;
  if(preset)for(const [k,v] of Object.entries(preset)){const f=$('#mform [name='+k+']');if(f)f.value=v}
 }
@@ -401,12 +444,13 @@ async function click(d){
  case 'modjson':{const m=modules.find(x=>x.id===d.id)||curMod();download(m.name+'_명세.json',JSON.stringify(modBundle(m),null,2),'application/json');break}
  case 'modsql':{const m=modules.find(x=>x.id===d.id)||curMod();download(m.name+'_schema.sql',m.sql,'text/plain;charset=utf-8');break}
  case 'mtab': mf={tab:d.tab};draw();break;
+ case 'reviewopen':{const u=URL.createObjectURL(new Blob([masterReview],{type:'text/html'}));window.open(u,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(u),60000);break}
  case 'mprint': window.print();break;
  case 'maddval':{
   if(offline||!writer())throw Error('값 추가는 웹판에서 편집자 이상이 합니다.');
-  const r=masterCodes[+d.i],box=$('#mv-'+d.i),value=box.value.trim();
+  const rg=rvGroup(String(d.i)),r=rg?{'묶음':rvKey(rg),'값':rvVals(rg).map(v=>v.label).join(' · '),'주로 쓰는 영역':rg.owner,'분류 코드':rg.refs.join(' ').slice(0,80)}:masterCodes[+d.i],box=$('#mv-'+d.i),value=box.value.trim();
   if(!value)throw Error('더할 값을 적으세요. 예: 기간제');
-  const have=new Set(splitVals(r['값']));const dup=splitVals(value).filter(v=>have.has(v));
+  const have=new Set([...splitVals(r['값']),...(rg?rvVals(rg).map(v=>v.code):[])]);const dup=splitVals(value).filter(v=>have.has(v));
   if(dup.length)throw Error('이미 있는 값입니다: '+dup.join(', '));
   const res=await api('master',{kind:'값 추가',group:r['묶음'],value,area:r['주로 쓰는 영역'],codes:r['분류 코드'],reason:''});
   delete draft['mv-'+d.i];minputs=res.inputs;paint();notify(`「${r['묶음']}」에 '${value}'를 더했습니다. '검토 대기'로 올라갔습니다.`);break}
@@ -453,7 +497,7 @@ async function click(d){
 }
 document.addEventListener('click',e=>{const target=e.target.closest('[data-action]');if(target)click(target.dataset).catch(error=>alertMsg(error.message))});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset?.addval!==undefined){e.preventDefault();click({action:'maddval',i:e.target.dataset.addval}).catch(error=>alertMsg(error.message))}});
-document.addEventListener('input',e=>{if(e.target.id==='keyword'){filter.q=e.target.value;boardMax={};paint()}if(e.target.id==='mkeyword'){mf.q=e.target.value;paint()}if(/^(qa|mv)-\d+$/.test(e.target.id))draft[e.target.id]=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='keyword'){filter.q=e.target.value;boardMax={};paint()}if(e.target.id==='mkeyword'){mf.q=e.target.value;paint()}if(/^(qa-\d+|mv-(\d+|[MC]\d+))$/.test(e.target.id))draft[e.target.id]=e.target.value});
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.filter){filter[t.dataset.filter]=t.value;t.classList.toggle('picked',!!t.value);boardMax={};paint()}

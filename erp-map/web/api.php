@@ -49,6 +49,8 @@ function answer_list($db){
   foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
 }
 function key_ok(){global $CFG;$k=isset($_SERVER['HTTP_X_FNJ_KEY'])?(string)$_SERVER['HTTP_X_FNJ_KEY']:'';return !empty($CFG['sync_key'])&&$k!==''&&hash_equals((string)$CFG['sync_key'],$k);}
+// 로그인 세션: 아무 조작이 없으면 20분 뒤 풀림(server.cjs의 IDLE_MS와 같음). 자동 새로고침(X-FNJ-Idle: 1)은 연장하지 않음
+const SESSION_IDLE_MS=1200000;
 function cookie($key,$ttl){
   header('Set-Cookie: fnj_session='.$key.'; SameSite=Strict; Path='.APP_PATH.'; HttpOnly; Max-Age='.$ttl.(is_https()?'; Secure':''),false);
 }
@@ -68,6 +70,9 @@ try{
   if($ticket){
     $sess=q($db,'SELECT user_id FROM ERP_SESSIONS WHERE token=? AND end_at>?',[hash('sha256',$ticket),now_ms()])->fetch();
     if($sess)$me=q($db,'SELECT id,name,role FROM ERP_USERS WHERE id=? AND disabled=0',[$sess['user_id']])->fetch()?:null;
+    if($me&&(isset($_SERVER['HTTP_X_FNJ_IDLE'])?$_SERVER['HTTP_X_FNJ_IDLE']:'')!=='1'){
+      q($db,'UPDATE ERP_SESSIONS SET end_at=? WHERE token=?',[now_ms()+SESSION_IDLE_MS,hash('sha256',$ticket)]);cookie($ticket,SESSION_IDLE_MS/1000);
+    }
   }
   // 첫 관리자 계정: 사용자가 하나도 없고, 설정 주소(index.php?setup=…)로 들어온 브라우저만
   $setupOk=function()use($db){return first($db)&&setup_cookie_ok();};
@@ -108,8 +113,8 @@ try{
     }
     q($db,'DELETE FROM ERP_ATTEMPTS WHERE user_id=?',[$id]);
     if($setup)clear_setup_cookie();
-    $k=token();q($db,'INSERT INTO ERP_SESSIONS(token,user_id,end_at) VALUES(?,?,?)',[hash('sha256',$k),$id,$now+28800000]);
-    cookie($k,28800);json_out(['ok'=>true]);
+    $k=token();q($db,'INSERT INTO ERP_SESSIONS(token,user_id,end_at) VALUES(?,?,?)',[hash('sha256',$k),$id,$now+SESSION_IDLE_MS]);
+    cookie($k,SESSION_IDLE_MS/1000);json_out(['ok'=>true]);
   }
   if($action==='masterdecide'&&key_ok()){
     $status=(string)(isset($data['status'])?$data['status']:'');$note=trim((string)(isset($data['note'])?$data['note']:''));

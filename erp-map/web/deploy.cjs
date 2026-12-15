@@ -23,6 +23,15 @@ if(!fs.existsSync(config)){
  const c=fs.readFileSync(config,'utf8');
  if(!/'sync_key'/.test(c)){fs.writeFileSync(config,c.replace(/\];\s*$/,`  'sync_key'=>${php(crypto.randomBytes(32).toString('hex'))},\n];\n`));console.log('더함: config.php sync_key')}
 }
+// 같은 cafe24 계정에 연결된 다른 도메인으로도 접속할 수 있게 hosts에 더함
+const extraHosts=['fnj.or.kr','www.fnj.or.kr'];
+{
+ const c=fs.readFileSync(config,'utf8'),m=c.match(/'hosts'\s*=>\s*\[([^\]]*)\]/);
+ if(m){
+  const have=[...m[1].matchAll(/'([^']*)'/g)].map(x=>x[1].toLowerCase()),add=extraHosts.filter(h=>!have.includes(h));
+  if(add.length){fs.writeFileSync(config,c.replace(m[0],`'hosts'=>[${[...have,...add].map(php).join(',')}]`));console.log('더함: config.php hosts '+add.join(', '))}
+ }else console.error('config.php에서 hosts를 찾지 못했습니다.');
+}
 
 // 올릴 파일: [로컬 경로 또는 내용, 원격 경로]
 const files=[

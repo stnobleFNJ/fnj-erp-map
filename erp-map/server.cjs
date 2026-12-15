@@ -9,6 +9,8 @@ const db=Store.open(folder);
 Store.fill(db,folder,seed,(()=>{try{return fs.readFileSync(path.join(__dirname,'version.txt'),'utf8').trim()}catch{return ''}})());
 const run=(q,...values)=>db.prepare(q).run(...values),get=(q,...values)=>db.prepare(q).get(...values);
 const sessions=new Map(),attempts=new Map(),html=page('local');
+// 로그인 세션: 아무 조작이 없으면 20분 뒤 풀림. 사람이 쓴 요청마다 20분 연장, 자동 새로고침(X-FNJ-Idle: 1)은 연장하지 않음
+const IDLE_MS=20*60*1000;
 // ---- 마스터코드 설정: 입력 저장(편집자 이상)·목록, 저장소 쪽 반영 결정(동기화 키). web/api.php와 같게 맞춤
 const KINDS=['값 추가','고침','새 묶음'],DECIDE=['반영','반려'];
 function masterInput(d){
@@ -53,6 +55,7 @@ const server=createServer(async(req,res)=>{
  const session=sessions.get(ticket);
  const me=session&&session.end>Date.now()?get('SELECT id,name,role FROM ERP_USERS WHERE id=? AND disabled=0',session.id):null;
  const cookie=(key,ttl)=>res.setHeader('Set-Cookie','fnj_session='+key+'; SameSite=Strict; Path=/; HttpOnly; Max-Age='+ttl+(external?'; Secure':''));
+ if(me&&req.headers['x-fnj-idle']!=='1'){session.end=Date.now()+IDLE_MS;cookie(ticket,IDLE_MS/1000)}
  res.setHeader('Cache-Control','no-store');
  res.setHeader('X-Content-Type-Options','nosniff');
  res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:; base-uri 'none'; frame-src 'self'; frame-ancestors 'none'; form-action 'self'");
@@ -92,7 +95,7 @@ const server=createServer(async(req,res)=>{
    if(!matches(account,data.password)||account.disabled){
     attempts.set(id,{count:record?.until>Date.now()?record.count+1:1,until:Date.now()+60000});return fail('아이디 또는 비밀번호를 확인하세요.',401)
    }
-   attempts.delete(id);const k=token();sessions.set(k,{id,end:Date.now()+28800000});cookie(k,28800);return json({ok:true})
+   attempts.delete(id);const k=token();sessions.set(k,{id,end:Date.now()+IDLE_MS});cookie(k,IDLE_MS/1000);return json({ok:true})
  }
  if(action==='masterdecide'&&keyOk(req)){
    const status=String(data.status||''),note=String(data.note||'').trim();
