@@ -36,8 +36,12 @@ function modules(){
 function review(){
  try{return JSON.stringify(fs.readFileSync(path.join(__dirname,'..','master-code','FNJ_ERP_마스터코드_검토.html'),'utf8')).replaceAll('<','\\u003c')}catch{return '""'}
 }
+// 사내 결정 목록(docs/결정/결정_목록.json — scripts/make_decision_list.py가 만듦) → '검토의견 입력' 화면
+function decisions(){
+ try{return JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'..','docs','결정','결정_목록.json'),'utf8'))).replaceAll('<','\\u003c')}catch{return 'null'}
+}
 function page(mode){
- const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv'),MODULES:modules(),REVIEW:review()};
+ const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv'),MODULES:modules(),REVIEW:review(),DECISIONS:decisions()};
  return read('index.html').replace(/\/\*([A-Z]+)\*\//g,(_,k)=>parts[k]);
 }
 if(require.main===module){

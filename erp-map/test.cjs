@@ -14,7 +14,7 @@ async function req(url,body,cookie='',status=200){
  await req('state',null,'',401);
  const id='test',password=crypto.randomUUID(),name='검증';
  const seven=crypto.randomUUID().slice(0,7), six=seven.slice(0,6);
- assert.equal(html.split('7자 이상').length-1,3);
+ assert.equal(html.split('7자 이상').length-1,4);
  assert.match((await req('setup',{id,name,password:six},'',400)).error,/7~140/);
  const {cookie:a}=await req('setup',{id,name,password:seven});
  await req('setup',{id,name,password},'',403);
@@ -67,7 +67,16 @@ async function req(url,body,cookie='',status=200){
  const {answers}=await req('masteranswer',{key:'값 확인:계약 기간',choice:'고쳐서',answer:'일용은 따로'},v);
  assert.equal(answers.length,1);assert.equal(answers[0].choice,'고쳐서');
  assert.equal((await req('master',null,e)).answers.length,1);
- console.log('PASS: master code input (viewer blocked, editor saved), answers (viewer allowed), sync key inbox and decision');
+ // 사내 결정 검토 의견: 조회자도 남김, 번호·의견·구분을 확인, 계정·권한을 함께 쌓고 동기화 키로 받아 감
+ await req('decision',{no:'1',opinion:'의견'},v,400);
+ await req('decision',{no:'001'},v,400);
+ await req('decision',{no:'001',choice:'아무거나',opinion:'의견'},v,400);
+ await req('decision',{no:'001',org:'x'.repeat(41),opinion:'의견'},v,400);
+ await req('decision',{no:'001',choice:'다른 안',org:'재무팀',opinion:'입사일 기준이 낫다'},v);
+ const {reviews}=await req('decision',{no:'001',opinion:'더 볼 것'},e);
+ assert.equal(reviews.length,2);assert.equal(reviews[1].choice,'다른 안');assert.equal(reviews[1].byRole,'viewer');assert.equal(reviews[0].byRole,'editor');
+ assert.equal((await req('decision',null,a)).reviews.length,2);await req('decision',null,'',401);
+ console.log('PASS: master code input (viewer blocked, editor saved), answers (viewer allowed), sync key inbox and decision, decision reviews');
  const {state:u}=await req('save',{type:'batch',rows:[{level:'small',row:{...row,code:'MG-01-84'}}],rev:5},a);
  assert.equal(u.small.length,data.small.length+1);
  await req('access',{id:'ed',disabled:true},a);

@@ -47,6 +47,10 @@ CREATE TABLE IF NOT EXISTS ERP_MASTER_INPUT(
 CREATE TABLE IF NOT EXISTS ERP_MASTER_ANSWER(
  id INTEGER PRIMARY KEY AUTOINCREMENT, qkey TEXT NOT NULL, choice TEXT NOT NULL DEFAULT '', answer TEXT NOT NULL DEFAULT '',
  by_id TEXT NOT NULL, by_name TEXT NOT NULL, created TEXT NOT NULL);
+-- 사내 결정(docs/결정, 결정_목록.json)에 대한 검토 의견. 지우거나 고치지 않고 쌓음(검토자 계정·권한·시각이 이력)
+CREATE TABLE IF NOT EXISTS ERP_DECISION_REVIEW(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, dno TEXT NOT NULL, choice TEXT NOT NULL DEFAULT '', org TEXT NOT NULL DEFAULT '', opinion TEXT NOT NULL DEFAULT '',
+ by_id TEXT NOT NULL, by_name TEXT NOT NULL, by_role TEXT NOT NULL DEFAULT '', created TEXT NOT NULL);
 -- 사람이 읽기 좋은 보기: 세분류에 대·중분류 이름과 사업 구분 기호를 붙임
 CREATE VIEW IF NOT EXISTS ERP_V_SMALL AS
 SELECT s.code AS 코드, l.code AS 대분류코드, l.name AS 대분류, l.zone AS 영역, m.code AS 중분류코드, m.name AS 중분류,

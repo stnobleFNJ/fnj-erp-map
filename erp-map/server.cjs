@@ -25,6 +25,15 @@ function masterAnswer(d){
  if(!key)throw Error('질문을 고르세요.');if(!choice&&!answer)throw Error('선택하거나 응답을 적으세요.');
  return [key,choice,answer]
 }
+// 사내 결정 검토 의견 — 로그인한 사람 누구나. 고치거나 지우지 않고 쌓음(계정·권한·시각을 함께 남김). web/api.php와 같게 맞춤
+const DCHOICE=['제안 동의','다른 안','추가 확인 필요','기타'];
+function decisionInput(d){
+ const t=(k,max,label)=>{const v=String(d[k]??'').trim();if(v.length>max)throw Error(label+'은(는) '+max+'자까지 입력하세요.');return v};
+ const no=t('no',3,'결정 번호'),choice=t('choice',20,'의견 구분'),org=t('org',40,'소속·직책'),opinion=t('opinion',2000,'검토 의견');
+ if(!/^\d{3}$/.test(no))throw Error('결정을 고르세요.');if(choice&&!DCHOICE.includes(choice))throw Error('의견 구분을 다시 고르세요.');if(!opinion)throw Error('검토 의견을 적으세요.');
+ return [no,choice,org,opinion]
+}
+const reviewList=()=>db.prepare('SELECT id,dno AS "no",choice,org,opinion,by_id AS byId,by_name AS byName,by_role AS byRole,created FROM ERP_DECISION_REVIEW ORDER BY id DESC').all();
 const answerList=()=>db.prepare('SELECT id,qkey AS "key",choice,answer,by_name AS byName,created FROM ERP_MASTER_ANSWER ORDER BY id DESC').all();
 const masterList=()=>db.prepare('SELECT id,kind,grp AS "group",value,area,codes,reason,by_name AS byName,created,status,decision,decided FROM ERP_MASTER_INPUT ORDER BY id DESC').all();
 const syncKey=(()=>{const f=path.join(folder,'sync.key');try{return fs.readFileSync(f,'utf8').trim()}catch{const k=crypto.randomBytes(32).toString('hex');fs.writeFileSync(f,k,{mode:0o600});return k}})();
@@ -74,9 +83,10 @@ const server=createServer(async(req,res)=>{
  try{
  if(req.method==='GET'){
   if(action==='session')return json({me:me||null,first:local&&first()});
-  if(action==='masterinbox'&&keyOk(req))return json({inputs:masterList(),answers:answerList()});
+  if(action==='masterinbox'&&keyOk(req))return json({inputs:masterList(),answers:answerList(),reviews:reviewList()});
   if(!me)return fail('세션이 만료됐습니다.',401);
   if(action==='master')return json({inputs:masterList(),answers:answerList()});
+  if(action==='decision')return json({reviews:reviewList()});
   if(action==='state'){
     const rev=Store.rev(db);
     return json({me,state:url.searchParams.get('rev')===String(rev)?null:Store.load(db)})
@@ -108,6 +118,10 @@ const server=createServer(async(req,res)=>{
    if(me.role==='viewer')return fail('편집자 이상만 입력할 수 있습니다.',403);
    run('INSERT INTO ERP_MASTER_INPUT(kind,grp,value,area,codes,reason,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',...masterInput(data),me.id,me.name,new Date().toISOString());
    return json({inputs:masterList()})
+ }
+ if(action==='decision'){
+   run('INSERT INTO ERP_DECISION_REVIEW(dno,choice,org,opinion,by_id,by_name,by_role,created) VALUES(?,?,?,?,?,?,?,?)',...decisionInput(data),me.id,me.name,me.role,new Date().toISOString());
+   return json({reviews:reviewList()})
  }
  if(action==='masteranswer'){
    run('INSERT INTO ERP_MASTER_ANSWER(qkey,choice,answer,by_id,by_name,created) VALUES(?,?,?,?,?,?)',...masterAnswer(data),me.id,me.name,new Date().toISOString());

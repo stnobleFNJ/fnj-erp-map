@@ -4,8 +4,8 @@ const {levels,names,states,phases,ways,devs,biz,zones,fields,init,changes,apply}
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), dlg=$('#dlg');
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const attrs=obj=>Object.entries(obj).map(([k,v])=>' data-'+k+'="'+esc(v)+'"').join('');
-const keys={tree:'분류 탐색',map:'전체 지도',viz:'시각화',matrix:'사업별 비교',board:'개발 관리',master:'마스터코드 설정',review:'마스터코드 검토',module:'모듈개발',history:'변경 이력'};
-const paths={review:'M4 5h10M4 10h7M4 15h5M4 20h7M13 16l3 3 5-6',module:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7',master:'M4 6h16M4 12h16M4 18h10M18 16l2 2-2 2M7 3v6M13 9v6M10 15v6',viz:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 3v5M21 12h-5M5.6 18.4l3.6-3.6',tree:'M3 5h6v5H3zM15 3h6v5h-6zM15 16h6v5h-6zM9 7h3v12h3M12 6h3',map:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',board:'M3 4h18v16H3zM9 4v16M15 4v16M6 8v4M12 8v7M18 8v2',matrix:'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v6l4 2',add:'M12 5v14M5 12h14',edit:'m4 16 13-13 4 4-13 13-5 1zM14 6l4 4',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',close:'M5 5l14 14M19 5 5 19',refresh:'M4 10a8 8 0 0 1 14-4l2 3M20 3v6h-6M20 14a8 8 0 0 1-14 4l-2-3M4 21v-6h6',data:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 5 0 0 1 16 0v2',link:'M8 11l-3 3a4 4 0 1 0 5 6l4-4M16 13l3-3a4 4 0 0 0-5-6l-4 4M9 15l6-6',comment:'M3 4h18v13H9l-6 4zM7 9h10M7 13h6',list:'M4 6h1M9 6h12M4 12h1M9 12h12M4 18h1M9 18h12',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',work:'M3 7h18v13H3zM8 7V3h8v4M3 11l9 3 9-3',book:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',building:'M2 21h20M5 21V3h10v18M15 10h5v11M9 7h2M9 11h2M9 15h2',open:'M6 9l6 6 6-6',fold:'M6 15l6-6 6 6',people:'M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-3a8 5 0 0 1 16 0v3M18 4q6 4 0 7M20 14q3 1 3 6'};
+const keys={tree:'분류 탐색',map:'전체 지도',viz:'시각화',matrix:'사업별 비교',board:'개발 관리',master:'마스터코드 설정',review:'마스터코드 검토',decision:'검토의견 입력',module:'모듈개발',history:'변경 이력',members:'회원관리'};
+const paths={decision:'M5 4h14v12H9l-4 4zM8 8h8M8 12h5',members:'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8M2 21v-1a7 7 0 0 1 14 0v1M17 8v6M14 11h6',review:'M4 5h10M4 10h7M4 15h5M4 20h7M13 16l3 3 5-6',module:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7',master:'M4 6h16M4 12h16M4 18h10M18 16l2 2-2 2M7 3v6M13 9v6M10 15v6',viz:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 3v5M21 12h-5M5.6 18.4l3.6-3.6',tree:'M3 5h6v5H3zM15 3h6v5h-6zM15 16h6v5h-6zM9 7h3v12h3M12 6h3',map:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',board:'M3 4h18v16H3zM9 4v16M15 4v16M6 8v4M12 8v7M18 8v2',matrix:'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v6l4 2',add:'M12 5v14M5 12h14',edit:'m4 16 13-13 4 4-13 13-5 1zM14 6l4 4',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',close:'M5 5l14 14M19 5 5 19',refresh:'M4 10a8 8 0 0 1 14-4l2 3M20 3v6h-6M20 14a8 8 0 0 1-14 4l-2-3M4 21v-6h6',data:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 5 0 0 1 16 0v2',link:'M8 11l-3 3a4 4 0 1 0 5 6l4-4M16 13l3-3a4 4 0 0 0-5-6l-4 4M9 15l6-6',comment:'M3 4h18v13H9l-6 4zM7 9h10M7 13h6',list:'M4 6h1M9 6h12M4 12h1M9 12h12M4 18h1M9 18h12',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',work:'M3 7h18v13H3zM8 7V3h8v4M3 11l9 3 9-3',book:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',building:'M2 21h20M5 21V3h10v18M15 10h5v11M9 7h2M9 11h2M9 15h2',open:'M6 9l6 6 6-6',fold:'M6 15l6-6 6 6',people:'M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-3a8 5 0 0 1 16 0v3M18 4q6 4 0 7M20 14q3 1 3 6'};
 const ico=(name,size=18)=>paths[name]?`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`:'';
 const btn=(act,label,i='',cl='',a={})=>`<button type="button" class="${cl}" data-action="${act}"${attrs(a)}>${ico(i)}${label}</button>`;
 const ib=(act,label,i,a={})=>`<button type="button" class="mini quiet" aria-label="${esc(label)}" title="${esc(label)}" data-action="${act}"${attrs(a)}>${ico(i)}</button>`;
@@ -80,10 +80,12 @@ function filters(){
  (view==='board'?selectFilter('large','대분류 전체',db.large.map(b=>[b.code,b.name])):'')
  )}<button class="clear" data-action="clear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
 }
+const navOk=k=>k!=='members'||(!offline&&admin());
 function draw(){
- $('#nav').innerHTML=Object.entries(keys).map(([k,v])=>btn('view',v,k,view===k?'on':'',{view:k})).join('');
- $('#account').innerHTML=btn('data','데이터','data')+btn('account','<span>'+esc(offline?'내 PC':me.name)+'</span>','user','user');
- $('#filterbox').innerHTML=view==='viz'||view==='review'?'':view==='master'?masterFilters():view==='module'?modFilters():filters();
+ if(!navOk(view))view='tree';
+ $('#nav').innerHTML=Object.entries(keys).filter(([k])=>k!=='decision'&&k!=='members').map(([k,v])=>btn('view',v,k,view===k?'on':'',{view:k})).join('');
+ $('#account').innerHTML=(navOk('members')&&!offline&&admin()?btn('view','회원관리','members',view==='members'?'on':'',{view:'members'}):'')+btn('data','데이터','data')+btn('account','<span>'+esc(offline?'내 PC':me.name)+'</span>','user','user');
+ $('#filterbox').innerHTML=view==='viz'||view==='review'||view==='members'?'':view==='decision'?decisionFilters():view==='master'?masterFilters():view==='module'?modFilters():filters();
  paint()
 }
 function paint(){
@@ -104,9 +106,11 @@ function paint(){
  if(view==='board')stats+=`<span>개발 완료 <b>${rows.filter(r=>r.dev==='완료').length}</b></span>`;
  if(view==='master'){if(minputs===null)loadInputs();const ins=minputs||[];stats=asking()?(p=>`<span>질문 <b>${p.length}</b></span><span>응답 받은 질문 <b>${p.filter(r=>manswers.some(a=>a.key===r['키'])).length}</b></span><span>응답 <b>${manswers.filter(a=>p.some(r=>r['키']===a.key)).length}</b></span>`)(askPool()):(RV?`<span>전사 마스터 <b>${rvMasters().length}</b></span><span>값 <b>${rvMasters().reduce((a,g)=>a+rvVals(g).length,0)}</b></span>`:'')+`<span>원본 묶음 <b>${masterCodes.length}</b></span><span>웹 입력 <b>${ins.length}</b></span><span>검토 대기 <b>${ins.filter(x=>x.status==='검토 대기').length}</b></span>`}
  if(view==='review')stats=RV?(n=>`<span>기준 원장 <b>${n('기준 원장')}</b></span><span>공통 코드 <b>${n('공통 코드')}</b></span><span>파트·근태·계산 <b>${RV.groups.length-n('기준 원장')-n('공통 코드')}</b></span><span>값 <b>${RV.groups.reduce((a,g)=>a+rvVals(g).length,0)}</b></span>`)(k=>RV.groups.filter(g=>g.kind===k).length):'';
+ if(view==='decision'){if(dreviews===null)loadReviews();const rv=dreviews||[],L=decisionList?decisionList.decisions:[];stats=`<span>결정 <b>${L.length}</b></span><span>의견 받은 결정 <b>${L.filter(d=>rv.some(x=>x.no===d.no)).length}</b></span><span>검토 의견 <b>${rv.length}</b></span><span>검토자 <b>${new Set(rv.map(x=>x.byId)).size}</b></span>`}
+ if(view==='members'){if(musers===null)loadUsers();const u=musers||[];stats=`<span>계정 <b>${u.length}</b></span>`+Object.entries(roleName).map(([k,v])=>`<span>${v} <b>${u.filter(x=>x.role===k).length}</b></span>`).join('')+`<span>사용 중지 <b>${u.filter(x=>x.disabled).length}</b></span>`}
  if(view==='module'){if(minputs===null)loadInputs();const m=curMod();stats=m?`<span>모듈 <b>${modules.length}</b></span><span>테이블 <b>${m.data.length}</b></span><span>마스터코드 연계 <b>${m.master.length}</b></span><span>미결정 <b>${m.open.length}</b></span>`:''}
- $('#heading').innerHTML=`<div><div class="row"><h1>${keys[view]}</h1><span class="version">v4.0</span></div><div class="stats">${stats}</div></div><div class="tools">${btn('reload','새로고침','refresh')}${view==='module'&&modules.length?btn('modmd','AI 개발 명세','data','',{id:curMod().id}):view==='review'?(masterReview?btn('reviewopen','새 창으로 열기','map'):''):view!=='history'?btn('xlsx','엑셀 내보내기','data'):''}${writer()&&['tree','map'].includes(view)?btn('new','분류 추가','add','primary'):''}${view==='master'&&asking()?btn('mprint','인쇄','list'):''}${view==='master'&&!asking()&&writer()&&!offline?btn('minput','새로 입력','add','primary'):''}</div>`;
- if(view==='viz'){if(!$('#vizframe'))$('#panel').innerHTML=vizView()}else if(view==='review'){if(!$('#reviewframe')){$('#panel').innerHTML=reviewView();const f=$('#reviewframe');if(f)f.srcdoc=masterReview}}else $('#panel').innerHTML=view==='master'?masterView():view==='module'?modView():view==='history'?logView():!BC.size?empty('조건에 맞는 업무가 없습니다.',btn('clear','검색 조건 초기화')):({tree,map:overview,board,matrix})[view]();
+ $('#heading').innerHTML=`<div><div class="row"><h1>${keys[view]}</h1><span class="version">v4.0</span></div><div class="stats">${stats}</div></div><div class="tools">${btn('reload','새로고침','refresh')}${view==='module'&&modules.length?btn('modmd','AI 개발 명세','data','',{id:curMod().id}):view==='review'?(masterReview?btn('reviewopen','새 창으로 열기','map'):''):view==='decision'?btn('view','마스터코드 검토로','review','',{view:'review'}):view==='members'?'':view!=='history'?btn('xlsx','엑셀 내보내기','data'):''}${writer()&&['tree','map'].includes(view)?btn('new','분류 추가','add','primary'):''}${view==='master'&&asking()?btn('mprint','인쇄','list'):''}${view==='master'&&!asking()&&writer()&&!offline?btn('minput','새로 입력','add','primary'):''}</div>`;
+ if(view==='viz'){if(!$('#vizframe'))$('#panel').innerHTML=vizView()}else if(view==='review'){if(!$('#reviewframe')){$('#panel').innerHTML=reviewView();const f=$('#reviewframe');if(f)f.srcdoc=masterReview}}else $('#panel').innerHTML=view==='decision'?decisionView():view==='members'?memberView():view==='master'?masterView():view==='module'?modView():view==='history'?logView():!BC.size?empty('조건에 맞는 업무가 없습니다.',btn('clear','검색 조건 초기화')):({tree,map:overview,board,matrix})[view]();
  remember();schedule()
 }
 const empty=(t,action='')=>`<div class="zero"><p>${esc(t)}</p>${action}</div>`;
@@ -262,6 +266,41 @@ function askView(){
  const card=([r,i])=>{const a=ans(r['키']),vals=r['종류']==='값 확인'||r['종류']==='고칠 안';
   return `<article class="mcard ask" id="ask-${i}"><div class="sides"><div class="row"><span class="qno">${i+1}</span>${tag(r['종류']==='근태'?hrSub[subOf(r)]:r['종류'],r['종류']==='결정'||subOf(r)==='결정'?'s1':r['종류']==='고칠 안'||subOf(r)==='근태 법'?'s2':'')}${r['묶음']&&r['종류']!=='결정'&&r['종류']!=='근태'?'<b>'+esc(r['묶음'])+'</b>':''}</div>${tag(a.length?'응답 '+a.length+'건':'응답 없음',a.length?'s0':'')}</div><p class="qtext">${esc(r['질문'])}</p>${r['지금 안']?`<div class="qnow"><small>지금 안</small>${vals?'<div class="chips">'+splitVals(r['지금 안']).map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>':'<p>'+esc(r['지금 안'])+'</p>'}</div>`:''}<dl class="details">${[['걸리는 묶음',r['종류']==='결정'||r['종류']==='근태'?r['묶음']:''],['관련 결정',r['관련 결정']],['관련 코드',r['관련 코드']],['물어볼 곳',r['물어볼 곳']],['고를 것',r['선택지']]].filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl>${a.length?'<div class="minputs">'+a.map(x=>`<div class="minput"><div class="sides"><span>${x.choice?tag(x.choice,'s0'):''} <b>${esc(x.byName)}</b></span><span class="minor">${esc(time(x.created))}</span></div>${x.answer?'<p>'+esc(x.answer)+'</p>':''}</div>`).join('')+'</div>':''}${offline?'':`<div class="qform"><div class="qchoice" role="radiogroup" aria-label="고를 것">${splitVals(r['선택지']).map(v=>`<label><input type="radio" name="qc-${i}" value="${esc(v)}"${draft['qc-'+i]===v?' checked':''}>${esc(v)}</label>`).join('')}</div><textarea id="qa-${i}" maxlength="1000" placeholder="응답·이유를 적어 주세요" aria-label="응답">${esc(draft['qa-'+i]||'')}</textarea><div class="row btm">${btn('manswer','응답 저장','comment','mini primary',{i})}</div></div>`}<div class="qprint">선택: ${esc(r['선택지'])}<br>응답: </div></article>`};
  return `<div class="sheet"><p class="hint">${note}</p><p class="hint printonly">${mf.tab==='hr'?'근태 확인할 것':'마스터코드 확인할 것'} · 질문 ${pool.length}개 · 응답 받은 질문 ${got}개 · ${esc(time(Date.now()))}</p><div class="mgrid asks note">${list.map(card).join('')||empty('조건에 맞는 질문이 없습니다.',btn('mclear','검색 조건 초기화'))}</div></div>`
+}
+/* ---------- 검토의견 입력: docs/결정/결정_목록.json(빌드 때 넣음, scripts/make_decision_list.py가 만듦)의 사내 결정마다 검토 의견을 받음
+   '마스터코드 검토' > 근거와 결정 > 사내 결정의 '입력하기'로 들어옴. 의견은 DB(ERP_DECISION_REVIEW)에 검토자 계정·권한·시각과 함께 쌓고 고치거나 지우지 않음 */
+let dreviews=null,df={};
+const DCHOICE=['제안 동의','다른 안','추가 확인 필요','기타'],dcls={'제안 동의':'s0','다른 안':'s1','추가 확인 필요':'s2'};
+function loadReviews(){
+ if(offline){dreviews=[];return}
+ dreviews=[];api('decision').then(r=>{dreviews=r.reviews;if(view==='decision')paint()}).catch(e=>notify(e.message))
+}
+function decisionFilters(){
+ const sel=(k,label,list)=>`<select class="${df[k]?'picked':''}" aria-label="${label}" data-dfilter="${k}">${options([['',label],...list],df[k]||'')}</select>`;
+ return `<div class="filters"><label class="search">${ico('search',20)}<input type="search" id="dkeyword" autocomplete="off" placeholder="결정, 정할 사람, 마스터 코드, 의견 검색 (예: 노무사, C12)" aria-label="검색" value="${esc(df.q||'')}"></label>${sel('grp','묶음 전체',(decisionList?decisionList.groups:[]).map(g=>[g.name,g.name]))}${sel('has','의견 전체',[['있음','의견 있음'],['없음','의견 없음'],['나','내가 의견 낸 결정']])}<button class="clear" data-action="dclear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
+}
+function decisionView(){
+ if(!decisionList)return empty('결정 목록이 없습니다. python scripts/make_decision_list.py 를 실행한 뒤 다시 빌드하세요.');
+ const rv=dreviews||[],by=n=>rv.filter(x=>x.no===n),q=norm(df.q||''),D=decisionList,mine=rv.find(x=>x.byId===me.id);
+ const ok=d=>{const r=by(d.no);return (!df.grp||D.groups.find(g=>g.name===df.grp).nos.includes(d.no))&&(!df.has||(df.has==='있음'?r.length:df.has==='없음'?!r.length:r.some(x=>x.byId===me.id)))&&(!q||norm(JSON.stringify(d)+' '+r.map(x=>x.opinion+' '+x.byName+' '+x.org+' '+x.choice).join(' ')).includes(q))};
+ const people=Object.values(rv.reduce((a,x)=>{const p=a[x.byId]||(a[x.byId]={id:x.byId,name:x.byName,role:x.byRole,org:x.org,n:0,last:x.created,nos:new Set()});p.n++;p.nos.add(x.no);if(x.created>p.last)p.last=x.created;if(!p.org&&x.org)p.org=x.org;return a},{})).sort((a,b)=>b.last.localeCompare(a.last));
+ const hist=people.length?`<details class="note dhist"><summary>검토자 이력 ${people.length}명 · 의견 ${rv.length}건</summary><table class="dtable"><thead><tr><th>검토자</th><th>계정</th><th>권한</th><th>소속·직책</th><th>의견</th><th>의견 낸 결정</th><th>마지막 입력</th></tr></thead><tbody>${people.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.id)}</td><td>${esc(roleName[p.role]||p.role)}</td><td>${esc(p.org)}</td><td>${p.n}</td><td>${[...p.nos].sort().map(n=>`<button type="button" class="link" data-action="dgo" data-no="${n}">${n}</button>`).join(' ')}</td><td>${esc(time(p.last))}</td></tr>`).join('')}</tbody></table></details>`:'';
+ const row=x=>`<div class="minput"><div class="sides"><span>${x.choice?tag(x.choice,dcls[x.choice]||''):''} <b>${esc(x.byName)}</b> <small class="minor">${esc(x.byId)} · ${esc(roleName[x.byRole]||x.byRole)}${x.org?' · '+esc(x.org):''}</small></span><span class="minor">${esc(time(x.created))}</span></div><p>${esc(x.opinion)}</p></div>`;
+ const card=d=>{const r=by(d.no),dl=[['정할 것',d.ask],['지금 상황',d.now.join(' / ')],['제안',d.plan?d.plan+' (확정 전 제안)':''],['정할 사람',d.who+(d.due?' · 기한 '+d.due:'')],['걸리는 마스터',d.masters.map(m=>m.join(' ')).join(' · ')],['관련 분류',[d.part,d.codes].filter(Boolean).join(' · ')],['출처',d.src+' · docs/결정/'+d.file]];
+  return `<article class="mcard ask" id="dec-${d.no}"><div class="sides"><div class="row"><span class="qno">${d.no}</span><b>${esc(d.title)}</b></div><div class="row">${tag(d.state,d.state==='미결'?'s1':'s0')}${tag(r.length?'의견 '+r.length+'건':'의견 없음',r.length?'s0':'')}</div></div><dl class="details">${dl.filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')}</dl>${d.note?`<p class="hint">${esc(d.note)}</p>`:''}${r.length?'<div class="minputs">'+r.map(row).join('')+'</div>':''}${offline?'':`<div class="qform"><div class="qchoice" role="radiogroup" aria-label="의견 구분">${DCHOICE.map(v=>`<label><input type="radio" name="dc-${d.no}" value="${v}"${draft['dc-'+d.no]===v?' checked':''}>${v}</label>`).join('')}</div><input id="do-${d.no}" maxlength="40" autocomplete="off" placeholder="소속·직책 (예: 재무팀 팀장, 노무사)" aria-label="소속·직책" value="${esc(draft['do-'+d.no]??(mine?.org||''))}"><textarea id="dt-${d.no}" maxlength="2000" placeholder="검토 의견을 적어 주세요 (제안에 대한 찬반, 다른 안, 근거)" aria-label="검토 의견">${esc(draft['dt-'+d.no]||'')}</textarea><div class="row btm"><span class="minor">${esc(me.name)} (${esc(me.id)} · ${roleName[me.role]})로 저장됩니다</span>${btn('dsave','의견 저장','comment','mini primary',{no:d.no})}</div></div>`}</article>`};
+ const note=offline?'내 PC판에서는 결정과 의견을 볼 수만 있습니다. 의견 입력은 웹판·로컬 서버에서 로그인한 뒤 합니다.':"로그인한 사람 누구나 의견을 남길 수 있습니다. 의견은 검토자 계정·권한·시각과 함께 DB에 쌓이고, 고치거나 지우지 않습니다. 생각이 바뀌면 새 의견을 더하세요. '제안'은 출처 문서의 안일 뿐 확정값이 아닙니다.";
+ const first=`<div class="hint">먼저 정하면 좋은 것: ${D.first.map(([n,t])=>`<b>${esc(n)}</b> ${esc(t)}`).join(' · ')}</div>`;
+ const body=D.groups.map(g=>{const ds=g.nos.map(n=>D.decisions.find(d=>d.no===n)).filter(ok);return ds.length?`<h3 class="note">${esc(g.name)} <small class="minor">${g.nos[0]}~${g.nos[g.nos.length-1]} · ${esc(g.src)}</small></h3><div class="mgrid asks note">${ds.map(card).join('')}</div>`:''}).join('');
+ return `<div class="sheet"><p class="hint">${note}</p>${first}${hist}${body||empty('조건에 맞는 결정이 없습니다.',btn('dclear','검색 조건 초기화'))}</div>`
+}
+/* ---------- 회원관리: 관리자만(웹판·로컬 서버). 일반 회원(편집자·조회자) 계정 등록과 사용 중지·재개. 관리자 계정은 여기서 만들지 않음 */
+let musers=null;
+function loadUsers(){musers=[];api('members').then(r=>{musers=r.users;if(view==='members')paint()}).catch(e=>notify(e.message))}
+function memberView(){
+ const u=musers||[];
+ const list=`<table class="dtable"><thead><tr><th>이름</th><th>아이디</th><th>권한</th><th>상태</th><th></th></tr></thead><tbody>${u.map(x=>`<tr><td><b>${esc(x.name)}</b>${x.id===me.id?' <small class="minor">(나)</small>':''}</td><td>${esc(x.id)}</td><td>${tag(roleName[x.role]||x.role,x.role==='admin'?'s1':x.role==='editor'?'s0':'')}</td><td>${x.disabled?tag('사용 중지','s2'):'사용 중'}</td><td>${x.role!=='admin'?btn('maccess',x.disabled?'사용 재개':'사용 중지','','mini',{id:x.id,off:x.disabled?'0':'1'}):''}</td></tr>`).join('')}</tbody></table>`;
+ const form=`<form id="mmember" class="form note">${fld('id','아이디 (영문·숫자 2~70자)')+fld('name','이름')+fld('password','초기 비밀번호 (7자 이상)','',null,'','password')+fld('role','권한','viewer',[['viewer','조회자 — 보기·의견 입력'],['editor','편집자 — 분류·마스터코드 입력']])}</form><div class="row btm">${btn('muser','회원 등록','add','primary')}</div>`;
+ return `<div class="sheet"><p class="hint">관리자만 보는 메뉴입니다. 일반 회원(편집자·조회자) 계정을 등록하고 사용을 멈추거나 다시 열 수 있습니다. 등록한 사람에게 아이디와 초기 비밀번호를 따로 알려 주고, 처음 로그인한 뒤 '내 비밀번호 변경'으로 바꾸게 하세요. 사용 중지하면 그 계정의 로그인이 바로 풀립니다.</p><h3 class="note">회원 등록</h3>${form}<h3 class="note">계정 ${u.length}개</h3>${list}</div>`
 }
 /* ---------- 모듈개발: module-dev/<id>.json(빌드 때 넣음)을 한 화면에. 마스터코드 연계는 masterCodes와 맞대어 보이고,
    개발자·AI 코딩 도구용 자료(명세 md · JSON · 테이블 초안 sql)를 같은 데이터에서 만들어 내려받게 함 */
@@ -489,6 +528,15 @@ async function click(d){
  case 'account':await account();break;
  case 'alias':{const value=$('[name=alias]').value.trim();if(!value||value.length>40)throw Error('1~40자로 이름을 입력하세요.');localStorage.setItem(storageKey+'-name',value);me.name=value;close();notify('이름을 저장했습니다.');break}
  case 'addUser':await api('members',Object.fromEntries(new FormData($('#member'))));await account();break;
+ case 'dsave':{
+  if(offline)throw Error('의견은 웹판·로컬 서버에서 로그인한 뒤 남깁니다.');
+  const no=d.no,choice=($(`[name="dc-${no}"]:checked`)||{}).value||'',org=$('#do-'+no).value.trim(),opinion=$('#dt-'+no).value.trim();
+  if(!opinion)throw Error('검토 의견을 적으세요.');
+  const res=await api('decision',{no,choice,org,opinion});delete draft['dc-'+no];delete draft['dt-'+no];delete draft['do-'+no];dreviews=res.reviews;paint();notify(`결정 ${no}에 의견을 저장했습니다.`);break}
+ case 'dclear': df={};draw();break;
+ case 'dgo': {const el=$('#dec-'+d.no);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break}
+ case 'muser':{if(!admin())throw Error('관리자만 등록합니다.');const f=Object.fromEntries(new FormData($('#mmember')));if(!['viewer','editor'].includes(f.role))f.role='viewer';await api('members',f);musers=null;paint();notify(`「${f.name}」 계정을 등록했습니다.`);break}
+ case 'maccess':await api('access',{id:d.id,disabled:d.off==='1'});musers=null;paint();break;
  case 'access':await api('access',{id:d.id,disabled:d.off==='1'});await account();break;
  case 'logout':if(runtime==='hosted')location.href='/signout-with-chatgpt?return_to=/';else{await api('logout',{});location.reload()}break;
  case 'password':modal('비밀번호 변경','<form id="password" class="form">'+fld('old','현재 비밀번호','',null,'full','password')+fld('password','새 비밀번호 (7자 이상)','',null,'full','password')+'</form>',ok('changePassword','저장'));break;
@@ -497,11 +545,12 @@ async function click(d){
 }
 document.addEventListener('click',e=>{const target=e.target.closest('[data-action]');if(target)click(target.dataset).catch(error=>alertMsg(error.message))});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset?.addval!==undefined){e.preventDefault();click({action:'maddval',i:e.target.dataset.addval}).catch(error=>alertMsg(error.message))}});
-document.addEventListener('input',e=>{if(e.target.id==='keyword'){filter.q=e.target.value;boardMax={};paint()}if(e.target.id==='mkeyword'){mf.q=e.target.value;paint()}if(/^(qa-\d+|mv-(\d+|[MC]\d+))$/.test(e.target.id))draft[e.target.id]=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='keyword'){filter.q=e.target.value;boardMax={};paint()}if(e.target.id==='mkeyword'){mf.q=e.target.value;paint()}if(e.target.id==='dkeyword'){df.q=e.target.value;paint()}if(/^(qa-\d+|mv-(\d+|[MC]\d+)|d[to]-\d{3})$/.test(e.target.id))draft[e.target.id]=e.target.value});
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.filter){filter[t.dataset.filter]=t.value;t.classList.toggle('picked',!!t.value);boardMax={};paint()}
- if(/^qc-\d+$/.test(t.name))draft[t.name]=t.value;
+ if(/^(qc-\d+|dc-\d{3})$/.test(t.name))draft[t.name]=t.value;
+ if(t.dataset.dfilter){df[t.dataset.dfilter]=t.value;t.classList.toggle('picked',!!t.value);paint()}
  if(t.dataset.mfilter){mf[t.dataset.mfilter]=t.value;t.classList.toggle('picked',!!t.value);paint()}
  if(t.hasAttribute('data-choose')){locate(t.value);draw()}
  if(t.name==='level')editForm(t.value);
@@ -514,6 +563,7 @@ document.addEventListener('dragend',()=>{drag='';$$('.over').forEach(x=>x.classL
 document.addEventListener('drop',e=>{const lane=e.target.closest('.column');if(drag&&lane){e.preventDefault();const r=S[drag],dev=devs[+lane.dataset.lane];if(dev!==r.dev)save({type:'edit',level:'small',row:{...r,dev}});drag=''}});
 window.addEventListener('resize',schedule);
 new ResizeObserver(schedule).observe($('#panel'));
+window.addEventListener('message',e=>{const f=$('#reviewframe');if(f&&e.source===f.contentWindow&&e.data?.fnj==='view'&&e.data.view==='decision'){view='decision';filter={};draw();if(e.data.no)setTimeout(()=>click({action:'dgo',no:e.data.no}).catch(()=>{}),50)}});
 window.addEventListener('hashchange',()=>{if(db){filter={};route();draw()}});
 window.addEventListener('storage',e=>{if(offline&&e.key===storageKey)reload(true).catch(e=>notify(e.message))});
 function sign(first){

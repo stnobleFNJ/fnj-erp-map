@@ -44,6 +44,19 @@ function master_answer($d){
   if($key==='')throw new UserError('질문을 고르세요.');if($choice===''&&$answer==='')throw new UserError('선택하거나 응답을 적으세요.');
   return [$key,$choice,$answer];
 }
+// ---- 사내 결정 검토 의견 — server.cjs와 같게 맞춤. 고치거나 지우지 않고 쌓음
+function decision_input($d){
+  $t=function($k,$max,$label)use($d){$v=trim((string)(isset($d[$k])&&!is_array($d[$k])?$d[$k]:''));if(mb_strlen($v,'UTF-8')>$max)throw new UserError($label.'은(는) '.$max.'자까지 입력하세요.');return $v;};
+  $no=$t('no',3,'결정 번호');$choice=$t('choice',20,'의견 구분');$org=$t('org',40,'소속·직책');$opinion=$t('opinion',2000,'검토 의견');
+  if(!preg_match('/^\d{3}$/D',$no))throw new UserError('결정을 고르세요.');
+  if($choice!==''&&!in_array($choice,['제안 동의','다른 안','추가 확인 필요','기타'],true))throw new UserError('의견 구분을 다시 고르세요.');
+  if($opinion==='')throw new UserError('검토 의견을 적으세요.');
+  return [$no,$choice,$org,$opinion];
+}
+function review_list($db){
+  $rows=q($db,'SELECT id,dno AS `no`,choice,org,opinion,by_id AS byId,by_name AS byName,by_role AS byRole,created FROM ERP_DECISION_REVIEW ORDER BY id DESC')->fetchAll();
+  foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
+}
 function answer_list($db){
   $rows=q($db,'SELECT id,qkey AS `key`,choice,answer,by_name AS byName,created FROM ERP_MASTER_ANSWER ORDER BY id DESC')->fetchAll();
   foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
@@ -79,9 +92,10 @@ try{
 
   if($method==='GET'){
     if($action==='session')json_out(['me'=>$me,'first'=>$setupOk()]);
-    if($action==='masterinbox'&&key_ok())json_out(['inputs'=>master_list($db),'answers'=>answer_list($db)]);
+    if($action==='masterinbox'&&key_ok())json_out(['inputs'=>master_list($db),'answers'=>answer_list($db),'reviews'=>review_list($db)]);
     if(!$me)fail('세션이 만료됐습니다.',401);
     if($action==='master')json_out(['inputs'=>master_list($db),'answers'=>answer_list($db)]);
+    if($action==='decision')json_out(['reviews'=>review_list($db)]);
     if($action==='state'){
       $rev=Store::rev($db);
       json_out(['me'=>$me,'state'=>(isset($_GET['rev'])&&$_GET['rev']===(string)$rev)?null:Store::load($db)]);
@@ -128,6 +142,10 @@ try{
     if($me['role']==='viewer')fail('편집자 이상만 입력할 수 있습니다.',403);
     q($db,'INSERT INTO ERP_MASTER_INPUT(kind,grp,value,area,codes,reason,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',array_merge(master_input($data),[$me['id'],$me['name'],gmdate('c')]));
     json_out(['inputs'=>master_list($db)]);
+  }
+  if($action==='decision'){
+    q($db,'INSERT INTO ERP_DECISION_REVIEW(dno,choice,org,opinion,by_id,by_name,by_role,created) VALUES(?,?,?,?,?,?,?,?)',array_merge(decision_input($data),[$me['id'],$me['name'],$me['role'],gmdate('c')]));
+    json_out(['reviews'=>review_list($db)]);
   }
   if($action==='masteranswer'){
     q($db,'INSERT INTO ERP_MASTER_ANSWER(qkey,choice,answer,by_id,by_name,created) VALUES(?,?,?,?,?,?)',array_merge(master_answer($data),[$me['id'],$me['name'],gmdate('c')]));
