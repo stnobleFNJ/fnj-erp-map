@@ -270,10 +270,11 @@ C12,근태·휴가,공통 코드,급여 처리,NONE,근태 명세,attendance.cod
 C12,근태·휴가,공통 코드,출퇴근 기록 유형,출근,Campus 분석,Campus 4_데이터 24행,출근,C12.clock_event.IN,기록별 한 값,검토,근무 시작 시각 기록,사업장별 출퇴근 기록,HR-10-04
 C12,근태·휴가,공통 코드,출퇴근 기록 유형,퇴근,Campus 분석,Campus 4_데이터 24행,퇴근,C12.clock_event.OUT,기록별 한 값,검토,근무 종료 시각 기록,사업장별 출퇴근 기록,HR-10-04
 C13,결재 상태,공통 코드,결재 상태,작성,내부 설계안,master_code.csv 56행,작성,C13.approval.DRAFT,단일 선택,검토,기안자가 내용 수정 중,,GW-01-01
-C13,결재 상태,공통 코드,결재 상태,REQUESTED / SUBMITTED,근태 명세,화폐박물관 개발요구사항명세서 · attendance.schema.sql,상신,C13.approval.SUBMITTED,단일 선택,검토,REQUESTED도 동일,영문 표기는 연동 시 보존한다.,GW-01-01
+C13,결재 상태,공통 코드,결재 상태,REQUESTED / SUBMITTED,근태 명세,화폐박물관 개발요구사항명세서 · attendance.schema.sql,상신,C13.approval.SUBMITTED,단일 선택,검토,REQUESTED도 동일. 결재선 진행 중(결재 중)도 이 값,영문 표기는 연동 시 보존한다.,GW-01-01
+C13,결재 상태,공통 코드,결재 상태,returned (보완 요청),ERP 운영,ERP wf 결재 상태(12-17 결정),보완 요청,C13.approval.RETURNED,단일 선택,검토,같은 문서를 고쳐 새 판으로 재상신. ERP 현재 시스템(12-17 결정),같은 문서를 새 판으로 고쳐 재상신한다. ERP 현재 시스템 구분을 그대로 쓴다.,GW-01-01
 C13,결재 상태,공통 코드,결재 상태,APPROVED,근태 명세,화폐박물관 개발요구사항명세서 · attendance.schema.sql,승인,C13.approval.APPROVED,단일 선택,검토,최종 결재자 승인,영문 표기는 연동 시 보존한다.,GW-01-01
-C13,결재 상태,공통 코드,결재 상태,REJECTED,근태 명세,화폐박물관 개발요구사항명세서 · attendance.schema.sql,반려,C13.approval.REJECTED,단일 선택,검토,사유 필수,영문 표기는 연동 시 보존한다.,GW-01-01
-C13,결재 상태,공통 코드,결재 상태,회수,내부 설계안,master_code.csv 56행,회수,C13.approval.WITHDRAWN,단일 선택,검토,승인 전 기안자 회수,,GW-01-01
+C13,결재 상태,공통 코드,결재 상태,REJECTED,근태 명세,화폐박물관 개발요구사항명세서 · attendance.schema.sql,반려,C13.approval.REJECTED,단일 선택,검토,"사유 필수. 문서 종결, 다시 하려면 새 문서(12-17 결정)",영문 표기는 연동 시 보존한다.,GW-01-01
+C13,결재 상태,공통 코드,결재 상태,회수,내부 설계안,master_code.csv 56행,회수,C13.approval.WITHDRAWN,단일 선택,검토,승인 전 기안자 회수(ERP canceled),,GW-01-01
 C13,결재 상태,공통 코드,결재선 단계 종류,확인,Campus 분석,Campus 4_데이터 17행,확인,C13.step.CHECK,단계별 한 값,검토,첨부 누락 확인,지출·출장 결재선의 단계다. 문서 최종 상태와 구분한다.,GW-01-01
 C13,결재 상태,공통 코드,결재선 단계 종류,검토,Campus 분석,Campus 4_데이터 17행,검토,C13.step.REVIEW,단계별 한 값,검토,담당 부서 내용 검토,지출·출장 결재선의 단계다. 문서 최종 상태와 구분한다.,GW-01-01
 C13,결재 상태,공통 코드,결재선 단계 종류,승인,Campus 분석,Campus 4_데이터 17행,승인,C13.step.APPROVE,단계별 한 값,검토,결재권자 의사 결정,지출·출장 결재선의 단계다. 문서 최종 상태와 구분한다.,GW-01-01
