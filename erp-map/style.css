@@ -54,5 +54,10 @@ dialog{background:white;color:var(--ink);border:1px solid var(--line);padding:0;
 .dhist{margin:12px 0}.dhist summary{cursor:pointer;font-weight:600;color:#1d4f73;padding:6px 0}
 #mmember{max-width:720px}
 #panel [id^=dec-] .qno{min-width:36px;border-radius:13px;padding:0 5px;font-size:.8rem}
-#nav{min-width:0;flex:1 1 auto;overflow-x:auto;scrollbar-width:none}#account{flex:none}
-#links{display:flex;justify-content:flex-end;gap:8px;padding-top:8px}#links:empty{display:none}#links a{color:#fff;background:#ffffff14;border:1px solid #ffffff33;border-radius:8px;padding:5px 12px;font-size:.86rem;text-decoration:none;white-space:nowrap}#links a:hover,#links a:focus-visible{background:#ffffff2b}
+/* 머리글 두 줄: 위 = 로고·이동 버튼·계정, 아래 = 메뉴(전체 폭). 좁으면 메뉴가 다음 줄로 넘어가 이름이 잘리지 않음 */
+.top{flex-wrap:wrap;gap:0 14px;padding-top:10px}#account{flex:none;margin-left:0}
+#nav{order:3;flex:0 0 100%;width:100%;height:auto;flex-wrap:wrap;margin-top:4px}#nav button{flex:0 0 auto;height:46px}
+@media(max-width:1040px){#nav button{height:42px}}
+@media(max-width:610px){#nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:6px}#nav button{height:auto;min-height:48px;white-space:normal;line-height:1.2}}
+#links{display:flex;justify-content:flex-end;gap:8px;margin-left:auto}#links:empty{display:none}#links a{color:#fff;background:#ffffff14;border:1px solid #ffffff33;border-radius:8px;padding:5px 12px;font-size:.86rem;text-decoration:none;white-space:nowrap}#links a:hover,#links a:focus-visible{background:#ffffff2b}
+@media(max-width:760px){#links{order:2;flex:0 0 100%;justify-content:flex-start;margin:6px 0 0}#account{margin-left:auto}}
