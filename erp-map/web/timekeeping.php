@@ -23,4 +23,5 @@ if(!$me){
 }
 $file=__DIR__.'/_lib/timekeeping.html';
 if(!is_file($file)){http_response_code(404);exit('근태 화면 파일이 없습니다. deploy.cjs로 다시 올리세요.');}
-readfile($file);
+// data-server=1 이면 화면이 데이터 차이 이력을 브라우저가 아니라 api/tkreview(ERP_TK_REVIEW)에 저장함
+echo str_replace('<body data-server="0">','<body data-server="1">',file_get_contents($file));

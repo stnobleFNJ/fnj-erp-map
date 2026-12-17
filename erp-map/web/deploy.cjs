@@ -1,6 +1,7 @@
 // ERP Map 웹판(PHP+MySQL)을 cafe24에 올림
 // node erp-map/web/deploy.cjs <계정 정보 파일> [원격 폴더=erp_map] [--only=timekeeping]
-//   --only=timekeeping : 근태·급여 목업만 올림(먼저 python scripts/build_timekeeping.py)
+//   --only=timekeeping : 근태·급여 목업과 이력 저장 API를 올림(먼저 python scripts/build_timekeeping.py). 처음 열 때 ERP_TK_REVIEW 표가 생김
+//   --only=timekeeping-page : 근태·급여 목업의 본문만 올림
 //   계정 정보 파일 형식: "* host : …", "* id : …", "* password : …" 세 줄 (Git에 올리지 않는 곳에 둠)
 // 하는 일: _lib/config.php가 없으면 만듦(DB = cafe24 기본값: localhost, DB 이름·아이디 = FTP 아이디, 비밀번호 = FTP 비밀번호)
 //          → 화면(app.html)을 로컬 서버와 같은 내용으로 만듦 → seed.json·version.txt·시각화 사본(viz.html)과 함께 FTP로 올림
@@ -9,7 +10,7 @@ const fs=require('fs'),path=require('path'),os=require('os'),crypto=require('cry
 const {page}=require('../build.cjs');
 const here=__dirname,root=path.join(here,'..');
 const args=process.argv.slice(2),only=(args.find(a=>a.startsWith('--only='))||'').slice(7),[credFile,remoteArg]=args.filter(a=>!a.startsWith('--'));
-if(only&&only!=='timekeeping'){console.error('--only에는 timekeeping만 쓸 수 있습니다.');process.exit(1)}
+if(only&&!['timekeeping','timekeeping-page'].includes(only)){console.error('--only에는 timekeeping 또는 timekeeping-page를 씁니다.');process.exit(1)}
 const remote=(remoteArg||'erp_map').replace(/^\/+|\/+$/g,'');
 if(!credFile){console.error('사용법: node erp-map/web/deploy.cjs <계정 정보 파일> [원격 폴더]');process.exit(1)}
 const cred={};
@@ -40,8 +41,9 @@ const extraHosts=['fnj.or.kr','www.fnj.or.kr'];
 // 근태·급여 목업: 본문은 막힌 _lib에 두고 timekeeping.php가 로그인 확인 뒤 줌. 본문을 만든 PC에서만 올라감
 const tk=path.join(root,'..','timekeeping','timekeeping.html');
 const tkFiles=fs.existsSync(tk)?[[tk,'_lib/timekeeping.html'],['timekeeping.php'],['timekeeping.stub.html','timekeeping.html']]:[];
+const tkApi=[['_lib/store.php'],['api.php']];   // 데이터 차이 이력 저장(ERP_TK_REVIEW)
 if(only&&!tkFiles.length){console.error('timekeeping/timekeeping.html이 없습니다. python scripts/build_timekeeping.py를 먼저 돌리세요.');process.exit(1)}
-const files=only?tkFiles:[
+const files=only==='timekeeping-page'?tkFiles.slice(0,1):only?[...tkApi,...tkFiles]:[
  ['.htaccess'],['index.php'],['api.php'],['viz.php'],
  ['_lib/.htaccess'],['_lib/boot.php'],['_lib/model.php'],['_lib/store.php'],['_lib/config.php'],
  [path.join(root,'seed.json'),'_lib/seed.json'],[path.join(root,'version.txt'),'_lib/version.txt'],

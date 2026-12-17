@@ -18,7 +18,7 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--teal);outline-offse
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body data-server="0">
 <style>
 .top{background:var(--teal);color:#fff;padding:22px 24px 18px}
 .top .in{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
@@ -114,7 +114,7 @@ details{border:1px solid var(--rule);border-radius:10px;padding:8px 12px;margin-
 .hqb input.ed,.hqb select.ed{border:1px solid var(--rule);border-radius:6px;padding:4px 6px;background:var(--card);font-size:14px;min-height:32px;width:100%;min-width:74px}.hqb input.ed.w{min-width:150px}.hqb input.ed.s{min-width:56px;width:64px}.hqb :disabled{opacity:.6}
 .flt{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.flt button{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--rule);background:var(--card)}.flt button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 table.df{table-layout:fixed;min-width:860px}.df td,.df th{white-space:normal;vertical-align:top;overflow-wrap:anywhere}.df tr.ok td{opacity:.62}.df input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}.df .v{font-weight:500}.df .lnk{border:0;background:none;color:var(--teal);text-decoration:underline;padding:4px 0;font-size:13px;display:block;text-align:left}
-.dpage{max-width:1400px;margin:24px auto 48px;padding:0 16px}.dhead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between;margin-bottom:12px}.dhead .fld{margin:0;width:200px}
+.dpage{max-width:1400px;margin:24px auto 48px;padding:0 16px}.dhead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;justify-content:space-between;margin-bottom:12px}.dhead .fld{margin:0;width:200px}.dr{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.dr>.mute{align-self:center}.upl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:12px;border:1px solid var(--rule);border-radius:10px;background:var(--soft);font-size:14px}
 .df details{margin:6px 0 0;padding:4px 10px}.df summary{font-size:13px;color:var(--mute)}.hl{list-style:none;margin:4px 0 6px;padding:0;font-size:13px}.hl li{padding:6px 0;border-top:1px solid var(--rule)}.hl del,.ht del{color:var(--mute)}.ht td{white-space:normal;vertical-align:top;overflow-wrap:anywhere}.ht td.t{white-space:nowrap}
 [hidden]{display:none!important}
 .bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;display:flex}.bar i{display:block;height:100%}
@@ -161,10 +161,10 @@ IDS.forEach(i=>ui.me[i]=DATA[i].cfg.me);
 useSite(IDS[0]);try{const t=localStorage.getItem('fnj-tk-site');if(DATA[t])useSite(t)}catch(e){}
 const ch=('BroadcastChannel' in window)?new BroadcastChannel('fnj-tk'):null;
 function persist(){S.rev=(S.rev||0)+1;try{localStorage.setItem(keyOf(SITE),JSON.stringify(S))}catch(e){toast('이 브라우저에 저장하지 못했습니다')}if(ch)ch.postMessage(1);setTimeout(render,0)}
-function sync(){let hit=0;IDS.forEach(i=>{const o=load(i);if((o.rev||0)>(ST[i].rev||0)){ST[i]=o;hit=1}});RV=loadRV();bind();render();if(hit)toast('다른 창에서 입력한 내용이 반영되었습니다')}
+function sync(){let hit=0;IDS.forEach(i=>{const o=load(i);if((o.rev||0)>(ST[i].rev||0)){ST[i]=o;hit=1}});if(!SERVER)rvLoad();bind();render();if(hit)toast('다른 창에서 입력한 내용이 반영되었습니다')}
 if(ch)ch.onmessage=sync;window.addEventListener('storage',e=>{if(/^fnj-tk-(?!site)/.test(e.key||''))sync()});
 const now=()=>{const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
-const stamp=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};
+const stamp=(d=new Date())=>{return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};
 function log(actor,app,action,detail){S.audit.unshift({t:stamp(),actor,app,action,detail});S.audit.length=Math.min(S.audit.length,400)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 const E=id=>S.emps.find(e=>e.id===id);
@@ -240,12 +240,27 @@ const RULES={hourlyBase:['통상시급 기준(연장·무급 계산)','sel',{BAS
  closedDow:['휴관 요일','sel',{0:'일',1:'월',2:'화',3:'수',4:'목',5:'금',6:'토','-1':'없음'}],payDate:['급여 지급일','date','']};
 const rv=(r,k)=>{const[,t,u]=RULES[k],v=r[k];return t==='sel'?u[v]??String(v):t==='date'?v||'자료에 없음':won2(v)+u};
 const won2=n=>(+n).toLocaleString('ko-KR',{maximumFractionDigits:4});
-const RKEY='fnj-tk-review-v1';const loadRV=()=>{try{return JSON.parse(localStorage.getItem(RKEY))||{}}catch(e){return{}}};let RV=loadRV();
-const BKEY='fnj-tk-by';let BY='';try{BY=localStorage.getItem(BKEY)||''}catch(e){}
-/* 이력: RV[id].log 에 뒤로만 쌓는다(고치거나 지우지 않음). a·b는 기록할 때의 두 값 */
-const HK={ok:'확인',plan:'처리 방법',memo:'메모',base:'이력 기능 전 기록'};
-const baseLog=r=>r?.log||(r?.t?[{t:r.t,by:'',k:'base',from:'',to:[r.ok?'확인함':'',r.plan,r.memo].filter(Boolean).join(' · ')||'내용 없음'}]:[]);
-const hline=h=>h.k==='base'?esc(h.to):`${h.from?`<del>${esc(h.from)}</del> → `:''}<b>${esc(h.to||'지움')}</b>`;
+/* 확인·처리 방법·메모는 LOG에 뒤로만 쌓고, 지금 값(RV)은 LOG에서 계산한다. 한 줄 = {key,k:ok|plan|memo,v,a,b,grp,item,by,t}. a·b는 기록할 때의 두 값
+   cafe24(로그인한 화면)에서는 서버 DB에, 파일로 열었을 때는 이 브라우저에 저장한다 */
+const SERVER=document.body.dataset.server==='1',RKEY='fnj-tk-review-v2',ROLD='fnj-tk-review-v1',BKEY='fnj-tk-by';
+const HK={ok:'확인',plan:'처리 방법',memo:'메모'},okTxt=v=>v==='1'?'확인함':'미확인';
+const getLS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+/* 예전 저장 모양(v1)을 LOG로 바꿈 */
+function fromV1(o){return Object.entries(o||{}).flatMap(([key,r])=>{const log=(r.log||[]).filter(h=>h.k!=='base'),[a='',...b]=(r.sig||'').split('|'),c={key,grp:r.grp||(/^(MM|RAIM|calc)/i.exec(key)?.[1]||'SITE').toUpperCase(),item:r.item||key};
+  const first=['plan','memo','ok'].flatMap(k=>{const h=log.find(q=>q.k===k),v=h?(k==='ok'?(h.from==='확인함'?'1':''):h.from):k==='ok'?(r.ok?'1':''):r[k]||'';return v?[{...c,k,v,a,b:b.join('|'),by:'',t:r.log?.[0]?.t||r.t||''}]:[]});
+  return[...first,...log.map(h=>({...c,k:h.k,v:h.k==='ok'?(h.to==='확인함'?'1':'0'):h.to==='지움'?'':h.to,a:h.a||'',b:h.b||'',by:h.by||'',t:h.t}))]}).sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0)}
+const localLog=()=>getLS(RKEY)||fromV1(getLS(ROLD));
+let LOG=SERVER?[]:localLog(),RV={},BY='',rvErr=SERVER?'이력을 불러오는 중입니다.':'';try{if(!SERVER)BY=localStorage.getItem(BKEY)||''}catch(e){}
+function buildRV(){RV={};LOG.forEach((h,n)=>{const r=RV[h.key]=RV[h.key]||{log:[]},sig=h.a+'|'+h.b,was=r[h.k]||'';
+  const from=h.k==='ok'?(was==='1'&&r.sig!==sig?'미확인(값이 바뀜)':okTxt(was)):was;r.log.push({...h,n,from,to:h.k==='ok'?okTxt(h.v):h.v});r[h.k]=h.v;if(h.k==='ok'&&h.v==='1')r.sig=sig;r.item=h.item;r.grp=h.grp})}
+buildRV();
+const draft={}; /* 아직 저장되지 않은 메모 */
+async function rvApi(body,idle){const o={headers:{'X-FNJ-App':'erp-map',...(idle?{'X-FNJ-Idle':'1'}:{})},cache:'no-store',credentials:'same-origin'};if(body){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+ const q=await fetch('api/tkreview',o),j=await q.json().catch(()=>({}));if(q.status===401)throw Error('로그인이 풀렸습니다. ERP Map에 다시 로그인한 뒤 이 화면을 새로 고치세요.');if(!q.ok)throw Error(j.error||'서버에 저장하지 못했습니다.');
+ LOG=j.log.map(h=>({...h,t:stamp(new Date(h.t))}));BY=j.me;rvErr='';buildRV()}
+async function rvLoad(idle){if(!SERVER){LOG=localLog();buildRV();return}try{const n=LOG.length,e=rvErr;await rvApi(null,idle);if(n!==LOG.length||e)render()}catch(e){if(rvErr!==e.message){rvErr=e.message;render()}}}
+async function addLog(list){if(SERVER)return rvApi({list});const now=stamp();LOG=[...localLog(),...list.map(h=>({...h,by:BY,t:now}))];localStorage.setItem(RKEY,JSON.stringify(LOG));buildRV();if(ch)ch.postMessage(1)}
+const hline=h=>`${h.from?`<del>${esc(h.from)}</del> → `:''}<b>${esc(h.to||'지움')}</b>`;
 const DGRP={SITE:'두 사업장 기준',MM:DATA.MM.cfg.tab+' 원본',RAIM:DATA.RAIM.cfg.tab+' 원본',CALC:'급여대장 대조'};
 const CG={MC_GRADE:'직급',MC_DUTY:'배치 직무',MC_WORK_REASON:'단기 근무 사유·구역',MC_LEAVE_REQ_TYPE:'휴가 신청 종류',MC_EMP_TYPE:'고용 구분',MC_PAYROLL_COL:'급여대장 열'};
 function diffs(){const a=ST.MM,b=ST.RAIM,al=DATA.MM.cfg.tab,bl=DATA.RAIM.cfg.tab,out=[];let same=0;
@@ -264,32 +279,33 @@ function diffs(){const a=ST.MM,b=ST.RAIM,al=DATA.MM.cfg.tab,bl=DATA.RAIM.cfg.tab
   if(ox.length||oy.length)add('grp:'+g,'SITE','마스터코드',n,ox.join(', ')||'따로 있는 값 없음',oy.join(', ')||'따로 있는 값 없음',al+'에만',bl+'에만','한 기준으로 묶을 때 서로 맞출 값',both)});
  IDS.forEach(i=>DATA[i].issues.forEach(q=>add(q.id,i,'원본 자료끼리',q.item,q.a,q.b,q.al,q.bl,q.effect,[[i,q.go]])));
  const keep=SITE;IDS.forEach(i=>{useSite(i);const sn=snapshot();[...regs(),...shorts()].forEach(e=>{const c=sn[e.id];if(match(e,c)===false){const t=ACT[e.id],s=e.type==='SHORT';add(`calc:${i}:${e.id}`,'CALC',CFG.tab,e.name,`지급 ${won(s?c.J:c.M)} · 차인 ${won(s?c.N:c.U)}`,`지급 ${won(t.gross)} · 차인 ${won(t.net)}`,'앱 계산','기존 급여대장','입력·규칙을 고쳤거나 원본이 어긋난 곳',[[i,s?'payS':'pay']])}})});useSite(keep);
- out.forEach(x=>{const r=RV[x.id];x.sig=x.a+'|'+x.b;x.r=r||{};x.moved=!!(r?.ok&&r.sig!==x.sig);x.ok=!!(r?.ok&&!x.moved)});
+ out.forEach(x=>{const r=RV[x.id];x.sig=x.a+'|'+x.b;x.r=r||{};x.moved=r?.ok==='1'&&r.sig!==x.sig;x.ok=r?.ok==='1'&&!x.moved});
  return{list:out,same}}
 const todo=()=>diffs().list.filter(x=>!x.ok).length;
 function diffBody(){const{list,same}=diffs(),ok=list.filter(x=>x.ok).length;const pick=list.filter(x=>(ui.dgrp==='ALL'||x.grp===ui.dgrp)&&(ui.df==='ALL'||(ui.df==='TODO')===!x.ok));
  const b=(k,v,l,on)=>`<button type="button" class="${on?'on':''}" data-act="${k}" data-v="${v}">${l}</button>`;
+ const dis=SERVER&&rvErr&&!BY?'disabled':'';
  const PLAN=['','그대로 둠',DATA.MM.cfg.tab+' 기준으로 맞춤',DATA.RAIM.cfg.tab+' 기준으로 맞춤','새 기준을 정함','원본 자료를 고침'];
  const hs=histAll();
- const head=`<div class="dhead"><div class="flt" style="margin:0">${b('dv','list','차이 목록 '+list.length,ui.dv==='list')}${b('dv','hist','처리 이력 '+hs.length,ui.dv==='hist')}</div><label class="fld"><span>기록자 (이력에 남는 이름)</span><input data-chg="rvby" placeholder="이름" value="${esc(BY)}"></label></div>`;
+ const head=`<div class="dhead"><div class="flt" style="margin:0">${b('dv','list','차이 목록 '+list.length,ui.dv==='list')}${b('dv','hist','처리 이력 '+hs.length,ui.dv==='hist')}</div><div class="dr">${SERVER?`<span class="mute">기록자 <b>${esc(BY||'-')}</b></span>`:`<label class="fld"><span>기록자 (이력에 남는 이름)</span><input data-chg="rvby" placeholder="이름" value="${esc(BY)}"></label>`}<button type="button" class="btn p" data-act="xlsx">엑셀 다운로드</button></div></div>${rvErr?`<p class="chip err" role="alert" style="margin:0 0 10px">${esc(rvErr)}</p>`:''}${SERVER&&!rvErr&&localLog().length?`<div class="upl"><span>이 브라우저에만 저장해 둔 이력 ${localLog().length}건이 있습니다. 서버에 올리면 다른 사람도 볼 수 있습니다(기록 시각은 올린 때로 남습니다).</span><button type="button" class="btn" data-act="upLocal">서버에 올리기</button></div>`:''}`;
  if(ui.dv==='hist')return head+histBody(hs,b);
- return head+`<p class="mute" style="margin:4px 0 12px">두 사업장의 기준이 다른 곳, 받은 원본 자료끼리 어긋나는 곳, 앱 계산과 기존 급여대장이 다른 곳을 모았습니다. 확인한 줄은 체크하고 처리 방법과 메모를 적습니다. 바꿀 때마다 이력이 한 줄씩 쌓입니다. 체크한 뒤 값이 다시 바뀌면 미확인으로 돌아옵니다.</p>
+ return head+`<p class="mute" style="margin:4px 0 12px">두 사업장의 기준이 다른 곳, 받은 원본 자료끼리 어긋나는 곳, 앱 계산과 기존 급여대장이 다른 곳을 모았습니다. 확인한 줄은 체크하고 처리 방법과 메모를 적습니다. 바꿀 때마다 이력이 한 줄씩 쌓입니다.${SERVER?' 로그인한 사람 모두가 같은 내용을 봅니다.':''} 체크한 뒤 값이 다시 바뀌면 미확인으로 돌아옵니다.</p>
  <div class="kpis"><div><span>다른 곳</span><b>${list.length}</b></div><div><span>미확인</span><b style="color:var(--err)">${list.length-ok}</b></div><div><span>확인함</span><b style="color:var(--ok)">${ok}</b></div><div><span>두 사업장이 같은 기준</span><b>${same}</b></div></div>
  <div class="flt">${b('dgrp','ALL','전체 '+list.length,ui.dgrp==='ALL')}${Object.entries(DGRP).map(([k,l])=>b('dgrp',k,l+' '+list.filter(x=>x.grp===k).length,ui.dgrp===k)).join('')}</div>
  <div class="flt">${b('df','ALL','모두 보기',ui.df==='ALL')}${b('df','TODO','미확인만',ui.df==='TODO')}${b('df','OK','확인한 것만',ui.df==='OK')}</div>
  <div class="scroll"><table class="df"><colgroup><col style="width:48px"><col style="width:18%"><col style="width:18%"><col style="width:18%"><col style="width:15%"><col></colgroup><tr><th>확인</th><th>항목</th><th>값 ①</th><th>값 ②</th><th>영향</th><th>처리 방법·메모·이력</th></tr>
- ${pick.map(x=>`<tr class="${x.ok?'ok':''}"><td><input type="checkbox" data-chg="rvok" data-id="${esc(x.id)}" aria-label="${esc(x.item)} 확인" ${x.ok?'checked':''}></td><td><span class="tag">${esc(x.kind)}</span>${x.moved?' <span class="chip warn">값이 바뀜</span>':''}<div class="v">${esc(x.item)}</div>${x.go.map(([i,t])=>`<button type="button" class="lnk" data-act="goto" data-s="${i}" data-t="${t}">${esc(x.go.length>1?DATA[i].cfg.tab+'에서 고치기':'고치러 가기')}</button>`).join('')}</td>
+ ${pick.map(x=>`<tr class="${x.ok?'ok':''}"><td><input type="checkbox" data-chg="rvok" data-id="${esc(x.id)}" aria-label="${esc(x.item)} 확인" ${x.ok?'checked':''} ${dis}></td><td><span class="tag">${esc(x.kind)}</span>${x.moved?' <span class="chip warn">값이 바뀜</span>':''}<div class="v">${esc(x.item)}</div>${x.go.map(([i,t])=>`<button type="button" class="lnk" data-act="goto" data-s="${i}" data-t="${t}">${esc(x.go.length>1?DATA[i].cfg.tab+'에서 고치기':'고치러 가기')}</button>`).join('')}</td>
  <td><span class="mute">${esc(x.al)}</span><div class="v">${esc(x.a)}</div></td><td><span class="mute">${esc(x.bl)}</span><div class="v">${esc(x.b)}</div></td><td class="mute">${esc(x.effect)}</td>
- <td><select class="ed" data-chg="rvplan" data-id="${esc(x.id)}" aria-label="${esc(x.item)} 처리 방법">${PLAN.map(p=>`<option ${p===(x.r.plan||'')?'selected':''} value="${esc(p)}">${esc(p||'처리 방법 고르기')}</option>`).join('')}</select><input class="ed" style="margin-top:4px" data-chg="rvmemo" data-id="${esc(x.id)}" aria-label="${esc(x.item)} 메모" placeholder="메모" value="${esc(x.r.memo||'')}">${rowHist(x)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">해당하는 항목이 없습니다.</td></tr>'}</table></div>`}
-function rowHist(x){const h=baseLog(x.r);if(!h.length)return'';const g='h:'+x.id;
+ <td><select class="ed" data-chg="rvplan" data-id="${esc(x.id)}" aria-label="${esc(x.item)} 처리 방법" ${dis}>${PLAN.map(p=>`<option ${p===(x.r.plan||'')?'selected':''} value="${esc(p)}">${esc(p||'처리 방법 고르기')}</option>`).join('')}</select><input class="ed" style="margin-top:4px" data-chg="rvmemo" data-id="${esc(x.id)}" aria-label="${esc(x.item)} 메모" placeholder="메모" maxlength="1000" value="${esc(draft[x.id]?.v??x.r.memo??'')}" ${dis}>${draft[x.id]?.fail?`<button type="button" class="lnk" style="color:var(--err)" data-act="retry" data-id="${esc(x.id)}">저장되지 않았습니다. 다시 저장</button>`:''}${rowHist(x)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">해당하는 항목이 없습니다.</td></tr>'}</table></div>`}
+function rowHist(x){const h=x.r.log||[];if(!h.length)return'';const g='h:'+x.id;
  return `<details data-g="${esc(g)}" ${ui.open.has(g)?'open':''}><summary>이력 ${h.length}건 · 최근 ${esc(h[h.length-1].t.slice(0,16))}</summary><ul class="hl">${[...h].reverse().map(q=>`<li><span class="mute">${esc(q.t.slice(0,16))} · ${esc(q.by||'기록자 없음')}</span><br>${esc(HK[q.k])}: ${hline(q)}</li>`).join('')}</ul></details>`}
 /* 값이 같아져 목록에서 사라진 항목의 이력도 남긴다 */
-function histAll(){const cur=Object.fromEntries(diffs().list.map(x=>[x.id,x]));return Object.entries(RV).flatMap(([id,r])=>baseLog(r).map((h,n)=>({...h,n,id,item:cur[id]?.item||r.item||id,grp:cur[id]?.grp||r.grp||'',gone:!cur[id]}))).sort((p,q)=>p.t<q.t?1:p.t>q.t?-1:q.n-p.n)}
+function histAll(){const cur=Object.fromEntries(diffs().list.map(x=>[x.id,x]));return Object.entries(RV).flatMap(([id,r])=>r.log.map(h=>({...h,id,item:cur[id]?.item||r.item||id,grp:cur[id]?.grp||r.grp||'',gone:!cur[id]}))).sort((p,q)=>q.n-p.n)}
 function histBody(all,b){const pick=all.filter(h=>ui.dgrp==='ALL'||h.grp===ui.dgrp);
  return `<p class="mute" style="margin:4px 0 12px">확인 체크, 처리 방법, 메모를 바꾼 기록입니다. 최근 것이 위에 있고, 지난 기록은 고치거나 지울 수 없습니다.</p>
- <div class="dhead"><div class="flt" style="margin:0">${b('dgrp','ALL','전체 '+all.length,ui.dgrp==='ALL')}${Object.entries(DGRP).map(([k,l])=>b('dgrp',k,l+' '+all.filter(h=>h.grp===k).length,ui.dgrp===k)).join('')}</div><button type="button" class="btn" data-act="copyHist" ${pick.length?'':'disabled'}>엑셀용 복사</button></div>
+ <div class="dhead"><div class="flt" style="margin:0">${b('dgrp','ALL','전체 '+all.length,ui.dgrp==='ALL')}${Object.entries(DGRP).map(([k,l])=>b('dgrp',k,l+' '+all.filter(h=>h.grp===k).length,ui.dgrp===k)).join('')}</div></div>
  <div class="scroll"><table class="ht" style="min-width:860px"><tr><th>일시</th><th>기록자</th><th>항목</th><th>구분</th><th>이전 → 이후</th><th>기록할 때의 값 ① / ②</th></tr>
- ${pick.map(h=>`<tr><td class="t num">${esc(h.t.slice(0,16))}</td><td class="t">${esc(h.by||'기록자 없음')}</td><td><span class="tag">${esc(DGRP[h.grp]||'-')}</span> ${esc(h.item)}${h.gone?' <span class="chip ok">지금은 차이 없음</span>':''}</td><td class="t">${esc(HK[h.k])}</td><td>${hline(h)}</td><td class="mute">${h.a===undefined?'-':esc(h.a)+' / '+esc(h.b)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">아직 이력이 없습니다.</td></tr>'}</table></div>`}
+ ${pick.map(h=>`<tr><td class="t num">${esc(h.t.slice(0,16))}</td><td class="t">${esc(h.by||'기록자 없음')}</td><td><span class="tag">${esc(DGRP[h.grp]||'-')}</span> ${esc(h.item)}${h.gone?' <span class="chip ok">지금은 차이 없음</span>':''}</td><td class="t">${esc(HK[h.k])}</td><td>${hline(h)}</td><td class="mute">${h.a||h.b?esc(h.a)+' / '+esc(h.b):'-'}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">아직 이력이 없습니다.</td></tr>'}</table></div>`}
 
 /* ---------- 공통 렌더 ---------- */
 const fchip=ids=>`<div class="feat">${ids.split(' ').map(i=>`<span class="tag">${i}</span>`).join(' ')}</div>`;
@@ -428,15 +444,35 @@ function cellSheet(id,d){const e=E(id),a=A(id,d)||{};const short=e.type==='SHORT
  <div class="row"><button type="button" class="btn" data-act="closeSheet">닫기</button><button class="btn p" ${editable()?'':'disabled'}>저장</button></div></form>`)}
 
 /* ---------- 동작 ---------- */
-const saveRV=(id,k,v)=>{const x=diffs().list.find(q=>q.id===id);if(!x)return render();RV=loadRV();const r=RV[id]||{},show=q=>k==='ok'?(q?'확인함':'미확인'):q||'';
- const from=k==='ok'&&x.moved?'미확인(값이 바뀜)':show(r[k]),to=show(v);if(from===to)return render();
- RV[id]={...r,[k]:v,t:stamp(),item:x.item,grp:x.grp,log:[...baseLog(r),{t:stamp(),by:BY,k,from,to,a:x.a,b:x.b}]};if(k==='ok'&&v)RV[id].sig=x.sig;
- try{localStorage.setItem(RKEY,JSON.stringify(RV));if(!BY)toast('이력에 남겼습니다. 오른쪽 위에 기록자 이름을 적어 주세요')}catch(e){toast('이 브라우저에 저장하지 못했습니다')}if(ch)ch.postMessage(1);setTimeout(render,0)};
+/* 엑셀 파일(xlsx) 만들기 — 바깥 프로그램 없이 압축하지 않은 zip으로 묶음. 칸은 모두 글자라 수식으로 실행되지 않음 */
+function xlsx(sheets){const enc=new TextEncoder(),X=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const crc=u=>{let c=-1;for(const b of u){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^(c&1?0xedb88320:0)}return(c^-1)>>>0};
+ const o='http://schemas.openxmlformats.org/',ss=o+'spreadsheetml/2006/main',R=o+'officeDocument/2006/relationships',P=o+'package/2006/',f='application/vnd.openxmlformats-officedocument.spreadsheetml.',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',col=j=>String.fromCharCode(65+j);
+ const files={'[Content_Types].xml':`<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${f}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${f}styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${f}worksheet+xml"/>`).join('')}</Types>`,
+ '_rels/.rels':`<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+ 'xl/workbook.xml':`<workbook xmlns="${ss}" xmlns:r="${R}"><sheets>${sheets.map((s,i)=>`<sheet name="${X(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`,
+ 'xl/_rels/workbook.xml.rels':`<Relationships xmlns="${P}relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId99" Type="${R}/styles" Target="styles.xml"/></Relationships>`,
+ 'xl/styles.xml':`<styleSheet xmlns="${ss}"><fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B5D63"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs></styleSheet>`};
+ sheets.forEach((s,i)=>{const rows=[s.head.map(h=>h[0]),...s.rows];files[`xl/worksheets/sheet${i+1}.xml`]=`<worksheet xmlns="${ss}"><sheetViews><sheetView workbookViewId="0"${i?'':' tabSelected="1"'}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${s.head.map((h,j)=>`<col min="${j+1}" max="${j+1}" width="${h[1]}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((w,y)=>`<row r="${y+1}">${w.map((v,j)=>`<c r="${col(j)}${y+1}" s="${y?0:1}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${col(s.head.length-1)}${rows.length}"/></worksheet>`});
+ const out=[],dir=[];let off=0,size=0;const mk=n=>new DataView(new ArrayBuffer(n));
+ for(const[n,x]of Object.entries(files)){const name=enc.encode(n),data=enc.encode(H+x),h=mk(30),d=mk(46);h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,33,true);h.setUint32(14,crc(data),true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+  d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);new Uint8Array(d.buffer,6,26).set(new Uint8Array(h.buffer,4,26));d.setUint32(42,off,true);out.push(h.buffer,name,data);dir.push(d.buffer,name);off+=30+name.length+data.length;size+=46+name.length}
+ const e=mk(22),n=dir.length/2;e.setUint32(0,0x06054b50,true);e.setUint16(8,n,true);e.setUint16(10,n,true);e.setUint32(12,size,true);e.setUint32(16,off,true);return new Blob([...out,...dir,e.buffer],{type:f+'sheet'})}
+function diffXlsx(){const last=r=>r.log?.[r.log.length-1];
+ return xlsx([{name:'차이 목록',head:[['번호',7],['묶음',20],['종류',20],['항목',32],['값 ① 출처',20],['값 ①',34],['값 ② 출처',20],['값 ②',34],['영향',34],['확인',14],['처리 방법',26],['메모',40],['마지막 기록자',14],['마지막 기록',18]],
+   rows:diffs().list.map((x,i)=>[i+1,DGRP[x.grp],x.kind,x.item,x.al,x.a,x.bl,x.b,x.effect,x.ok?'확인함':x.moved?'미확인(값이 바뀜)':'미확인',x.r.plan||'',x.r.memo||'',last(x.r)?.by||'',last(x.r)?.t.slice(0,16)||''])},
+  {name:'처리 이력',head:[['일시',20],['기록자',14],['묶음',20],['항목',32],['구분',12],['이전',30],['이후',40],['기록할 때 값 ①',34],['기록할 때 값 ②',34],['지금 상태',16]],
+   rows:histAll().map(h=>[h.t,h.by||'기록자 없음',DGRP[h.grp]||'',h.item,HK[h.k],h.from,h.to||'지움',h.a,h.b,h.gone?'지금은 차이 없음':'차이 있음'])}])}
+async function saveRV(id,k,v,force){const x=diffs().list.find(q=>q.id===id);if(!x)return render();const now=k==='ok'?(x.ok?'1':'0'):x.r[k]||'';
+ if(k==='memo'){if(!force&&draft[id]&&!draft[id].fail&&draft[id].v===v)return;if(v===now){delete draft[id];return render()}draft[id]={v}}else if(v===now)return render();
+ try{await addLog([{key:id,k,v,a:x.a,b:x.b,grp:x.grp,item:x.item}]);if(k==='memo'&&draft[id]?.v===v)delete draft[id];if(!BY)toast('이력에 남겼습니다. 오른쪽 위에 기록자 이름을 적어 주세요')}
+ catch(e){if(k==='memo'&&draft[id])draft[id].fail=true;toast(SERVER?e.message:'이 브라우저에 저장하지 못했습니다')}setTimeout(render,0)}
 const H={
  page:o=>{ui.page=o.v;closeSheet();render();scrollTo(0,0)},
  dv:o=>{ui.dv=o.v;render()},
- copyHist:async()=>{const c=v=>String(v??'').replace(/[\t\r\n]+/g,' ').replace(/^(?=[=+@-])/,"'"),rows=histAll().filter(h=>ui.dgrp==='ALL'||h.grp===ui.dgrp);
-  try{await navigator.clipboard.writeText([['일시','기록자','묶음','항목','구분','이전','이후','값1','값2'],...rows.map(h=>[h.t,h.by,DGRP[h.grp],h.item,HK[h.k],h.from,h.to,h.a,h.b])].map(q=>q.map(c).join('\t')).join('\n'));toast('복사됨 — 엑셀에 붙여넣기')}catch(e){toast('복사가 막혀 있습니다. 표를 직접 선택해 복사하세요')}},
+ xlsx:()=>{const a=document.createElement('a'),u=URL.createObjectURL(diffXlsx());a.href=u;a.download=`데이터차이_확인_${stamp().slice(0,10)}.xlsx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('엑셀 파일을 내려받았습니다 (차이 목록, 처리 이력)')},
+ retry:o=>{const d=draft[o.id];if(d)saveRV(o.id,'memo',d.v,true)},
+ upLocal:async(o,b)=>{b.disabled=true;try{await addLog(localLog().map(({key,k,v,a,b,grp,item})=>({key,k,v,a,b,grp,item})));const keep=localStorage.getItem(RKEY)||localStorage.getItem(ROLD);localStorage.setItem('fnj-tk-review-올림',keep);localStorage.removeItem(RKEY);localStorage.removeItem(ROLD);toast('서버에 올렸습니다')}catch(e){toast(e.message)}render()},
  site:o=>{ui.page='app';if(o.v===SITE)return render();useSite(o.v);closeSheet();try{localStorage.setItem('fnj-tk-site',o.v)}catch(e){}render()},
  dgrp:o=>{ui.dgrp=o.v;render()},df:o=>{ui.df=o.v;render()},
  goto:o=>{ui.page='app';if(o.s!==SITE)H.site({v:o.s});const[k,t]=o.t.split(':');if(k==='app'){ui.role='MGR';ui.mt=t;render();$('#phone').scrollIntoView({block:'center'})}else{ui.hq=k;render();$('.hq').scrollIntoView({block:'start'})}},
@@ -506,9 +542,11 @@ const EDIT={
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;
  if(t.id==='demoDay'){ui.day=+t.value;return render()}if(!c)return;
  if(c==='me'){ui.me[SITE]=t.value;return render()}
- if(c==='rvok')return saveRV(t.dataset.id,'ok',t.checked);if(c==='rvplan')return saveRV(t.dataset.id,'plan',t.value);if(c==='rvmemo')return saveRV(t.dataset.id,'memo',t.value.trim());
+ if(c==='rvok')return saveRV(t.dataset.id,'ok',t.checked?'1':'0');if(c==='rvplan')return saveRV(t.dataset.id,'plan',t.value);if(c==='rvmemo')return saveRV(t.dataset.id,'memo',t.value.trim());
  if(c==='rvby'){BY=t.value.trim();try{localStorage.setItem(BKEY,BY)}catch(e){}return}
  if(S.close.status==='LOCKED')return render();const r=EDIT[c]?.(t,t.dataset);if(r){log(HQU,'본사 콘솔',...r);persist()}});
+/* 저장 응답으로 화면이 다시 그려져도 쓰던 메모를 잃지 않게: 칸을 떠날 때 한 번 더 확인 */
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset?.chg==='rvmemo'&&t.isConnected&&!render.busy&&t.value.trim()!==(RV[t.dataset.id]?.memo||''))saveRV(t.dataset.id,'memo',t.value.trim())});
 document.addEventListener('toggle',e=>{const g=e.target.dataset?.g;if(!g||e.target.tagName!=='DETAILS'||ui.open.has(g)===e.target.open)return;e.target.open?ui.open.add(g):ui.open.delete(g);render()},true);
 $('#resetBtn').addEventListener('click',()=>{if(!confirm(`${CFG.tab}에서 고친 내용을 모두 지우고 11월 원본 데이터로 되돌릴까요? 다른 사업장과 데이터 차이 확인 기록은 그대로입니다.`))return;const r=S.rev||0;ST[SITE]=seedOf(SITE);ST[SITE].rev=r;bind();persist();toast('11월 원본 데이터로 초기화했습니다')});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
@@ -516,23 +554,24 @@ $('#demoDay').innerHTML=Array.from({length:ND},(_,i)=>`<option value="${i+1}" ${
 
 /* 다시 그려도 쓰던 칸과 스크롤 자리를 지킨다 */
 const sigOf=x=>x?.dataset?.chg?`[data-chg="${x.dataset.chg}"]`+Object.entries(x.dataset).filter(([k])=>k!=='chg').map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join(''):null;
-function render(){const keep=sigOf(document.activeElement),xs=[...document.querySelectorAll('#hq .scroll,#app .scroll,#diff .scroll')].map(x=>x.scrollLeft),was=render.key,key=[SITE,ui.page,ui.dv,ui.hq,ui.role,ui.mt,ui.st].join();render.key=key;
+function render(){const ae=document.activeElement,keep=sigOf(ae),typed=ae?.dataset?.chg==='rvmemo'?[ae.value,ae.selectionStart,ae.selectionEnd]:null;render.busy=1;const xs=[...document.querySelectorAll('#hq .scroll,#app .scroll,#diff .scroll')].map(x=>x.scrollLeft),was=render.key,key=[SITE,ui.page,ui.dv,ui.hq,ui.role,ui.mt,ui.st].join();render.key=key;
  const n=todo(),dp=ui.page==='diff';$('#top').classList.toggle('dp',dp);$('#stage').hidden=dp;$('#diffPage').hidden=!dp;$('#diff').innerHTML=dp?diffBody():'';
  $('#sites').innerHTML=IDS.map(i=>`<button type="button" role="tab" aria-selected="${!dp&&i===SITE}" class="${!dp&&i===SITE?'on':''}" data-act="site" data-v="${i}">${esc(DATA[i].cfg.tab)}</button>`).join('')+`<button type="button" role="tab" aria-selected="${dp}" class="gap ${dp?'on':''}" data-act="page" data-v="diff">데이터 차이 <span class="cnt ${n?'':'z'}">${n}</span></button>`;
  $('#ttlSub').textContent=dp?'두 사업장의 자료가 서로 다른 곳을 확인하고, 처리 방법과 메모를 이력으로 남깁니다.':'왼쪽 휴대폰은 현장 직원·총괄매니저가 쓰는 운영 앱입니다. 입력하는 순간 오른쪽 본사 재무 콘솔의 급여대장이 다시 계산됩니다. 두 창으로 열어도 실시간으로 맞춰집니다.';
- $('#ttl').textContent=dp?'데이터 차이 확인':CFG.tab+' 근태 운영 앱 · 본사 급여 연동';$('#foot').textContent=(dp?'':CFG.foot+' ')+'고친 내용은 이 브라우저에만 저장됩니다.';
+ $('#ttl').textContent=dp?'데이터 차이 확인':CFG.tab+' 근태 운영 앱 · 본사 급여 연동';$('#foot').textContent=(dp?'':CFG.foot+' ')+(dp?(SERVER?'확인·처리 방법·메모와 이력은 서버에 저장됩니다.':'확인·처리 방법·메모와 이력은 이 브라우저에만 저장됩니다.'):'근무표·급여 등 고친 내용은 이 브라우저에만 저장됩니다.');
  $('#rSTAFF').classList.toggle('on',ui.role==='STAFF');$('#rMGR').classList.toggle('on',ui.role==='MGR');
  const st=ui.role==='STAFF';$('#appHead').innerHTML=st?staffHead():mgrHead();
  const sc=$('#app').scrollTop;$('#app').innerHTML=st?staffBody():mgrBody();$('#app').scrollTop=was===key?sc:0;
  $('#nav').innerHTML=(st?STAFF_TABS:MGR_TABS).map(([k,i,l])=>`<button type="button" class="${(st?ui.st:ui.mt)===k?'on':''}" data-act="tab" data-v="${k}"><b aria-hidden="true">${i}</b>${l}</button>`).join('');
  $('#hqTabs').innerHTML=HQ_TABS().map(([k,l])=>`<button type="button" class="${ui.hq===k?'on':''}" data-act="hqtab" data-v="${k}">${l}</button>`).join('');
  $('#hq').innerHTML=hqBody();
- if(was===key){document.querySelectorAll('#hq .scroll,#app .scroll,#diff .scroll').forEach((x,i)=>x.scrollLeft=xs[i]||0);if(keep)$(keep)?.focus({preventScroll:true})}
+ if(was===key){document.querySelectorAll('#hq .scroll,#app .scroll,#diff .scroll').forEach((x,i)=>x.scrollLeft=xs[i]||0);if(keep)$(keep)?.focus({preventScroll:true});const n=typed&&$(keep);if(n){n.value=typed[0];n.setSelectionRange(typed[1],typed[2])}}render.busy=0;
  $('#hqStatus').textContent=`11월 마감: ${L('MC_CLOSE_STATUS',S.close.status)} · 최근 수집 ${S.audit[0]?.t.slice(11)||'-'}`;
  $('#liveTxt').textContent=`실시간 연결 · 입력 ${S.audit.length}건`;
 }
 setInterval(()=>{$('#clock').textContent=now()},1000);$('#clock').textContent=now();
 render();
+if(SERVER){rvLoad();setInterval(()=>{if(document.visibilityState==='visible'&&ui.page==='diff')rvLoad(true)},30000)}
 }
 </script>
 </body>

@@ -57,6 +57,18 @@ function review_list($db){
   $rows=q($db,'SELECT id,dno AS `no`,choice,org,opinion,by_id AS byId,by_name AS byName,by_role AS byRole,created FROM ERP_DECISION_REVIEW ORDER BY id DESC')->fetchAll();
   foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
 }
+// ---- 근태 화면 데이터 차이(웹에만 있음) — 확인(ok)·처리 방법(plan)·메모(memo)를 바꿀 때마다 한 줄씩 쌓음
+function tk_input($d){
+  if(!is_array($d))throw new UserError('요청 내용을 확인하세요.');
+  $t=function($k,$max,$label)use($d){$v=trim((string)(isset($d[$k])&&!is_array($d[$k])?$d[$k]:''));if(mb_strlen($v,'UTF-8')>$max)throw new UserError($label.'은(는) '.$max.'자까지 입력하세요.');return $v;};
+  $key=$t('key',120,'항목');$k=$t('k',10,'종류');$v=$t('v',1000,$k==='memo'?'메모':'값');$grp=$t('grp',10,'묶음');$item=$t('item',200,'항목 이름');
+  if($key===''||$item===''||!in_array($k,['ok','plan','memo'],true)||!in_array($grp,['SITE','MM','RAIM','CALC'],true)||($k==='ok'&&!in_array($v,['0','1'],true)))throw new UserError('요청 내용을 확인하세요.');
+  return [$key,$k,$v,$grp,$item,$t('a',4000,'값 ①'),$t('b',4000,'값 ②')];
+}
+function tk_list($db){
+  $rows=q($db,'SELECT id,item_key AS `key`,kind AS k,value AS v,grp,item,val_a AS a,val_b AS b,by_name AS `by`,created AS t FROM ERP_TK_REVIEW ORDER BY id')->fetchAll();
+  foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
+}
 function answer_list($db){
   $rows=q($db,'SELECT id,qkey AS `key`,choice,answer,by_name AS byName,created FROM ERP_MASTER_ANSWER ORDER BY id DESC')->fetchAll();
   foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
@@ -96,6 +108,7 @@ try{
     if(!$me)fail('세션이 만료됐습니다.',401);
     if($action==='master')json_out(['inputs'=>master_list($db),'answers'=>answer_list($db)]);
     if($action==='decision')json_out(['reviews'=>review_list($db)]);
+    if($action==='tkreview')json_out(['me'=>$me['name'],'log'=>tk_list($db)]);
     if($action==='state'){
       $rev=Store::rev($db);
       json_out(['me'=>$me,'state'=>(isset($_GET['rev'])&&$_GET['rev']===(string)$rev)?null:Store::load($db)]);
@@ -146,6 +159,15 @@ try{
   if($action==='decision'){
     q($db,'INSERT INTO ERP_DECISION_REVIEW(dno,choice,org,opinion,by_id,by_name,by_role,created) VALUES(?,?,?,?,?,?,?,?)',array_merge(decision_input($data),[$me['id'],$me['name'],$me['role'],gmdate('c')]));
     json_out(['reviews'=>review_list($db)]);
+  }
+  if($action==='tkreview'){
+    $list=isset($data['list'])&&is_array($data['list'])?$data['list']:[];
+    if(!$list||count($list)>1000)throw new UserError('한 번에 1~1000건을 보내세요.');
+    $rows=array_map('tk_input',array_values($list));$at=gmdate('c');
+    Store::tx($db,function()use($db,$rows,$me,$at){
+      foreach($rows as $r)q($db,'INSERT INTO ERP_TK_REVIEW(item_key,kind,value,grp,item,val_a,val_b,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?,?)',array_merge($r,[$me['id'],$me['name'],$at]));
+    });
+    json_out(['me'=>$me['name'],'log'=>tk_list($db)]);
   }
   if($action==='masteranswer'){
     q($db,'INSERT INTO ERP_MASTER_ANSWER(qkey,choice,answer,by_id,by_name,created) VALUES(?,?,?,?,?,?)',array_merge(master_answer($data),[$me['id'],$me['name'],gmdate('c')]));
