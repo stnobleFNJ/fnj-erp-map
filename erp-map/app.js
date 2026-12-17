@@ -80,10 +80,13 @@ function filters(){
  (view==='board'?selectFilter('large','대분류 전체',db.large.map(b=>[b.code,b.name])):'')
  )}<button class="clear" data-action="clear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
 }
+// 같은 cafe24 서버에 따로 올린 화면 — 로그인한 뒤 머리글 맨 위에 보이고 새 창으로 열림
+const site='https://fnjdev.cafe24.com/',links=[['근태·급여 목업',site+'erp_map/timekeeping.html'],['ERP 구조도(ERD)',site+'erp_deck/']];
 const navOk=k=>k!=='members'||(!offline&&admin());
 function draw(){
  if(!navOk(view))view='tree';
  $('#nav').innerHTML=Object.entries(keys).filter(([k])=>k!=='decision'&&k!=='members').map(([k,v])=>btn('view',v,k,view===k?'on':'',{view:k})).join('');
+ $('#links').innerHTML=links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener" title="새 창으로 열기">${t} ↗</a>`).join('');
  $('#account').innerHTML=(navOk('members')&&!offline&&admin()?btn('view','회원관리','members',view==='members'?'on':'',{view:'members'}):'')+btn('data','데이터','data')+btn('account','<span>'+esc(offline?'내 PC':me.name)+'</span>','user','user');
  $('#filterbox').innerHTML=view==='viz'||view==='review'||view==='members'?'':view==='decision'?decisionFilters():view==='master'?masterFilters():view==='module'?modFilters():filters();
  paint()

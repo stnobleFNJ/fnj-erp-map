@@ -1,5 +1,6 @@
 // ERP Map 웹판(PHP+MySQL)을 cafe24에 올림
-// node erp-map/web/deploy.cjs <계정 정보 파일> [원격 폴더=erp_map]
+// node erp-map/web/deploy.cjs <계정 정보 파일> [원격 폴더=erp_map] [--only=timekeeping]
+//   --only=timekeeping : 근태·급여 목업만 올림(먼저 python scripts/build_timekeeping.py)
 //   계정 정보 파일 형식: "* host : …", "* id : …", "* password : …" 세 줄 (Git에 올리지 않는 곳에 둠)
 // 하는 일: _lib/config.php가 없으면 만듦(DB = cafe24 기본값: localhost, DB 이름·아이디 = FTP 아이디, 비밀번호 = FTP 비밀번호)
 //          → 화면(app.html)을 로컬 서버와 같은 내용으로 만듦 → seed.json·version.txt·시각화 사본(viz.html)과 함께 FTP로 올림
@@ -7,7 +8,9 @@
 const fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto'),{execFileSync}=require('child_process');
 const {page}=require('../build.cjs');
 const here=__dirname,root=path.join(here,'..');
-const credFile=process.argv[2],remote=(process.argv[3]||'erp_map').replace(/^\/+|\/+$/g,'');
+const args=process.argv.slice(2),only=(args.find(a=>a.startsWith('--only='))||'').slice(7),[credFile,remoteArg]=args.filter(a=>!a.startsWith('--'));
+if(only&&only!=='timekeeping'){console.error('--only에는 timekeeping만 쓸 수 있습니다.');process.exit(1)}
+const remote=(remoteArg||'erp_map').replace(/^\/+|\/+$/g,'');
 if(!credFile){console.error('사용법: node erp-map/web/deploy.cjs <계정 정보 파일> [원격 폴더]');process.exit(1)}
 const cred={};
 for(const line of fs.readFileSync(credFile,'utf8').split(/\r?\n/)){const m=line.match(/^\s*\*?\s*(host|id|password)\s*:\s*(.+?)\s*$/i);if(m)cred[m[1].toLowerCase()]=m[2]}
@@ -34,12 +37,17 @@ const extraHosts=['fnj.or.kr','www.fnj.or.kr'];
 }
 
 // 올릴 파일: [로컬 경로 또는 내용, 원격 경로]
-const files=[
+// 근태·급여 목업: 본문은 막힌 _lib에 두고 timekeeping.php가 로그인 확인 뒤 줌. 본문을 만든 PC에서만 올라감
+const tk=path.join(root,'..','timekeeping','timekeeping.html');
+const tkFiles=fs.existsSync(tk)?[[tk,'_lib/timekeeping.html'],['timekeeping.php'],['timekeeping.stub.html','timekeeping.html']]:[];
+if(only&&!tkFiles.length){console.error('timekeeping/timekeeping.html이 없습니다. python scripts/build_timekeeping.py를 먼저 돌리세요.');process.exit(1)}
+const files=only?tkFiles:[
  ['.htaccess'],['index.php'],['api.php'],['viz.php'],
  ['_lib/.htaccess'],['_lib/boot.php'],['_lib/model.php'],['_lib/store.php'],['_lib/config.php'],
  [path.join(root,'seed.json'),'_lib/seed.json'],[path.join(root,'version.txt'),'_lib/version.txt'],
  [{text:page('local')},'_lib/app.html'],
  [path.join(root,'..','viz','index_단독.html'),'_lib/viz.html'],   // 시각화 탭(먼저 python scripts/build_viz.py)
+ ...tkFiles,
 ];
 const stage=fs.mkdtempSync(path.join(os.tmpdir(),'erp-map-web-'));
 try{

@@ -29,3 +29,6 @@ erp-map/web/_lib/config.php
 
 # 서버·호스팅 계정 정보 파일
 *계정정보*
+
+# 근태 운영 앱 목업 완성본 — 이름·급여가 들어 있음(template.html과 만드는 스크립트만 올림)
+timekeeping/timekeeping*.html
