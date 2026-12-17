@@ -80,8 +80,8 @@ function filters(){
  (view==='board'?selectFilter('large','대분류 전체',db.large.map(b=>[b.code,b.name])):'')
  )}<button class="clear" data-action="clear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
 }
-// 같은 cafe24 서버에 따로 올린 화면 — 로그인한 뒤 머리글 맨 위에 보이고 새 창으로 열림
-const site='https://fnjdev.cafe24.com/',links=[['근태·급여 목업',site+'erp_map/timekeeping.html'],['ERP 구조도(ERD)',site+'erp_deck/']];
+// 같은 cafe24 서버에 따로 올린 화면 — 로그인한 뒤 머리글 맨 위에 보이고 새 창으로 열림. 로그인이 이어지도록 접속한 주소(fnjdev·fnj.or.kr)를 그대로 씀
+const site=location.protocol==='https:'?location.origin+'/':'https://fnjdev.cafe24.com/',links=[['근태·급여 목업',site+'erp_map/timekeeping.html'],['ERP 구조도(ERD)',site+'erp_deck/']];
 const navOk=k=>k!=='members'||(!offline&&admin());
 function draw(){
  if(!navOk(view))view='tree';
