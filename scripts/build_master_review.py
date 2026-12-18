@@ -190,9 +190,9 @@ field(g,'attendance','근태 사유','WORK~근무~W1–W4는 근무조|OFF~휴�
 field(g,'leave_unit','사용 단위','DAY~전일~~신규 제안|HALF~반일~기존 반차. ANNUAL과 조합~기준코드|HOURLY~시간~결정 008~분류표~보류',N,note='반일이면 실제 근무 구간과 휴가 구간을 분리하고 같은 시간을 두 번 차감하지 않는다.')
 field(g,'paid_type','급여 처리','PAID~유급|UNPAID~무급~SICK_UNPAID는 SICK과 조합|NONE~해당 없음',A,'규칙 산출','규정·근무일·계약의 적용 기간으로 판단한다. 미확정은 공란과 검토 사유로 관리한다.')
 g=group('C13','결재 상태','GW-01-01 HR-09-03 FI-05-04 GA-01-01','문서 판별 결재 상태',
-'최종 승인 시 업무 반영을 한 번만 실행한다. 연장근무 실시·확인은 H09로 분리하고 반려·회수 뒤 재상신은 이력을 남긴다.',
+'최종 승인 시 업무 반영을 한 번만 실행한다. 연장근무 실시·확인은 H09로 분리한다. 보완 요청 뒤 재상신은 같은 문서에 새 판으로 이력을 남기고, 반려는 문서를 종결한다(다시 하려면 새 문서). 결재자가 여러 명이어도 진행 중 문서는 SUBMITTED 하나이고, 어느 단계까지 왔는지는 결재선 단계(step)에서 읽는다.',
 '연장근무 신청 REQUESTED와 인사 변동 SUBMITTED를 상신 하나로 조회한다. 이후 DONE은 결재 승인을 취소하지 않는다.','Campus 4_데이터 16~17행, 근태 master의 신청·승인 상태','009',1)
-field(g,'approval','결재 상태','DRAFT~작성|SUBMITTED~상신~REQUESTED도 동일|APPROVED~승인~최종 결재자 승인|REJECTED~반려~사유 필수|WITHDRAWN~회수~승인 전 기안자 회수',S)
+field(g,'approval','결재 상태','DRAFT~작성|SUBMITTED~상신~REQUESTED도 동일. 결재선 진행 중(결재 중)도 이 값|RETURNED~보완 요청~같은 문서를 고쳐 새 판으로 재상신. ERP 현재 시스템(12-17 결정)~ERP 현재|APPROVED~승인~최종 결재자 승인|REJECTED~반려~사유 필수. 문서 종결, 다시 하려면 새 문서(12-17 결정)|WITHDRAWN~회수~승인 전 기안자 회수(ERP canceled)',S)
 g=group('C14','문서 종류','GW-02-01 PJ-05-02 KM-06-05 SY-04-03','문서 1건의 세부 유형',
 '세부 유형 하나를 선택하면 상위 묶음과 결재·보존 정책을 조회한다. 파일 형식과 문서 종류를 혼용하지 않는다.',
 '지출결의서와 첨부 전자세금계산서는 각각 문서 ID를 유지하고 한 증빙 묶음으로 연결한다.','기준코드의 문서 종류 4행 전체와 Campus 결재 문서 사례','009',1)
@@ -427,6 +427,8 @@ rules=[
 ('근태','ANNUAL / COMP / OFFICIAL / ABSENT / OFF','C12.attendance','동일 키','표기를 보존한다. 유급·차감 규정은 별도 판정한다.'),
 ('근태','육아휴직 / 가족돌봄휴직','P11.value C11.employment_status.LEAVE','분리','휴직 발령 기간으로 관리한다. 가족돌봄휴가와 구분한다.'),
 ('결재','REQUESTED / SUBMITTED','C13.approval.SUBMITTED','통합','신청·상신은 원문에 관계없이 하나로 조회한다.'),
+('결재','ERP returned / rejected / canceled','C13.approval.RETURNED C13.approval.REJECTED C13.approval.WITHDRAWN','동일','12-17 결정: ERP 현재 시스템 구분을 그대로 쓴다. 보완 요청은 같은 문서 재상신, 반려는 종결.'),
+('결재','ERP hr_confirmed','H09.execution_state.CONFIRMED','분리','결재 상태에서 빼고 연장근로 사후 확인으로 옮긴다(12-17 결정).'),
 ('연장근로','DONE / CONFIRMED','H09.execution_state','분리','C13.approval.APPROVED를 유지하고 실행 이력에 반영한다.'),
 ('site_calendar.day_type','HOLIDAY_OPEN / HOLIDAY_CLOSED','H01.holiday.Y H01.opening','분리','공휴일과 운영 여부를 각각 읽는다.'),
 ('overtime_request.ot_type','OVERTIME + NIGHT','H03.ot_type','분리','구간 ID 하나에 두 조건 행을 연결하고 원천 시간을 중복 합산하지 않는다.'),
@@ -636,6 +638,7 @@ counts=Counter((k.split('.')[0] in main, v['internal']['kind']) for k,v in check
 origins=[
     ('Campus 분석','Campus 자료의 실제 표기나 화면·설정에 있는 명칭이다. 건수가 확인되지 않은 항목도 있다.'),
     ('근태 명세','화폐박물관의 근무표와 근태 모듈에서 대조했다. 타 사업장에는 적용 여부를 먼저 확인한다.'),
+    ('ERP 운영','운영 중인 ERP(nest) 의 실제 값이다. 12-17 결정으로 마스터에 그대로 맞췄다.'),
     ('내부 기준코드','분류체계 기준코드 시트의 직접 표기 또는 복합 값을 분리한 결과다.'),
     ('내부 분류표','사업군 및 업무 기능의 명칭을 바탕으로 제안했다. 운영 원장 ID는 별도 확인한다.'),
     ('내부 설계안','사내 설계 문서나 마스터 초안에서 확인했다.'),

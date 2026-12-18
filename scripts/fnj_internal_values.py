@@ -69,6 +69,8 @@ def attach_internal_values(root, data, base, families, features, att, sections):
     }.items():
         put(key,'근태 명세',raw,'화폐박물관 개발요구사항명세서 · attendance.schema.sql',
             '영문 표기는 연동 시 보존한다.')
+    put('C13.approval.RETURNED','ERP 운영','returned (보완 요청)','ERP wf 결재 상태(12-17 결정)',
+        '같은 문서를 새 판으로 고쳐 재상신한다. ERP 현재 시스템 구분을 그대로 쓴다.')
     for i,m in enumerate(att['master'],1):
         if m['label']=='급여용 직급':
             for token in m['values'].split(' · '):
