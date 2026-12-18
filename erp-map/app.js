@@ -4,8 +4,8 @@ const {levels,names,states,phases,ways,devs,biz,zones,fields,init,changes,apply}
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q)), dlg=$('#dlg');
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
 const attrs=obj=>Object.entries(obj).map(([k,v])=>' data-'+k+'="'+esc(v)+'"').join('');
-const keys={tree:'분류 탐색',map:'전체 지도',viz:'시각화',matrix:'사업별 비교',board:'개발 관리',master:'마스터코드 설정',review:'마스터코드 검토',decision:'검토의견 입력',module:'모듈개발',history:'변경 이력',members:'회원관리'};
-const paths={decision:'M5 4h14v12H9l-4 4zM8 8h8M8 12h5',members:'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8M2 21v-1a7 7 0 0 1 14 0v1M17 8v6M14 11h6',review:'M4 5h10M4 10h7M4 15h5M4 20h7M13 16l3 3 5-6',module:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7',master:'M4 6h16M4 12h16M4 18h10M18 16l2 2-2 2M7 3v6M13 9v6M10 15v6',viz:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 3v5M21 12h-5M5.6 18.4l3.6-3.6',tree:'M3 5h6v5H3zM15 3h6v5h-6zM15 16h6v5h-6zM9 7h3v12h3M12 6h3',map:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',board:'M3 4h18v16H3zM9 4v16M15 4v16M6 8v4M12 8v7M18 8v2',matrix:'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v6l4 2',add:'M12 5v14M5 12h14',edit:'m4 16 13-13 4 4-13 13-5 1zM14 6l4 4',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',close:'M5 5l14 14M19 5 5 19',refresh:'M4 10a8 8 0 0 1 14-4l2 3M20 3v6h-6M20 14a8 8 0 0 1-14 4l-2-3M4 21v-6h6',data:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 5 0 0 1 16 0v2',link:'M8 11l-3 3a4 4 0 1 0 5 6l4-4M16 13l3-3a4 4 0 0 0-5-6l-4 4M9 15l6-6',comment:'M3 4h18v13H9l-6 4zM7 9h10M7 13h6',list:'M4 6h1M9 6h12M4 12h1M9 12h12M4 18h1M9 18h12',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',work:'M3 7h18v13H3zM8 7V3h8v4M3 11l9 3 9-3',book:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',building:'M2 21h20M5 21V3h10v18M15 10h5v11M9 7h2M9 11h2M9 15h2',open:'M6 9l6 6 6-6',fold:'M6 15l6-6 6 6',people:'M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-3a8 5 0 0 1 16 0v3M18 4q6 4 0 7M20 14q3 1 3 6'};
+const keys={tree:'분류 탐색',map:'전체 지도',viz:'시각화',matrix:'사업별 비교',board:'개발 관리',master:'마스터코드 설정',review:'마스터코드 검토',decision:'검토의견 입력',dict:'공통코드(Dictionary) 관리',module:'모듈개발',history:'변경 이력',members:'회원관리'};
+const paths={dict:'M5 3h13v18H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11M9 7h5M9 11h5',decision:'M5 4h14v12H9l-4 4zM8 8h8M8 12h5',members:'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8M2 21v-1a7 7 0 0 1 14 0v1M17 8v6M14 11h6',review:'M4 5h10M4 10h7M4 15h5M4 20h7M13 16l3 3 5-6',module:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM16.5 13v7M13 16.5h7',master:'M4 6h16M4 12h16M4 18h10M18 16l2 2-2 2M7 3v6M13 9v6M10 15v6',viz:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8M12 3v5M21 12h-5M5.6 18.4l3.6-3.6',tree:'M3 5h6v5H3zM15 3h6v5h-6zM15 16h6v5h-6zM9 7h3v12h3M12 6h3',map:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',board:'M3 4h18v16H3zM9 4v16M15 4v16M6 8v4M12 8v7M18 8v2',matrix:'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16',history:'M3 11a9 9 0 1 1 2 7M3 4v7h6M12 7v6l4 2',add:'M12 5v14M5 12h14',edit:'m4 16 13-13 4 4-13 13-5 1zM14 6l4 4',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6',close:'M5 5l14 14M19 5 5 19',refresh:'M4 10a8 8 0 0 1 14-4l2 3M20 3v6h-6M20 14a8 8 0 0 1-14 4l-2-3M4 21v-6h6',data:'M3 6c0-5 18-5 18 0s-18 5-18 0v12c0 5 18 5 18 0V6M3 12c0 5 18 5 18 0',user:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 5 0 0 1 16 0v2',link:'M8 11l-3 3a4 4 0 1 0 5 6l4-4M16 13l3-3a4 4 0 0 0-5-6l-4 4M9 15l6-6',comment:'M3 4h18v13H9l-6 4zM7 9h10M7 13h6',list:'M4 6h1M9 6h12M4 12h1M9 12h12M4 18h1M9 18h12',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',work:'M3 7h18v13H3zM8 7V3h8v4M3 11l9 3 9-3',book:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',building:'M2 21h20M5 21V3h10v18M15 10h5v11M9 7h2M9 11h2M9 15h2',open:'M6 9l6 6 6-6',fold:'M6 15l6-6 6 6',people:'M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-3a8 5 0 0 1 16 0v3M18 4q6 4 0 7M20 14q3 1 3 6'};
 const ico=(name,size=18)=>paths[name]?`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`:'';
 const btn=(act,label,i='',cl='',a={})=>`<button type="button" class="${cl}" data-action="${act}"${attrs(a)}>${ico(i)}${label}</button>`;
 const ib=(act,label,i,a={})=>`<button type="button" class="mini quiet" aria-label="${esc(label)}" title="${esc(label)}" data-action="${act}"${attrs(a)}>${ico(i)}</button>`;
@@ -51,7 +51,7 @@ async function reload(silent=false){
  if(offline)x=readLocal();else{const payload=await api('state?rev='+old,undefined,silent&&Date.now()-lastAct>30000);if(payload.me)me=payload.me;x=payload.state}
  if(dlg.open||busy||db.rev!==old)return;
  if(x&&x.rev!==old){db=x;indices();draw();if(silent)notify('다른 사용자의 변경을 반영했습니다.')}
- if(!silent){if(view==='master')minputs=null;draw();notify('최신 데이터를 확인했습니다.')}
+ if(!silent){if(view==='master')minputs=null;if(view==='dict'){dict=null;dd={};clog=null}draw();notify('최신 데이터를 확인했습니다.')}
 }
 async function save(op,focus){
  if(busy)return;
@@ -88,7 +88,7 @@ function draw(){
  $('#nav').innerHTML=Object.entries(keys).filter(([k])=>k!=='decision'&&k!=='members').map(([k,v])=>btn('view',v,k,view===k?'on':'',{view:k})).join('');
  $('#links').innerHTML=links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener" title="새 창으로 열기">${t} ↗</a>`).join('');
  $('#account').innerHTML=(navOk('members')&&!offline&&admin()?btn('view','회원관리','members',view==='members'?'on':'',{view:'members'}):'')+btn('data','데이터','data')+btn('account','<span>'+esc(offline?'내 PC':me.name)+'</span>','user','user');
- $('#filterbox').innerHTML=view==='viz'||view==='review'||view==='members'?'':view==='decision'?decisionFilters():view==='master'?masterFilters():view==='module'?modFilters():filters();
+ $('#filterbox').innerHTML=view==='viz'||view==='review'||view==='members'?'':view==='decision'?decisionFilters():view==='master'?masterFilters():view==='module'?modFilters():view==='dict'?dictFilters():filters();
  paint()
 }
 function paint(){
@@ -110,10 +110,13 @@ function paint(){
  if(view==='master'){if(minputs===null)loadInputs();const ins=minputs||[];stats=asking()?(p=>`<span>질문 <b>${p.length}</b></span><span>응답 받은 질문 <b>${p.filter(r=>manswers.some(a=>a.key===r['키'])).length}</b></span><span>응답 <b>${manswers.filter(a=>p.some(r=>r['키']===a.key)).length}</b></span>`)(askPool()):(RV?`<span>전사 마스터 <b>${rvMasters().length}</b></span><span>값 <b>${rvMasters().reduce((a,g)=>a+rvVals(g).length,0)}</b></span>`:'')+`<span>원본 묶음 <b>${masterCodes.length}</b></span><span>웹 입력 <b>${ins.length}</b></span><span>검토 대기 <b>${ins.filter(x=>x.status==='검토 대기').length}</b></span>`}
  if(view==='review')stats=RV?(n=>`<span>기준 원장 <b>${n('기준 원장')}</b></span><span>공통 코드 <b>${n('공통 코드')}</b></span><span>파트·근태·계산 <b>${RV.groups.length-n('기준 원장')-n('공통 코드')}</b></span><span>값 <b>${RV.groups.reduce((a,g)=>a+rvVals(g).length,0)}</b></span>`)(k=>RV.groups.filter(g=>g.kind===k).length):'';
  if(view==='decision'){if(dreviews===null)loadReviews();const rv=dreviews||[],L=decisionList?decisionList.decisions:[];stats=`<span>결정 <b>${L.length}</b></span><span>의견 받은 결정 <b>${L.filter(d=>rv.some(x=>x.no===d.no)).length}</b></span><span>검토 의견 <b>${rv.length}</b></span><span>검토자 <b>${new Set(rv.map(x=>x.byId)).size}</b></span>`}
+ if(view==='dict'){if(dict===null)loadDict();stats=`<span>그룹 <b>${dict.groups.length}</b></span><span>값 <b>${dict.codes.length}</b></span><span>사용 안 하는 값 <b>${dict.codes.filter(c=>c.use==='N').length}</b></span>`}
  if(view==='members'){if(musers===null)loadUsers();const u=musers||[];stats=`<span>계정 <b>${u.length}</b></span>`+Object.entries(roleName).map(([k,v])=>`<span>${v} <b>${u.filter(x=>x.role===k).length}</b></span>`).join('')+`<span>사용 중지 <b>${u.filter(x=>x.disabled).length}</b></span>`}
  if(view==='module'){if(minputs===null)loadInputs();const m=curMod();stats=m?`<span>모듈 <b>${modules.length}</b></span><span>테이블 <b>${m.data.length}</b></span><span>마스터코드 연계 <b>${m.master.length}</b></span><span>미결정 <b>${m.open.length}</b></span>`:''}
- $('#heading').innerHTML=`<div><div class="row"><h1>${keys[view]}</h1><span class="version">v4.0</span></div><div class="stats">${stats}</div></div><div class="tools">${btn('reload','새로고침','refresh')}${view==='module'&&modules.length?btn('modmd','AI 개발 명세','data','',{id:curMod().id}):view==='review'?(masterReview?btn('reviewopen','새 창으로 열기','map'):''):view==='decision'?btn('view','마스터코드 검토로','review','',{view:'review'}):view==='members'?'':view!=='history'?btn('xlsx','엑셀 내보내기','data'):''}${writer()&&['tree','map'].includes(view)?btn('new','분류 추가','add','primary'):''}${view==='master'&&asking()?btn('mprint','인쇄','list'):''}${view==='master'&&!asking()&&writer()&&!offline?btn('minput','새로 입력','add','primary'):''}</div>`;
- if(view==='viz'){if(!$('#vizframe'))$('#panel').innerHTML=vizView()}else if(view==='review'){if(!$('#reviewframe')){$('#panel').innerHTML=reviewView();const f=$('#reviewframe');if(f)f.srcdoc=masterReview}}else $('#panel').innerHTML=view==='decision'?decisionView():view==='members'?memberView():view==='master'?masterView():view==='module'?modView():view==='history'?logView():!BC.size?empty('조건에 맞는 업무가 없습니다.',btn('clear','검색 조건 초기화')):({tree,map:overview,board,matrix})[view]();
+ $('#heading').innerHTML=`<div><div class="row"><h1>${keys[view]}</h1><span class="version">v4.0</span></div><div class="stats">${stats}</div></div><div class="tools">${btn('reload','새로고침','refresh')}${view==='module'&&modules.length?btn('modmd','AI 개발 명세','data','',{id:curMod().id}):view==='review'?(masterReview?btn('reviewopen','새 창으로 열기','map'):''):view==='decision'?btn('view','마스터코드 검토로','review','',{view:'review'}):view==='members'||view==='dict'?'':view!=='history'?btn('xlsx','엑셀 내보내기','data'):''}${writer()&&['tree','map'].includes(view)?btn('new','분류 추가','add','primary'):''}${view==='master'&&asking()?btn('mprint','인쇄','list'):''}${view==='master'&&!asking()&&writer()&&!offline?btn('minput','새로 입력','add','primary'):''}${view==='dict'?btn('cxlsx','엑셀 내보내기','data'):''}${view==='dict'&&cEdit()?btn('cgroup','그룹 추가','add','primary'):''}</div>`;
+ const keep=$('.dictgrid aside')?.scrollTop||0;   // 공통코드 그룹 목록의 스크롤 자리를 지킴
+ if(view==='viz'){if(!$('#vizframe'))$('#panel').innerHTML=vizView()}else if(view==='review'){if(!$('#reviewframe')){$('#panel').innerHTML=reviewView();const f=$('#reviewframe');if(f)f.srcdoc=masterReview}}else $('#panel').innerHTML=view==='decision'?decisionView():view==='members'?memberView():view==='master'?masterView():view==='module'?modView():view==='dict'?dictView():view==='history'?logView():!BC.size?empty('조건에 맞는 업무가 없습니다.',btn('clear','검색 조건 초기화')):({tree,map:overview,board,matrix})[view]();
+ if(keep&&$('.dictgrid aside'))$('.dictgrid aside').scrollTop=keep;
  remember();schedule()
 }
 const empty=(t,action='')=>`<div class="zero"><p>${esc(t)}</p>${action}</div>`;
@@ -295,6 +298,66 @@ function decisionView(){
  const first=`<div class="hint">먼저 정하면 좋은 것: ${D.first.map(([n,t])=>`<b>${esc(n)}</b> ${esc(t)}`).join(' · ')}</div>`;
  const body=D.groups.map(g=>{const ds=g.nos.map(n=>D.decisions.find(d=>d.no===n)).filter(ok);return ds.length?`<h3 class="note">${esc(g.name)} <small class="minor">${g.nos[0]}~${g.nos[g.nos.length-1]} · ${esc(g.src)}</small></h3><div class="mgrid asks note">${ds.map(card).join('')}</div>`:''}).join('');
  return `<div class="sheet"><p class="hint">${note}</p>${first}${hist}${body||empty('조건에 맞는 결정이 없습니다.',btn('dclear','검색 조건 초기화'))}</div>`
+}
+/* ---------- 공통코드(Dictionary) 관리: 그룹(ERP_CODE_GROUP)과 값(ERP_CODE)을 편집자 이상이 바로 고침. 바꾼 내용은 ERP_CODE_LOG에 쌓임
+   전사 마스터(M·C)와 같은 그룹은 서버가 막음(master-code/common_code.json의 reserved). 지우기는 없고 '사용' 표시를 끔 */
+let dict=null,cg='',cf={},clog=null,dd={};   // dd: 아직 저장하지 않은 줄 {값 번호 | 'new:그룹': {ver,code,name,desc,sort,use}}
+const CCAT=['진행 상태','사유','업무 분류','공용값'],CF=['code','name','desc','sort','use'];
+const cEdit=()=>writer()&&!offline,cCodes=g=>dict.codes.filter(c=>c.group===g),cGroup=()=>dict.groups.find(g=>g.group===cg);
+function loadDict(){
+ if(offline){let id=0;dict={groups:commonCode.groups.map((g,i)=>({...g,group:g.code,sort:(i+1)*10,use:'Y'})),codes:commonCode.groups.flatMap(g=>g.codes.map((c,j)=>({...c,id:++id,group:g.code,sort:(j+1)*10})))};return}
+ dict={groups:[],codes:[],wait:true};api('dict').then(r=>{dict=r;if(view==='dict')paint()}).catch(e=>notify(e.message))
+}
+function dictFilters(){
+ const sel=(k,label,list)=>`<select class="${cf[k]?'picked':''}" aria-label="${label}" data-cfilter="${k}">${options([['',label],...list],cf[k]||'')}</select>`;
+ return `<div class="filters"><label class="search">${ico('search',20)}<input type="search" id="ckeyword" autocomplete="off" placeholder="그룹, 코드, 값 이름 검색 (예: 성별, GENDER, 반려)" aria-label="검색" value="${esc(cf.q||'')}"></label>${sel('cat','종류 전체',CCAT)}${sel('use','사용 여부 전체',[['Y','사용 중인 그룹'],['N','사용 안 하는 그룹']])}<button class="clear" data-action="cclear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
+}
+const cReserved=()=>[...new Map(commonCode.reserved.map(r=>[r.no,r])).values()];
+const cMaster=r=>/^[MC]/.test(r.no)?btn('cmaster',code(r.no)+' '+esc(r.name),'','mini',{q:r.no+' '+r.name}):`<span class="cfix">${code(r.no)} ${esc(r.name)}</span>`;
+// 마스터 한 칸의 값과 60% 이상(3개 이상) 겹치면 알림만 띄움
+const cOverlap=cs=>{const have=new Set(cs.filter(c=>c.use==='Y').map(c=>norm(c.name)));return commonCode.reserved.filter(r=>{const n=r.values.filter(v=>have.has(norm(v))).length;return n>=3&&n>=.6*Math.min(have.size,r.values.length)})};
+const cSame=(a,b)=>CF.every(k=>String(a[k])===String(b[k]));
+const cNew=g=>({code:'',name:'',desc:'',use:'Y',sort:Math.max(0,...cCodes(g).map(c=>c.sort))+10});
+function cType(el){
+ const key=el.dataset.dc,k=el.dataset.f,old=dict.codes.find(c=>String(c.id)===key)||cNew(cg);
+ const x=dd[key]||(dd[key]={ver:old.ver,...Object.fromEntries(CF.map(f=>[f,old[f]]))});
+ x[k]=el.type==='checkbox'?(el.checked?'Y':'N'):el.value;
+ if(cSame(x,old))delete dd[key];
+ const tr=el.closest('tr');tr.classList.toggle('dirty',!!dd[key]);tr.querySelectorAll('button').forEach(b=>b.disabled=!dd[key])
+}
+function dictView(){
+ if(dict.wait)return empty('공통코드를 불러오는 중입니다.');
+ const q=norm(cf.q||''),hit=g=>!q||norm([g.group,g.name,g.desc,g.owner,g.ref,g.category].join(' ')).includes(q)||cCodes(g.group).some(c=>norm(c.code+' '+c.name).includes(q));
+ const list=dict.groups.filter(g=>(!cf.cat||g.category===cf.cat)&&(!cf.use||g.use===cf.use)&&hit(g));
+ if(!list.some(g=>g.group===cg))cg=list[0]?.group||'';
+ const g=cGroup(),edit=cEdit(),inMaster=q?cReserved().filter(r=>commonCode.reserved.some(x=>x.no===r.no&&(x.names.some(n=>norm(n).includes(q))||x.codes.some(c=>norm(c).includes(q))))):[];
+ const note=offline?'내 PC판에서는 처음 값을 볼 수만 있습니다. 고치기·입력은 웹판이나 로컬 서버에서 로그인한 뒤 합니다.':!writer()?'조회자는 볼 수만 있습니다. 고치기와 입력은 편집자 이상이 합니다.':"칸을 바로 고치고 그 줄의 '저장'을 누르면 DB에 반영됩니다. 값은 지우지 않고 '사용'을 꺼서 새 입력에서만 뺍니다. 누가 언제 무엇을 바꿨는지는 변경 이력에 남습니다.";
+ const side=CCAT.map(cat=>{const gs=list.filter(x=>x.category===cat);return gs.length?`<h3>${cat} ${num(gs.length)}</h3>`+gs.map(x=>btn('cpick',`<span>${esc(x.name)}<small>${esc(x.group)}</small></span>`+(cCodes(x.group).some(c=>dd[c.id])||dd['new:'+x.group]?tag('저장 전','s1'):x.use==='N'?tag('사용 안 함'):'')+num(cCodes(x.group).length),'','node '+(x.group===cg?'active':''),{g:x.group})).join(''):''}).join('');
+ const cell=(key,x,k,label,max)=>`<input data-dc="${esc(key)}" data-f="${k}" aria-label="${label}"${label.startsWith('새 ')?` placeholder="${label}"`:''} value="${esc(x[k])}" ${k==='sort'?'type="number" min="0" max="99999"':`maxlength="${max}" autocomplete="off"`}>`;
+ const row=(key,old)=>{const x=dd[key]||old,isNew=!old.id,dirty=!!dd[key];
+  if(!edit)return `<tr class="${x.use==='N'?'off':''}"><td>${code(x.code)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.desc)}</td><td>${x.sort}</td><td>${x.use==='N'?tag('사용 안 함'):'사용'}</td><td></td></tr>`;
+  return `<tr class="${dirty?'dirty':''}${x.use==='N'?' off':''}${isNew?' cnew':''}"><td class="ccode">${cell(key,x,'code',isNew?'새 코드':'코드',40)}</td><td>${cell(key,x,'name',isNew?'새 값 이름':'값 이름',100)}</td><td>${cell(key,x,'desc','설명',500)}</td><td class="csort">${cell(key,x,'sort','순서')}</td><td><label class="cuse"><input type="checkbox" data-dc="${esc(key)}" data-f="use" ${x.use==='Y'?'checked':''}>사용</label></td><td class="cact"><button type="button" class="mini primary" data-action="csave" data-k="${esc(key)}"${dirty?'':' disabled'}>${isNew?'추가':'저장'}</button><button type="button" class="mini quiet" data-action="cundo" data-k="${esc(key)}"${dirty?'':' disabled'}>되돌리기</button>${old.byName&&old.byName!=='처음 값'?`<small class="minor">${esc(old.byName)} · ${esc(time(old.updated))}</small>`:''}</td></tr>`};
+ const cs=g?cCodes(g.group):[],over=cOverlap(cs);
+ const main=!g?empty('조건에 맞는 그룹이 없습니다.',btn('cclear','검색 조건 초기화')):`<div class="sides"><div><h2>${esc(g.name)}</h2><p class="minor">${code(g.group)} · ${esc(g.category)}${g.owner?' · 관리 기능 '+esc(g.owner)+(S[g.owner]?' '+esc(S[g.owner].name):''):''}${g.ref?' · 원본 '+esc(g.ref):''}${g.use==='N'?' · 사용 안 함':''}</p></div>${edit?btn('cgroup','그룹 정보 고치기','edit','mini',{g:g.group}):''}</div>${g.desc?`<p>${esc(g.desc)}</p>`:''}${over.length?`<p class="warnbox">값이 마스터코드와 많이 겹칩니다: ${over.map(cMaster).join(' ')} 같은 뜻이면 마스터코드를 쓰세요.</p>`:''}<div class="mtablewrap"><table class="dtable ctable"><thead><tr><th>코드 (저장되는 값)</th><th>값 이름 (화면 표시)</th><th>설명</th><th>순서</th><th>사용</th><th></th></tr></thead><tbody>${cs.map(c=>row(String(c.id),c)).join('')}${edit?row('new:'+g.group,cNew(g.group)):''}</tbody></table></div>${offline?'':`<div class="row note">${btn('clog',clog&&clog.group===g.group?'변경 이력 접기':'변경 이력 보기','history','mini')}</div>${clog&&clog.group===g.group?cLog(clog.rows):''}`}`;
+ return `<div class="sheet"><p class="hint">${note} '마스터코드 설정'의 전사 마스터(M·C)는 여기서 관리하지 않으며, 같은 이름의 그룹은 만들 수 없습니다.</p>${inMaster.length?`<p class="warnbox">마스터코드에서 관리하는 항목: ${inMaster.map(cMaster).join(' ')}</p>`:''}<div class="dictgrid note"><aside>${side}</aside><section>${main}</section></div><details class="note"><summary>여기서 만들지 않는 항목 ${cReserved().length}개 (마스터코드·계산 설정)</summary><div class="row note">${cReserved().map(cMaster).join('')}</div></details></div>`
+}
+const cLabel={code:'코드',name:'이름',desc:'설명',sort:'순서',use:'사용',category:'종류',owner:'관리 기능'};
+function cLog(rows){
+ if(!rows)return '<p class="minor">불러오는 중입니다.</p>';
+ if(!rows.length)return '<p class="minor">아직 바꾼 내용이 없습니다.</p>';
+ return `<table class="dtable"><thead><tr><th>언제</th><th>누가</th><th>한 일</th><th>바뀐 내용</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(time(r.created))}</td><td>${esc(r.byName)}</td><td>${esc(r.action)}</td><td><b>${esc(r.codeId?r.after.code+' '+r.after.name:r.after.name)}</b>${r.before?Object.keys(cLabel).filter(k=>k in r.after&&r.before[k]!==r.after[k]).map(k=>`<br>${cLabel[k]}: ${esc(r.before[k]===''?'(빈칸)':r.before[k])} → ${esc(r.after[k]===''?'(빈칸)':r.after[k])}`).join(''):''}</td></tr>`).join('')}</tbody></table>`
+}
+function cForm(g){
+ const x=g||{group:'',name:'',category:CCAT[2],owner:'',desc:'',sort:Math.max(0,...dict.groups.map(v=>v.sort))+10,use:'Y'};
+ modal(g?'그룹 정보 고치기':'공통코드 그룹 추가',`${g?'':'<p class="hint">전사 마스터(M·C)에 있는 항목은 여기서 만들 수 없습니다. 같은 이름이면 저장할 때 알려 줍니다.</p>'}<form id="cform" class="form note">${g?'<div class="full">'+code(g.group)+' <small class="minor">그룹 코드는 프로그램이 찾는 이름이라 바꾸지 않습니다.</small></div>':fld('group','그룹 코드 (영문 대문자, 예: GENDER)')}${fld('name','그룹 이름',x.name)}${fld('category','종류',x.category,CCAT)}${fld('owner','관리 기능 (분류 코드, 예: HR-02-01)',x.owner)}${fld('sort','순서',x.sort,null,'','number')}${fld('use','사용',x.use,[['Y','사용'],['N','사용 안 함']])}<label class="full">설명<textarea name="desc" maxlength="500">${esc(x.desc)}</textarea></label></form>`,ok('cgsave','저장',{g:g?g.group:'',ver:g?g.ver:''}))
+}
+async function cSave(key){
+ const x=dd[key];if(!x)return;
+ const isNew=key.startsWith('new:'),group=isNew?key.slice(4):dict.codes.find(c=>String(c.id)===key).group;
+ busy=true;
+ try{dict=await api('dict',{op:'code',isNew,group,id:isNew?0:+key,ver:x.ver,code:x.code,name:x.name,desc:x.desc,sort:x.sort,use:x.use});delete dd[key]}finally{busy=false}
+ close();clog=null;paint();notify(isNew?'값을 추가했습니다.':'저장했습니다.');
+ if(isNew)$(`[data-dc="${key}"][data-f="code"]`)?.focus()
 }
 /* ---------- 회원관리: 관리자만(웹판·로컬 서버). 일반 회원(편집자·조회자) 계정 등록과 사용 중지·재개. 관리자 계정은 여기서 만들지 않음 */
 let musers=null;
@@ -536,6 +599,32 @@ async function click(d){
   const no=d.no,choice=($(`[name="dc-${no}"]:checked`)||{}).value||'',opinion=$('#dt-'+no).value.trim();
   if(!opinion)throw Error('검토 의견을 적으세요.');
   const res=await api('decision',{no,choice,opinion});delete draft['dc-'+no];delete draft['dt-'+no];dreviews=res.reviews;paint();notify(`결정 ${no}에 의견을 저장했습니다.`);break}
+ case 'cpick': cg=d.g;clog=null;paint();break;
+ case 'cclear': cf={};draw();break;
+ case 'cmaster': view='master';mf={q:d.q};draw();window.scrollTo(0,0);break;
+ case 'cundo': delete dd[d.k];paint();break;
+ case 'cxlsx':{if(!dict||dict.wait)throw Error('공통코드를 불러오는 중입니다.');
+  const G=Object.fromEntries(dict.groups.map(g=>[g.group,g])),yn=v=>v==='N'?'사용 안 함':'사용',who=x=>x.byName||'',when=x=>(x.updated||'').slice(0,16).replace('T',' ');
+  const groups=[...dict.groups].sort((a,b)=>a.sort-b.sort||a.group.localeCompare(b.group)),order=Object.fromEntries(groups.map((g,i)=>[g.group,i]));
+  const codes=[...dict.codes].sort((a,b)=>order[a.group]-order[b.group]||a.sort-b.sort||a.id-b.id);
+  const day=new Date().toISOString().slice(0,10).replaceAll('-','');
+  download('FNJ_ERP_공통코드_'+day+'.xlsx',Sheets.book([
+   {name:'공통코드 값',columns:['그룹 코드','그룹 이름','코드','값 이름','설명','순서','사용','고친 사람','고친 때'],width:[22,24,14,26,60,8,11,12,17],
+    rows:codes.map(c=>[c.group,G[c.group]?.name,c.code,c.name,c.desc,c.sort,yn(c.use),who(c),when(c)])},
+   {name:'그룹',columns:['그룹 코드','그룹 이름','종류','관리 기능','관리 기능 이름','원본','설명','값 수','사용 중인 값','순서','사용','고친 사람','고친 때'],width:[22,24,11,11,22,8,70,8,12,8,11,12,17],
+    rows:groups.map(g=>{const cs=cCodes(g.group);return [g.group,g.name,g.category,g.owner,S[g.owner]?.name,g.ref,g.desc,cs.length,cs.filter(c=>c.use==='Y').length,g.sort,yn(g.use),who(g),when(g)]})},
+   {name:'마스터에서 관리',columns:['마스터 번호','묶음','칸','막는 그룹 코드','막는 이름','값'],width:[11,20,22,30,36,70],
+    rows:commonCode.reserved.map(r=>[r.no,r.name,r.field,r.codes.join(', '),r.names.join(', '),r.values.join(', ')])}
+  ]),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  notify(Object.keys(dd).length?'엑셀로 내려받았습니다. 아직 저장하지 않은 줄은 빠졌습니다.':'공통코드를 엑셀로 내려받았습니다.');break}
+ case 'cgroup': if(!cEdit())throw Error('편집자 이상만 고칠 수 있습니다.');cForm(d.g&&dict.groups.find(x=>x.group===d.g));break;
+ case 'cgsave':{const f=Object.fromEntries(new FormData($('#cform'))),isNew=!d.g,group=d.g||f.group.trim().toUpperCase();
+  dict=await api('dict',{...f,op:'group',isNew,group,ver:+d.ver});if(isNew)cf={};cg=group;clog=null;close();draw();notify(isNew?'그룹을 추가했습니다. 아래 빈 줄에 값을 넣으세요.':'그룹 정보를 저장했습니다.');break}
+ case 'csave':{const x=dd[d.k],old=dict.codes.find(c=>String(c.id)===d.k);
+  if(x&&old&&x.code.trim().toUpperCase()!==old.code){modal('코드 값을 바꿀까요?',`<p>${code(old.code)} → ${code(x.code.trim().toUpperCase())}</p><p class="hint note">코드는 업무 자료에 저장되는 값입니다. 이미 이 코드로 저장한 자료가 있으면 이름을 찾지 못하게 됩니다. 화면에 보이는 말만 바꾸려면 '값 이름'을 고치세요.</p>`,ok('csaveok','코드 바꾸기',{k:d.k}));break}
+  await cSave(d.k);break}
+ case 'csaveok': await cSave(d.k);break;
+ case 'clog':{if(clog&&clog.group===cg){clog=null;paint();break}const group=cg;clog={group,rows:null};paint();const r=await api('dict?log='+encodeURIComponent(group));if(clog&&clog.group===group){clog.rows=r.log;paint()}break}
  case 'dclear': df={};draw();break;
  case 'dgo': {const el=$('#dec-'+d.no);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break}
  case 'muser':{if(!admin())throw Error('관리자만 등록합니다.');const f=Object.fromEntries(new FormData($('#mmember')));if(!['viewer','editor'].includes(f.role))f.role='viewer';await api('members',f);musers=null;paint();notify(`「${f.name}」 계정을 등록했습니다.`);break}
@@ -548,12 +637,14 @@ async function click(d){
 }
 document.addEventListener('click',e=>{const target=e.target.closest('[data-action]');if(target)click(target.dataset).catch(error=>alertMsg(error.message))});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset?.addval!==undefined){e.preventDefault();click({action:'maddval',i:e.target.dataset.addval}).catch(error=>alertMsg(error.message))}});
-document.addEventListener('input',e=>{if(e.target.id==='keyword'){filter.q=e.target.value;boardMax={};paint()}if(e.target.id==='mkeyword'){mf.q=e.target.value;paint()}if(e.target.id==='dkeyword'){df.q=e.target.value;paint()}if(/^(qa-\d+|mv-(\d+|[MC]\d+)|d[to]-\d{3})$/.test(e.target.id))draft[e.target.id]=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.dataset?.dc!==undefined){e.preventDefault();click({action:'csave',k:e.target.dataset.dc}).catch(error=>alertMsg(error.message))}});
+document.addEventListener('input',e=>{if(e.target.dataset.dc!==undefined)cType(e.target);if(e.target.id==='ckeyword'){cf.q=e.target.value;paint()}if(e.target.id==='keyword'){filter.q=e.target.value;boardMax={};paint()}if(e.target.id==='mkeyword'){mf.q=e.target.value;paint()}if(e.target.id==='dkeyword'){df.q=e.target.value;paint()}if(/^(qa-\d+|mv-(\d+|[MC]\d+)|d[to]-\d{3})$/.test(e.target.id))draft[e.target.id]=e.target.value});
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.filter){filter[t.dataset.filter]=t.value;t.classList.toggle('picked',!!t.value);boardMax={};paint()}
  if(/^(qc-\d+|dc-\d{3})$/.test(t.name))draft[t.name]=t.value;
  if(t.dataset.dfilter){df[t.dataset.dfilter]=t.value;t.classList.toggle('picked',!!t.value);paint()}
+ if(t.dataset.cfilter){cf[t.dataset.cfilter]=t.value;t.classList.toggle('picked',!!t.value);paint()}
  if(t.dataset.mfilter){mf[t.dataset.mfilter]=t.value;t.classList.toggle('picked',!!t.value);paint()}
  if(t.hasAttribute('data-choose')){locate(t.value);draw()}
  if(t.name==='level')editForm(t.value);

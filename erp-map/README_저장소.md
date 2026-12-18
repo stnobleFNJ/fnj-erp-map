@@ -25,6 +25,8 @@
 | `ERP_USERS` | 계정(비밀번호는 암호화해 저장) |
 | `ERP_MASTER_INPUT` | '마스터코드 설정' 탭의 입력(값 추가·고침·새 묶음, 입력한 사람, 상태: 검토 대기·반영·반려, 결정 메모). 반영 여부는 저장소에서 `scripts/master_inbox.py`가 동기화 키로 정함 |
 | `ERP_MASTER_ANSWER` | '마스터코드 설정 › 확인할 것' 질문에 받은 응답(질문 키, 고른 것, 응답, 응답한 사람·때). 로그인한 사람 누구나 응답. 저장소로는 `scripts/master_inbox.py answers --save`로 받아 감 |
+| `ERP_CODE_GROUP` · `ERP_CODE` | '공통코드(Dictionary) 관리' 탭의 그룹과 값. 값은 `UNIQUE(group_code, code)`, 지우지 않고 `use_yn`을 N으로 둠 |
+| `ERP_CODE_LOG` | 공통코드를 누가 언제 어떻게 바꿨는지(앞뒤 값 JSON) |
 | `ERP_META` | `rev`(변경 번호), `version`(채운 분류표 판), 채운 출처·시각 |
 | `ERP_V_SMALL` | 보기 전용 — 세분류에 대·중분류 이름과 ●○ 표시를 붙인 한글 열 이름 표 |
 
@@ -45,6 +47,7 @@
 | `server.cjs` (Node) | `web/api.php` | 요청·응답·오류 문구 |
 | `core.js` 검사·반영 | `web/_lib/model.php` | 고치면 둘 다 고침 |
 | `db.cjs` (SQLite) | `web/_lib/store.php` (MySQL) | 표 이름·열 |
+| `dict.cjs` (공통코드) | `web/_lib/dict.php` | 표·검사 규칙·오류 문구 |
 
 - 웹판에만 있는 표: `ERP_SESSIONS`(로그인 세션), `ERP_ATTEMPTS`(로그인 실패 횟수). 로컬판은 이 둘을 메모리에 둡니다.
 - `ERP_DECISION_REVIEW`(사내 결정 검토 의견): '마스터코드 검토' > 근거등록 > 사내 결정의 **입력하기** → **검토의견 입력** 화면에서 저장합니다. 로그인한 사람 누구나 남기고, 검토자 계정·이름·권한·시각을 함께 쌓으며 고치거나 지우지 않습니다. 결정 목록은 `docs/결정/결정_목록.json`(`python scripts/make_decision_list.py`가 만듦, 016·017은 뺌)을 빌드 때 넣습니다. 저장소로는 동기화 키로 `masterinbox`의 `reviews`를 받아 갑니다.
@@ -55,6 +58,7 @@
 - 올리기: `node erp-map/web/deploy.cjs <계정 정보 파일>` — `config.php`가 없으면 계정 정보로 만들고(**Git에 안 올림**), 화면을 로컬판과 같게 만들어 FTP로 올립니다.
 - 비밀번호 저장 방식이 달라서(로컬 scrypt, 웹 bcrypt) 계정은 따로 만듭니다.
 - **시각화 탭**: 로컬판 `GET /viz`(server.cjs)와 웹판 `viz.php`가 로그인한 사람에게만 viz 단독 사본(엑셀을 넣어 둔 구조도·마인드맵·원형·목록)을 줍니다. 올리기 전에 `python scripts/build_viz.py`로 `viz/index_단독.html`을 만들어 두면 `deploy.cjs`가 `_lib/viz.html`로 올립니다. 그림 도구는 CDN(cdnjs·jsdelivr)에서 받습니다.
+- **공통코드(Dictionary) 관리 탭**: 성별·신청 상태처럼 고르기만 하는 값을 편집자 이상이 바로 고치고 더합니다(조회자·내 PC판은 보기만). 처음 값과 '만들면 안 되는 마스터' 목록은 `master-code/common_code.json`(`python scripts/build_common_code.py`가 만듦)이며, DB에 없는 그룹만 통째로 더하고(같은 이름 그룹이 있으면 건너뜀) 이미 있는 그룹·값은 건드리지 않습니다. 그 뒤에는 DB가 원본입니다. 전사 마스터(M01~M12·C01~C23)와 이름·코드가 같은 그룹은 서버가 막습니다.
 - **모듈개발 탭**: 빌드(`build.cjs`) 때 `module-dev/<id>.json`(과 `<id>.schema.sql`)을 페이지에 넣습니다. 모듈의 필수 데이터·프로세스·마스터코드 연계(마스터코드 지금 값과 나란히)·검증·권한·미결정을 보이고, AI 개발 명세(.md)·명세 데이터(.json)·테이블 초안(.sql)을 브라우저에서 만들어 내려받게 합니다. 서버 저장은 없고, 새 묶음 제안은 마스터코드 입력(`ERP_MASTER_INPUT`)으로 올립니다. 자세한 것은 `module-dev/README.md`.
 - **새 판 데이터 반영**: 웹판 DB는 처음 한 번만 `seed.json`으로 채웁니다. 새 판을 올린 뒤 기존 DB에 반영하려면 관리자가 화면의 '데이터 → 엑셀 일괄 반영'으로 새 판 엑셀을 넣습니다(검토 의견·개발 상태는 유지).
 

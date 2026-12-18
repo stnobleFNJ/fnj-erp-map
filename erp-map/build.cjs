@@ -40,8 +40,12 @@ function review(){
 function decisions(){
  try{return JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'..','docs','결정','결정_목록.json'),'utf8'))).replaceAll('<','\\u003c')}catch{return 'null'}
 }
+// 공통코드(master-code/common_code.json — scripts/build_common_code.py가 만듦): 내 PC판에 보일 처음 값과 마스터 충돌 목록
+function common(){
+ try{return JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname,'..','master-code','common_code.json'),'utf8'))).replaceAll('<','\\u003c')}catch{return '{"groups":[],"reserved":[]}'}
+}
 function page(mode){
- const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv'),MODULES:modules(),REVIEW:review(),DECISIONS:decisions()};
+ const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv'),MODULES:modules(),REVIEW:review(),DECISIONS:decisions(),COMMON:common()};
  return read('index.html').replace(/\/\*([A-Z]+)\*\//g,(_,k)=>parts[k]);
 }
 if(require.main===module){

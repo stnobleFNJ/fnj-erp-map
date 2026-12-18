@@ -41,9 +41,11 @@ const extraHosts=['fnj.or.kr','www.fnj.or.kr'];
 // 근태·급여 목업: 본문은 막힌 _lib에 두고 timekeeping.php가 로그인 확인 뒤 줌. 본문을 만든 PC에서만 올라감
 const tk=path.join(root,'..','timekeeping','timekeeping.html');
 const tkFiles=fs.existsSync(tk)?[[tk,'_lib/timekeeping.html'],['timekeeping.php'],['timekeeping.stub.html','timekeeping.html']]:[];
-const tkApi=[['_lib/store.php'],['api.php']];   // 데이터 차이 이력 저장(ERP_TK_REVIEW)
+const dict=[['_lib/dict.php'],[path.join(root,'..','master-code','common_code.json'),'_lib/common_code.json']];   // 공통코드(Dictionary) — store.php가 읽으므로 먼저 올림
+const tkApi=[...dict,['_lib/store.php'],['api.php']];   // 데이터 차이 이력 저장(ERP_TK_REVIEW)
 if(only&&!tkFiles.length){console.error('timekeeping/timekeeping.html이 없습니다. python scripts/build_timekeeping.py를 먼저 돌리세요.');process.exit(1)}
 const files=only==='timekeeping-page'?tkFiles.slice(0,1):only?[...tkApi,...tkFiles]:[
+ ...dict,
  ['.htaccess'],['index.php'],['api.php'],['viz.php'],
  ['_lib/.htaccess'],['_lib/boot.php'],['_lib/model.php'],['_lib/store.php'],['_lib/config.php'],
  [path.join(root,'seed.json'),'_lib/seed.json'],[path.join(root,'version.txt'),'_lib/version.txt'],

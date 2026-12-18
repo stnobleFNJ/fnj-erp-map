@@ -1,12 +1,13 @@
 'use strict';
 const {createServer}=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const Model=require('./core.js'),seed=require('./seed.json'),{page}=require('./build.cjs'),Store=require('./db.cjs');
+const Model=require('./core.js'),seed=require('./seed.json'),{page}=require('./build.cjs'),Store=require('./db.cjs'),Dict=require('./dict.cjs');
 const port=Number(process.env.FNJ_PORT||47821);
 const folder=process.env.FNJ_DATA||path.join(__dirname,'data');
 const origin=process.env.FNJ_ORIGIN||'';
 if(origin&&(!origin.startsWith('https://')||new URL(origin).origin!==origin))throw Error('FNJ_ORIGIN must be a single HTTPS origin, no trailing slash.');
 const db=Store.open(folder);
 Store.fill(db,folder,seed,(()=>{try{return fs.readFileSync(path.join(__dirname,'version.txt'),'utf8').trim()}catch{return ''}})());
+Dict.fill(db,Store.tx);
 const run=(q,...values)=>db.prepare(q).run(...values),get=(q,...values)=>db.prepare(q).get(...values);
 const sessions=new Map(),attempts=new Map(),html=page('local');
 // 로그인 세션: 아무 조작이 없으면 20분 뒤 풀림. 사람이 쓴 요청마다 20분 연장, 자동 새로고침(X-FNJ-Idle: 1)은 연장하지 않음
@@ -87,6 +88,7 @@ const server=createServer(async(req,res)=>{
   if(!me)return fail('세션이 만료됐습니다.',401);
   if(action==='master')return json({inputs:masterList(),answers:answerList()});
   if(action==='decision')return json({reviews:reviewList()});
+  if(action==='dict')return json(url.searchParams.has('log')?{log:Dict.history(db,url.searchParams.get('log'))}:Dict.list(db));
   if(action==='state'){
     const rev=Store.rev(db);
     return json({me,state:url.searchParams.get('rev')===String(rev)?null:Store.load(db)})
@@ -119,6 +121,11 @@ const server=createServer(async(req,res)=>{
    run('INSERT INTO ERP_MASTER_INPUT(kind,grp,value,area,codes,reason,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',...masterInput(data),me.id,me.name,new Date().toISOString());
    return json({inputs:masterList()})
  }
+ // 공통코드(Dictionary): 편집자 이상이 그룹·값을 바로 고침. 바꾼 내용은 ERP_CODE_LOG에 쌓임
+ if(action==='dict'){
+   if(me.role==='viewer')return fail('편집자 이상만 고칠 수 있습니다.',403);
+   Dict.save(db,Store.tx,data,me);return json(Dict.list(db))
+ }
  if(action==='decision'){
    run('INSERT INTO ERP_DECISION_REVIEW(dno,choice,org,opinion,by_id,by_name,by_role,created) VALUES(?,?,?,?,?,?,?,?)',...decisionInput(data),me.id,me.name,me.role,new Date().toISOString());
    return json({reviews:reviewList()})
@@ -146,6 +153,6 @@ const server=createServer(async(req,res)=>{
    return json({state})
  }
  return fail('작업 권한이 없습니다.',403);
- }catch(e){return fail(e.message)}
+ }catch(e){return fail(e.message,e.status||400)}
 });
 server.listen(port,'127.0.0.1',()=>console.log('FNJ ERP Map  http://127.0.0.1:'+port));

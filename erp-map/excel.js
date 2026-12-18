@@ -16,6 +16,7 @@ const Sheets=(()=>{
  return new Blob([...chunks,...dir,end.buffer])
  }
  const base='http://schemas.openxmlformats.org/',ss=base+'spreadsheetml/2006/main',rel=base+'officeDocument/2006/relationships',pRel=base+'package/2006/relationships';
+ const STYLE=`<styleSheet xmlns="${ss}"><fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF193951"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf fontId="0" fillId="0" borderId="0" numFmtId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf fontId="1" fillId="2" borderId="0" numFmtId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
  function write(db,rows){
  const B=Object.fromEntries(db.large.map(x=>[x.code,x])),M=Object.fromEntries(db.middle.map(x=>[x.code,x]));
  const list=rows.map(r=>{const m=M[r.parent],b=B[m.parent];return [r.code,b.zone,b.name,m.name,r.name,r.desc,r.group,r.state,r.source,r.phase,r.note,...[...r.usage].map(v=>['','○','●'][+v]),r.way,r.dev,r.assignee,m.code]});
@@ -27,8 +28,22 @@ const Sheets=(()=>{
  '_rels/.rels':`<Relationships xmlns="${pRel}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
  'xl/workbook.xml':`<workbook xmlns="${ss}" xmlns:r="${rel}"><sheets><sheet name="전체 분류표" sheetId="1" r:id="rId1"/></sheets></workbook>`,
  'xl/_rels/workbook.xml.rels':`<Relationships xmlns="${pRel}"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`,
- 'xl/styles.xml':`<styleSheet xmlns="${ss}"><fonts count="2"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF193951"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf fontId="0" fillId="0" borderId="0" numFmtId="0" xfId="0" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf fontId="1" fillId="2" borderId="0" numFmtId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+ 'xl/styles.xml':STYLE,
  'xl/worksheets/sheet1.xml':sheet})
+ }
+ // 시트 여러 개: [{name, columns, rows, width}] → xlsx. 값은 모두 글자로 넣음(은행 코드 002처럼 앞자리 0이 살아 있게)
+ function book(sheets){
+ const col=n=>{let s='';for(n++;n;n=(n-1)/26|0)s=String.fromCharCode(65+(n-1)%26)+s;return s};
+ const one=t=>{const data=[t.columns,...t.rows],last=col(t.columns.length-1);
+  return `<worksheet xmlns="${ss}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${t.width.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${data.map((row,i)=>`<row r="${i+1}">${row.map((v,j)=>`<c r="${col(j)}${i+1}" s="${i?0:1}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${last}${data.length}"/></worksheet>`};
+ const f='application/vnd.openxmlformats-officedocument.spreadsheetml.',n=sheets.map((_,i)=>i+1);
+ return pack({
+ '[Content_Types].xml':`<Types xmlns="${base}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${f}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${f}styles+xml"/>${n.map(i=>`<Override PartName="/xl/worksheets/sheet${i}.xml" ContentType="${f}worksheet+xml"/>`).join('')}</Types>`,
+ '_rels/.rels':`<Relationships xmlns="${pRel}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+ 'xl/workbook.xml':`<workbook xmlns="${ss}" xmlns:r="${rel}"><sheets>${sheets.map((t,i)=>`<sheet name="${xml(t.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`,
+ 'xl/_rels/workbook.xml.rels':`<Relationships xmlns="${pRel}">${n.map(i=>`<Relationship Id="rId${i}" Type="${rel}/worksheet" Target="worksheets/sheet${i}.xml"/>`).join('')}<Relationship Id="rId${n.length+1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`,
+ 'xl/styles.xml':STYLE,
+ ...Object.fromEntries(sheets.map((t,i)=>[`xl/worksheets/sheet${i+1}.xml`,one(t)]))})
  }
  async function read(buf,db){
  const v=new DataView(buf),uint=i=>v.getUint32(i,true),short=i=>v.getUint16(i,true),bytes=(i,n)=>new Uint8Array(buf,i,n);
@@ -79,6 +94,6 @@ const Sheets=(()=>{
  }
  return result
  }
- return {read,write}
+ return {read,write,book}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Sheets;

@@ -1,6 +1,7 @@
 <?php
 // ERP Map 데이터베이스(MySQL/MariaDB) — 표 이름과 열은 로컬 db.cjs(SQLite)와 같습니다. db.cjs를 고치면 여기도 고칩니다.
 // 웹에만 있는 표: ERP_SESSIONS(로그인 세션), ERP_ATTEMPTS(로그인 실패 횟수) — 로컬 서버는 이 둘을 메모리에 둡니다. ERP_TK_REVIEW(근태 화면의 데이터 차이 처리 이력)도 웹에만 있습니다.
+require_once __DIR__.'/dict.php';
 
 class Store {
   const COLS=[
@@ -12,7 +13,7 @@ class Store {
 
   static function schema(){
     $t=' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
-    return [
+    return array_merge(Dict::schema(),[
       "CREATE TABLE IF NOT EXISTS ERP_META(`key` VARCHAR(40) PRIMARY KEY, `value` TEXT)$t",
       "CREATE TABLE IF NOT EXISTS ERP_USERS(`id` VARCHAR(70) PRIMARY KEY, `name` VARCHAR(40) NOT NULL, `role` VARCHAR(10) NOT NULL, `pass` VARCHAR(255) NOT NULL, `disabled` TINYINT NOT NULL DEFAULT 0, `seq` INT NOT NULL AUTO_INCREMENT UNIQUE)$t",
       "CREATE TABLE IF NOT EXISTS ERP_LARGE(`code` VARCHAR(20) PRIMARY KEY, `zone` VARCHAR(140) NOT NULL, `name` VARCHAR(90) NOT NULL, `description` TEXT NOT NULL, `sort` INT NOT NULL)$t",
@@ -51,7 +52,7 @@ class Store {
          s.source AS `현재처리처`, s.dev AS `개발상태`, s.assignee AS `담당자`, s.note AS `비고`
         FROM ERP_SMALL s JOIN ERP_MIDDLE m ON m.code=s.parent JOIN ERP_LARGE l ON l.code=m.parent
         ORDER BY l.sort, m.sort, s.sort",
-    ];
+    ]);
   }
 
   static function open($cfg){
@@ -59,8 +60,8 @@ class Store {
       PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>true]);
     $db->exec("SET time_zone='+00:00'");
     // 표·보기가 하나라도 없으면 schema 전체를 다시 실행(IF NOT EXISTS·OR REPLACE라 있는 것은 그대로)
-    $have=$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN('ERP_META','ERP_USERS','ERP_LARGE','ERP_MIDDLE','ERP_SMALL','ERP_LOG','ERP_PENDING','ERP_SESSIONS','ERP_ATTEMPTS','ERP_V_SMALL','ERP_MASTER_INPUT','ERP_MASTER_ANSWER','ERP_DECISION_REVIEW','ERP_TK_REVIEW')")->fetchColumn();
-    if((int)$have<14)foreach(self::schema() as $q)$db->exec($q);
+    $have=$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN('ERP_META','ERP_USERS','ERP_LARGE','ERP_MIDDLE','ERP_SMALL','ERP_LOG','ERP_PENDING','ERP_SESSIONS','ERP_ATTEMPTS','ERP_V_SMALL','ERP_MASTER_INPUT','ERP_MASTER_ANSWER','ERP_DECISION_REVIEW','ERP_TK_REVIEW','ERP_CODE_GROUP','ERP_CODE','ERP_CODE_LOG')")->fetchColumn();
+    if((int)$have<17)foreach(self::schema() as $q)$db->exec($q);
     return $db;
   }
 

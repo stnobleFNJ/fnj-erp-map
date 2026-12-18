@@ -23,5 +23,6 @@ function open_db(){
   global $CFG;
   $db=Store::open($CFG);
   Store::fill($db,__DIR__.'/seed.json',trim((string)@file_get_contents(__DIR__.'/version.txt')));
+  Dict::fill($db);
   return $db;
 }

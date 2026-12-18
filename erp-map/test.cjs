@@ -76,6 +76,31 @@ async function req(url,body,cookie='',status=200){
  const {reviews}=await req('decision',{no:'001',opinion:'더 볼 것'},e);
  assert.equal(reviews.length,2);assert.equal(reviews[1].choice,'다른 안');assert.equal(reviews[1].byRole,'viewer');assert.equal(reviews[0].byRole,'editor');
  assert.equal((await req('decision',null,a)).reviews.length,2);await req('decision',null,'',401);
+ // 공통코드(Dictionary): 조회자는 보기만, 편집자는 그룹·값을 고침. 마스터와 겹치는 그룹·중복·늦은 저장을 막고 이력을 남김
+ const seedD=require('../master-code/common_code.json'),D0=await req('dict',null,v);
+ await req('dict',null,'',401);
+ assert.equal(D0.groups.length,seedD.groups.length);assert.equal(D0.codes.length,seedD.groups.reduce((n,g)=>n+g.codes.length,0));
+ const G={op:'group',isNew:true,group:'TEST_KIND',name:'검증 구분',category:'업무 분류',owner:'',desc:'',sort:990,use:'Y'},C={op:'code',isNew:true,group:'TEST_KIND',code:'a1',name:'첫째',desc:'',sort:10,use:'Y'};
+ await req('dict',G,v,403);
+ for(const x of [{group:'EMP_STATUS'},{name:'재직 상태'},{name:' 재직·상태 '},{group:'GENDER'},{name:'성별'},{group:'한글'},{group:'1A'},{name:''},{category:'모름'},{sort:-1}])await req('dict',{...G,...x},e,400);
+ for(const r of seedD.reserved)assert.match((await req('dict',{...G,name:r.names[0]},e,400)).error,/마스터코드/);
+ await req('dict',G,e);
+ let D=await req('dict',C,e),c0=D.codes.find(x=>x.group==='TEST_KIND');
+ assert.equal(c0.code,'A1');
+ for(const x of [{},{code:'B1'},{code:'값',name:'둘째'},{code:'B1',name:''},{group:'NONE',code:'B1'}])await req('dict',{...C,...x},e,400);
+ const up={...c0,op:'code',code:'A2',name:'고친 값',use:'N'};
+ await req('dict',up,v,403);
+ D=await req('dict',up,e);const c1=D.codes.find(x=>x.id===c0.id);
+ assert.equal(c1.code,'A2');assert.equal(c1.use,'N');assert.equal(c1.ver,2);
+ await req('dict',{...up,name:'늦은 저장'},a,409);
+ await req('dict',{...up,ver:2,group:'GENDER'},a,400);
+ assert.equal((await req('dict',{...up,ver:2},a)).codes.find(x=>x.id===c0.id).ver,2);
+ const g0=D.groups.find(x=>x.group==='TEST_KIND');
+ await req('dict',{...g0,op:'group',name:'결재 상태'},e,400);
+ await req('dict',{...g0,op:'group',name:'검증 구분 2'},e);await req('dict',{...g0,op:'group',name:'또'},e,409);
+ const {log}=await req('dict?log=TEST_KIND',null,v);
+ assert.deepEqual(log.map(x=>x.action),['그룹 수정','값 수정','값 추가','그룹 추가']);assert.equal(log[1].before.code,'A1');assert.equal(log[1].after.code,'A2');assert.equal(log[1].byName,name);
+ console.log('PASS: common code seed, edit, master conflict, duplicates, stale save, history');
  console.log('PASS: master code input (viewer blocked, editor saved), answers (viewer allowed), sync key inbox and decision, decision reviews');
  const {state:u}=await req('save',{type:'batch',rows:[{level:'small',row:{...row,code:'MG-01-84'}}],rev:5},a);
  assert.equal(u.small.length,data.small.length+1);
@@ -87,7 +112,16 @@ async function req(url,body,cookie='',status=200){
  const S=require('./db.cjs'),db=S.open(tmp),n=t=>db.prepare('SELECT count(*) AS n FROM '+t).get().n;
  assert.equal(n('ERP_SMALL'),data.small.length+1);assert.equal(n('ERP_LOG'),6);assert.equal(S.rev(db),6);
  assert.equal(db.prepare("SELECT dev FROM ERP_SMALL WHERE code=?").get(orig.code).dev,'진행 중');
- assert.deepEqual(S.load(db),(await req('state',null,v)).state);db.close();
+ assert.deepEqual(S.load(db),(await req('state',null,v)).state);
+ // 처음 값에 새 그룹이 생기면 이미 쓰던 DB에도 그 그룹만 더하고, 화면에서 고친 그룹·값은 그대로 둠
+ const Dict=require('./dict.cjs'),last=seedD.groups.at(-1),codes=n('ERP_CODE');
+ db.prepare('DELETE FROM ERP_CODE WHERE group_code=?').run(last.code);db.prepare('DELETE FROM ERP_CODE_GROUP WHERE group_code=?').run(last.code);
+ Dict.fill(db,S.tx);Dict.fill(db,S.tx);
+ assert.equal(n('ERP_CODE'),codes);assert.equal(n('ERP_CODE_GROUP'),seedD.groups.length+1);
+ assert.equal(db.prepare("SELECT group_name AS x FROM ERP_CODE_GROUP WHERE group_code='TEST_KIND'").get().x,'검증 구분 2');
+ assert(db.prepare("SELECT 1 FROM ERP_CODE WHERE group_code='TEST_KIND' AND code='A2'").get());
+ console.log('PASS: common code new seed groups added to an existing DB without touching edited ones');
+ db.close();
  console.log('PASS: ERP_ tables hold the saved state');
  console.log('PASS: seed, login, permissions, database, version conflict, proposals, approval, restore, board, hierarchy checks, comments, batch, members, logout');
  process.exit(0)

@@ -108,6 +108,7 @@ try{
     if(!$me)fail('세션이 만료됐습니다.',401);
     if($action==='master')json_out(['inputs'=>master_list($db),'answers'=>answer_list($db)]);
     if($action==='decision')json_out(['reviews'=>review_list($db)]);
+    if($action==='dict')json_out(isset($_GET['log'])&&is_string($_GET['log'])?['log'=>Dict::history($db,$_GET['log'])]:Dict::rows($db));
     if($action==='tkreview')json_out(['me'=>$me['name'],'log'=>tk_list($db)]);
     if($action==='state'){
       $rev=Store::rev($db);
@@ -155,6 +156,12 @@ try{
     if($me['role']==='viewer')fail('편집자 이상만 입력할 수 있습니다.',403);
     q($db,'INSERT INTO ERP_MASTER_INPUT(kind,grp,value,area,codes,reason,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',array_merge(master_input($data),[$me['id'],$me['name'],gmdate('c')]));
     json_out(['inputs'=>master_list($db)]);
+  }
+  // 공통코드(Dictionary): 편집자 이상이 그룹·값을 바로 고침. 바꾼 내용은 ERP_CODE_LOG에 쌓임
+  if($action==='dict'){
+    if($me['role']==='viewer')fail('편집자 이상만 고칠 수 있습니다.',403);
+    if(Dict::save($db,$data,$me)==='stale')fail('다른 사용자가 먼저 고쳤습니다. 새로고침한 뒤 다시 저장하세요.',409);
+    json_out(Dict::rows($db));
   }
   if($action==='decision'){
     q($db,'INSERT INTO ERP_DECISION_REVIEW(dno,choice,org,opinion,by_id,by_name,by_role,created) VALUES(?,?,?,?,?,?,?,?)',array_merge(decision_input($data),[$me['id'],$me['name'],$me['role'],gmdate('c')]));
