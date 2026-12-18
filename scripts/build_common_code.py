@@ -6,7 +6,8 @@ python scripts/build_common_code.py
 - groups  : 처음 넣을 그룹과 값. 이미 있는 파트 코드(P)·근태 전용(H)은 코드값을 그대로 옮기고,
             설계 문서에만 있던 상태값과 설계 가이드의 성별을 더합니다.
 - reserved: 전사 마스터(M·C)와 계산·설정(X). 같은 이름의 그룹을 이 탭에서 만들지 못하게 막는 데 씁니다.
-표가 비어 있을 때 한 번만 들어가고, 그 뒤에는 화면에서 고친 값이 원본입니다.
+- patches : 이미 값이 든 DB에 한 번만 넣는 일괄 수정. 바꾸기 전 값이 그대로일 때만 바꾸므로 화면에서 고친 값은 건드리지 않습니다.
+DB에 없는 그룹은 통째로 들어가고, 그 뒤에는 화면에서 고친 값이 원본입니다.
 """
 import csv
 import json
@@ -17,7 +18,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'master-code', 'FNJ_ERP_내부값_대조.csv')
 OUT = os.path.join(ROOT, 'master-code', 'common_code.json')
 
-STATE, REASON, KIND, SHARED = '진행 상태', '사유', '업무 분류', '공용값'
+STATE, REASON, KIND, SHARED = '진행 상태', '사유', '업무 분류', '공용값'   # 처음 만든 때의 종류(수정 v1.0 전). 아래 V10이 새 종류로 옮김
+JUDGE, KIND2, OUTSIDE = '판정·등급', '종류·구분', '신고·외부 코드'
+CATEGORIES = [STATE, JUDGE, REASON, KIND2, OUTSIDE, SHARED]   # dict.cjs·dict.php·app.js의 목록과 같아야 함
 # 표준 키 앞부분 → (그룹 코드, 종류)
 MOVE = {
     'P01.value': ('SALES_STAGE', STATE), 'P02.recommendation': ('BID_OPINION', KIND), 'P02.decision': ('BID_DECISION', KIND),
@@ -149,6 +152,101 @@ EXTRA = {
     'ABSENCE_TYPE': [('MILITARY', '병역 휴직', '입영·소집 기간. 병역법 제74조'),
                      ('INJURY', '업무상 부상 요양', '요양 기간과 그 뒤 30일은 해고 금지. 근로기준법 제23조')],
 }
+# ───── 공통코드 수정·추가 v1.0 (data/FNJ_ERP_공통코드_수정추가사항_v1.0.docx, 2026-12-18) ─────
+# 처음 값에 적용하고, 같은 내용을 patches로 내보내 이미 쓰는 DB에도 한 번 넣음
+V10_BY = '공통코드 수정 v1.0'
+V10_CATEGORY = {   # 그룹 → 새 종류. 여기 없는 '업무 분류'는 '종류·구분'으로
+    **dict.fromkeys(['BID_OPINION', 'BID_DECISION', 'INSURANCE_COVERAGE', 'ACCIDENT_LEVEL', 'DOC_CHECK_RESULT', 'LEARNER_ATTENDANCE', 'CHECK_SEVERITY'], JUDGE),
+    **dict.fromkeys(['ABSENCE_TYPE', 'WORK_HOUR_REDUCTION'], KIND2),
+    **dict.fromkeys(['EI_LOSS_REASON', 'BIZ_INCOME_CODE', 'OTHER_INCOME_CODE', 'VISA_TYPE', 'BANK_CODE', 'SIDO'], OUTSIDE),
+}
+V10_GROUP = {   # 그룹 → 바꿀 칸
+    'OVERTIME_CHECK': {'use': 'N'}, 'DUAL_JOB': {'use': 'N'}, 'HOLIDAY_YN': {'use': 'N'},
+    'SITE_OPEN_TYPE': {'name': '개관 여부'}, 'BID_OPINION': {'name': '입찰 참여 의견'}, 'BID_DECISION': {'name': '입찰 참여 결정'},
+    'CONTENT_DEVICE': {'name': '콘텐츠 대상 기기'}, 'INSURANCE_TYPE': {'name': '4대보험 종류'}, 'INSURANCE_COVERAGE': {'name': '4대보험 적용 판정'},
+    'NATIONALITY_TYPE': {'name': '국적 구분', 'owner': 'HR-02-01'}, 'WORK_SHIFT': {'name': '화폐박물관 근무조'},
+    'ISSUE_STATUS': {'name': '개발 이슈 상태'}, 'HR_CHANGE_TYPE': {'name': '인사 발령·변동 종류'},
+}
+V10_CODE = [   # (그룹, 지금 코드, 바꿀 칸). code를 바꾸는 줄은 원본(build_master_review.py)도 이미 새 코드로 고침
+    ('SIDO', '29', {'use': 'N', 'desc': '2026-07-01 전남광주통합특별시(12)로 합쳐짐. 지난 기록용'}),
+    ('SIDO', '46', {'use': 'N', 'desc': '2026-07-01 전남광주통합특별시(12)로 합쳐짐. 지난 기록용'}),
+    ('OTHER_INCOME_CODE', '76', {'desc': '고용관계 없이 일시적으로 제공한 강연·심사. 자문은 79'}),
+    ('PAY_ITEM', 'PAY_DAY', {'use': 'N', 'desc': '급여 항목이 아니라 사업장마다 정하는 날짜'}),
+    ('HR_CHANGE_TYPE', 'LEAVE', {'code': 'RESIGN'}), ('SEND_CHANNEL', 'BIZ', {'code': 'ALIMTALK'}),
+    ('NOTICE_TARGET', 'TEACHER', {'code': 'SCHOOL_TEACHER'}), ('NOTICE_TARGET', 'TEACHER_EXT', {'code': 'INSTRUCTOR'}),
+    ('PLACE_TYPE', 'OFFICE', {'code': 'COMMUNITY'}), ('ASSET_ROLE', 'SORT', {'code': 'CLEANUP'}),
+    *[(g, 'OTHER', {'code': 'ETC'}) for g in ('ABSENCE_TYPE', 'VULNERABLE_TYPE', 'SCHOOL_PRIORITY', 'RESIGN_REASON')],
+]
+V10_ADD = {   # 그룹 → 더할 값 (코드, 이름, 설명)
+    'ABSENCE_TYPE': EXTRA['ABSENCE_TYPE'],   # 파일에는 있으나 먼저 만든 DB에는 빠진 값
+    'SIDO': [('12', '전남광주통합특별시', '2026-07-01 광주광역시·전라남도 통합')],
+    'OTHER_INCOME_CODE': [('79', '자문료 등', '자문·고문')],
+    'BIZ_INCOME_CODE': [('940925', '방과후강사', ''), ('940926', '소프트웨어 프리랜서', '개발 외주'), ('940600', '자문·고문', ''), ('940100', '저술가', '집필')],
+    'BANK_CODE': [('050', '저축은행', ''), ('064', '산림조합', '')],
+    'INSURANCE_TYPE': [('LTC', '장기요양보험', '건강보험과 함께 걷음. 화폐박물관 급여대장 칸')],
+    'REQUEST_STATUS': [('DONE', '실시 완료', '연장근로: 신청 → 승인 → 실시 완료 → 실적 확인')],
+    'HR_CHANGE_TYPE': [('RELOCATE', '전보', ''), ('PROMOTE', '승진', ''), ('CONCURRENT', '겸직', ''), ('ABSENCE', '휴직', ''), ('RETURN', '복직', ''), ('RENEW', '계약 갱신', '')],
+    'RESIGN_REASON': [('RETIREMENT', '정년', ''), ('ADVISED', '권고사직', ''), ('DISMISSAL', '해고', '')],
+    'PAY_ITEM': [('EMP_INS_RATE', '고용보험 요율', ''), ('BIZ_TAX_RATE', '사업소득세율', ''), ('LOCAL_TAX_RATE', '지방소득세율', ''), ('WEEKLY_HOLIDAY_MIN_HOURS', '주휴 기준 주 시간', '')],
+    'SALES_STAGE': [('NEGO', '협상 대상', ''), ('FAILED', '유찰', '')],
+    'PLACE_TYPE': [('CARE', '돌봄센터', ''), ('KINDER', '유치원·어린이집', ''), ('UNIV', '대학', ''), ('HUB', '거점·체험존', '')],
+    'SCHOOL_PRIORITY': [('REMOTE', '도서벽지', '')],
+    'CONTENT_DEVICE': [('PC', 'PC·노트북', ''), ('MOBILE', '휴대폰', ''), ('XR_DEVICE', 'VR·XR 기기', '')],
+    'TEACHER_STATUS': [('PENDING', '승인 대기', '')],
+    'ASSIGN_STATUS': [('REPLACED', '대체됨', '')],
+    'DOC_CHECK_RESULT': [('PENDING', '검수 대기', ''), ('EXPIRED', '기간 만료', '')],
+    'PURCHASE_STATUS': [('REJECTED', '반려', ''), ('CANCELED', '취소', '')],
+    'WORK_ORDER_STATUS': [('CANCELED', '취소', '')],
+    'RETENTION_PERIOD': [('Y1', '1년', '')],
+    'MANDATORY_TRAINING': [('BULLYING', '직장 내 괴롭힘 예방교육', '법정 의무인지는 노무사 확인')],
+}
+# 1차 새 공통코드 7개(분류표 '1단계 통합'). 2차 26개·3차 3개는 해당 화면을 설계할 때 더함
+V10_NEW = [
+    ('CLASS_REQUEST_STATUS', '수업 신청 처리 상태', STATE, 'ED-02-02', [('RECEIVED', '접수'), ('APPROVED', '승인'), ('HOLD', '보류'), ('REJECTED', '반려')]),
+    ('CLASS_PLAN_STATUS', '수업 편성 상태', STATE, 'ED-03-02', [('PLANNED', '계획'), ('CONFIRMED', '확정'), ('CHANGED', '변경'), ('CANCELED', '취소'), ('DONE', '완료')]),
+    ('HR_CHANGE_STATUS', '인사 변동 처리 상태', STATE, 'HR-02-03', [('SUBMITTED', '현장 등록'), ('APPROVED', '본사 승인'), ('REJECTED', '반려')]),
+    ('CONSULT_TYPE', '상담 유형', KIND2, 'CR-03-02', [('CLASS', '수업'), ('TEACHER', '강사'), ('KIT', '교구'), ('KIOSK', '키오스크'), ('SETTLE', '정산'), ('ETC', '기타')]),
+    ('CONSULT_RESULT', '상담 결과', JUDGE, 'CR-03-02', [('SOLVED', '해결'), ('GUIDED', '안내'), ('LEAD', '영업 기회'), ('COMPLAINT', '민원')]),
+    ('TEMPLATE_STATUS', '문구 틀 승인 상태', STATE, 'CH-01-04', [('REQUESTED', '신청'), ('REVIEWING', '검수 중'), ('APPROVED', '승인'), ('REJECTED', '반려')]),
+    ('ACCOUNT_STATUS', '로그인 계정 상태', STATE, 'SY-02-01', [('WAITING', '대기'), ('ACTIVE', '사용'), ('LOCKED', '잠김'), ('CLOSED', '해지')]),
+]
+
+
+def v10(groups):
+    """처음 값(groups)을 고치고, 이미 쓰는 DB에 넣을 수정 목록(ops)을 돌려줌. ops는 '바꾸기 전 값'을 함께 적음"""
+    ops, G = [], {g['code']: g for g in groups}
+    for g in groups:
+        g.setdefault('use', 'Y')
+    for g in groups:
+        new = V10_CATEGORY.get(g['code'], KIND2 if g['category'] == KIND else g['category'])
+        sets = {**({'category': new} if new != g['category'] else {}), **V10_GROUP.get(g['code'], {})}
+        sets = {k: v for k, v in sets.items() if g[k] != v}
+        if sets:
+            ops.append({'op': 'group', 'group': g['code'], 'set': {k: [g[k], v] for k, v in sets.items()}})
+            g.update(sets)
+    for group, code, sets in V10_CODE:
+        g = G[group]
+        cur = next((c for c in g['codes'] if c['code'] == code), None)
+        if cur is None:   # 원본에서 이미 새 코드로 바뀜 → DB 쪽만 바꾸면 됨(바꾸기 전 이름·설명은 같음)
+            cur = next(c for c in g['codes'] if c['code'] == sets['code'])
+            ops.append({'op': 'code', 'group': group, 'code': code, 'set': {'code': [code, sets['code']]}})
+            continue
+        ops.append({'op': 'code', 'group': group, 'code': code, 'set': {k: [cur[k], v] for k, v in sets.items()}})
+        cur.update(sets)
+    for group, values in V10_ADD.items():
+        g = G[group]
+        for code, name, desc in values:
+            ops.append({'op': 'add', 'group': group, 'code': code, 'name': name, 'desc': desc, 'use': 'Y'})
+            if not any(c['code'] == code for c in g['codes']):
+                g['codes'].append({'code': code, 'name': name, 'use': 'Y', 'desc': desc})
+    for code, name, kind, owner, values in V10_NEW:
+        groups.append({'code': code, 'name': name, 'desc': '', 'category': kind, 'owner': owner, 'ref': '',
+                       'codes': [{'code': c, 'name': n, 'use': 'Y', 'desc': ''} for c, n in values]})
+    for g in groups:
+        g.setdefault('use', 'Y')
+    return [{'id': 'v1.0', 'by': V10_BY, 'ops': ops}]
+
+
 # 가이드에 예시로 나오지만 이미 마스터가 있는 그룹 코드·이름
 ALIAS = {
     'C11.employment_status': (['EMP_STATUS'], ['재직상태']),
@@ -195,6 +293,8 @@ def main():
         assert len(desc) <= 500 and all(len(d) <= 500 for *_, d in values), code
         groups.append({'code': code, 'name': name, 'desc': desc, 'category': kind, 'owner': owner, 'ref': '',
                        'codes': [{'code': c, 'name': n, 'use': 'Y', 'desc': d} for c, n, d in values]})
+    patches = v10(groups)
+    assert all(g['category'] in CATEGORIES for g in groups), [g['code'] for g in groups if g['category'] not in CATEGORIES]
     owners = {r[0] for r in csv.reader(open(os.path.join(ROOT, 'data', '03_전체분류표.csv'), encoding='utf-8-sig'))}
     assert all(g['owner'] in owners for g in groups), [g['code'] for g in groups if g['owner'] not in owners]
     # 스스로 충돌하지 않는지 확인
@@ -207,9 +307,9 @@ def main():
         cs = [c['code'] for c in g['codes']]
         assert len(set(cs)) == len(cs) and all(re.fullmatch(r'[A-Z0-9][A-Z0-9_-]{0,39}', c) for c in cs), g['code']
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump({'groups': groups, 'reserved': reserved}, f, ensure_ascii=False, indent=1)
+        json.dump({'categories': CATEGORIES, 'groups': groups, 'reserved': reserved, 'patches': patches}, f, ensure_ascii=False, indent=1)
     hold = sum(c['use'] == 'N' for g in groups for c in g['codes'])
-    print(f"그룹 {len(groups)} · 값 {sum(len(g['codes']) for g in groups)} (보류라 사용 안 함 {hold}) · 막을 마스터 {len({r['no'] for r in reserved})}개 {len(reserved)}칸")
+    print(f"그룹 {len(groups)} · 값 {sum(len(g['codes']) for g in groups)} (사용 안 함 {hold}) · 수정 v1.0 {len(patches[0]['ops'])}건 · 막을 마스터 {len({r['no'] for r in reserved})}개 {len(reserved)}칸")
 
 
 if __name__ == '__main__':

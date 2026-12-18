@@ -302,10 +302,10 @@ function decisionView(){
 /* ---------- 공통코드(Dictionary) 관리: 그룹(ERP_CODE_GROUP)과 값(ERP_CODE)을 편집자 이상이 바로 고침. 바꾼 내용은 ERP_CODE_LOG에 쌓임
    전사 마스터(M·C)와 같은 그룹은 서버가 막음(master-code/common_code.json의 reserved). 지우기는 없고 '사용' 표시를 끔 */
 let dict=null,cg='',cf={},clog=null,dd={};   // dd: 아직 저장하지 않은 줄 {값 번호 | 'new:그룹': {ver,code,name,desc,sort,use}}
-const CCAT=['진행 상태','사유','업무 분류','공용값'],CF=['code','name','desc','sort','use'];
+const CCAT=commonCode.categories,CF=['code','name','desc','sort','use'];
 const cEdit=()=>writer()&&!offline,cCodes=g=>dict.codes.filter(c=>c.group===g),cGroup=()=>dict.groups.find(g=>g.group===cg);
 function loadDict(){
- if(offline){let id=0;dict={groups:commonCode.groups.map((g,i)=>({...g,group:g.code,sort:(i+1)*10,use:'Y'})),codes:commonCode.groups.flatMap(g=>g.codes.map((c,j)=>({...c,id:++id,group:g.code,sort:(j+1)*10})))};return}
+ if(offline){let id=0;dict={groups:commonCode.groups.map((g,i)=>({...g,group:g.code,sort:(i+1)*10,use:g.use||'Y'})),codes:commonCode.groups.flatMap(g=>g.codes.map((c,j)=>({...c,id:++id,group:g.code,sort:(j+1)*10})))};return}
  dict={groups:[],codes:[],wait:true};api('dict').then(r=>{dict=r;if(view==='dict')paint()}).catch(e=>notify(e.message))
 }
 function dictFilters(){
@@ -348,7 +348,7 @@ function cLog(rows){
  return `<table class="dtable"><thead><tr><th>언제</th><th>누가</th><th>한 일</th><th>바뀐 내용</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(time(r.created))}</td><td>${esc(r.byName)}</td><td>${esc(r.action)}</td><td><b>${esc(r.codeId?r.after.code+' '+r.after.name:r.after.name)}</b>${r.before?Object.keys(cLabel).filter(k=>k in r.after&&r.before[k]!==r.after[k]).map(k=>`<br>${cLabel[k]}: ${esc(r.before[k]===''?'(빈칸)':r.before[k])} → ${esc(r.after[k]===''?'(빈칸)':r.after[k])}`).join(''):''}</td></tr>`).join('')}</tbody></table>`
 }
 function cForm(g){
- const x=g||{group:'',name:'',category:CCAT[2],owner:'',desc:'',sort:Math.max(0,...dict.groups.map(v=>v.sort))+10,use:'Y'};
+ const x=g||{group:'',name:'',category:'종류·구분',owner:'',desc:'',sort:Math.max(0,...dict.groups.map(v=>v.sort))+10,use:'Y'};
  modal(g?'그룹 정보 고치기':'공통코드 그룹 추가',`${g?'':'<p class="hint">전사 마스터(M·C)에 있는 항목은 여기서 만들 수 없습니다. 같은 이름이면 저장할 때 알려 줍니다.</p>'}<form id="cform" class="form note">${g?'<div class="full">'+code(g.group)+' <small class="minor">그룹 코드는 프로그램이 찾는 이름이라 바꾸지 않습니다.</small></div>':fld('group','그룹 코드 (영문 대문자, 예: GENDER)')}${fld('name','그룹 이름',x.name)}${fld('category','종류',x.category,CCAT)}${fld('owner','관리 기능 (분류 코드, 예: HR-02-01)',x.owner)}${fld('sort','순서',x.sort,null,'','number')}${fld('use','사용',x.use,[['Y','사용'],['N','사용 안 함']])}<label class="full">설명<textarea name="desc" maxlength="500">${esc(x.desc)}</textarea></label></form>`,ok('cgsave','저장',{g:g?g.group:'',ver:g?g.ver:''}))
 }
 async function cSave(key){

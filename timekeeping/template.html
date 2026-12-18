@@ -221,7 +221,7 @@ function validate(){const out=[],add=(r,emp,d,msg)=>{const g=G('MC_VALIDATION_RU
     if(CFG.cover&&a.reason==='LEAVE_COVER'&&!isLv(A(a.cover,d)?.actual))add('V03',e.id,d,`대체 대상 ${E(a.cover)?.name||'없음'}이 그날 연차가 아님`)}
    if(CFG.cover&&reg&&a?.actual==='ANNUAL'&&!shorts().some(s=>A(s.id,d)?.cover===e.id))add('V03B',e.id,d,'대체 근무자 없음')}
   const lv=leave(e.id);if(lv&&lv.bal<0)add('V04',e.id,null,`잔여 ${lv.bal}일`);
-  if(inMonth(e.contractEnd)&&!S.changes.some(c=>c.emp===e.id&&c.type==='LEAVE'))add('V09',e.id,null,`계약 종료 ${e.contractEnd}`)}
+  if(inMonth(e.contractEnd)&&!S.changes.some(c=>c.emp===e.id&&isResign(c.type)))add('V09',e.id,null,`계약 종료 ${e.contractEnd}`)}
  S.ot.filter(o=>inMonth(o.date)&&['REQUESTED','APPROVED'].includes(o.status)).forEach(o=>add('V06',o.emp,dayOf(o.date),o.status==='REQUESTED'?'연장 신청 승인 대기':'연장 실적 확인 대기'));
  const wk={};S.ot.filter(o=>!o.lump&&inMonth(o.date)&&['REQUESTED','APPROVED','CONFIRMED'].includes(o.status)).forEach(o=>{const d=dayOf(o.date),k=o.emp+'|'+(d-(dow(d)+6)%7);wk[k]=(wk[k]||0)+(o.actualMin??Math.max(0,mins(o.to)-mins(o.from)))});
  Object.entries(wk).forEach(([k,m])=>{if(m>RL.weekLimit*60){const[id,s]=k.split('|');add('V07',id,Math.max(1,+s),`주(월~일) 연장+휴일 ${m/60}시간`)}});
@@ -509,7 +509,9 @@ const H={
   t=[['입사일','부서','직급','성명',...cols.map(c=>c[1])],...ppl.map(e=>[e.hire,CFG.tab,L('MC_GRADE',e.grade),e.name,...cols.map(([k])=>(snap[e.id]||{})[k]??0)])].map(r=>r.join('\t')).join('\n');
   try{await navigator.clipboard.writeText(t);toast('복사됨 — 엑셀 급여대장에 붙여넣기')}catch(e){toast('복사가 막혀 있습니다. 표를 직접 선택해 복사하세요')}},
 };
-function applyChange(c){const e=E(c.emp);if(c.type==='LEAVE'&&e)e.leaveDate=c.eff;
+// 퇴사는 RESIGN(공통코드 수정 v1.0). 이 브라우저에 남아 있는 옛 기록 LEAVE도 퇴사로 읽음
+const isResign=t=>t==='RESIGN'||t==='LEAVE';
+function applyChange(c){const e=E(c.emp);if(isResign(c.type)&&e)e.leaveDate=c.eff;
  if(c.type==='HIRE'&&!e){const type=G('MC_GRADE',c.grade).attrs?.emp_type||'REGULAR';let n=S.emps.length+1;while(E('N'+pad(n)))n++;const id='N'+pad(n);S.emps.push({id,name:c.name||'신규',type,grade:c.grade,duty:c.duty,hire:c.eff,contractEnd:null,base:0,leaveDate:null});if(type==='REGULAR')S.priorLeave[id]={grant:0,used:0};S.hq[id]={N:0,O:0,P:0,R:0,S:0};c.emp=id}
  if(c.type==='GRADE_CHANGE'&&e)e.grade=c.grade;if(c.type==='DUTY_CHANGE'&&e)e.duty=c.duty}
 const F={
@@ -525,7 +527,7 @@ const F={
   log(E(MGR).name,'매니저 앱',e.type==='SHORT'?'단기 근무 입력':'근무코드 변경',`${e.name} 11/${d} → ${code?L('MC_WORK_CODE',code):'근무 없음'}`);closeSheet();persist()},
  addShort:(f)=>{const d=dayOf(f.date.value);closeSheet();if(!inMonth(f.date.value))return toast('11월 날짜를 고르세요');cellSheet(f.e.value,d)},
  confOt:(f)=>{const r=S.ot.find(x=>x.id===f.dataset.id);r.actualMin=Math.max(0,mins(f.to.value)-mins(f.from.value));r.actualFrom=f.from.value;r.actualTo=f.to.value;r.status='CONFIRMED';r.postBy=MGR;log(E(MGR).name,'매니저 앱','연장 실적 확인',`${E(r.emp).name} ${r.date} ${r.actualMin}분`);closeSheet();persist();toast('확인 — 본사 급여대장 연장수당에 반영')},
- change:(f)=>{const t=f.type.value;if(t!=='HIRE'&&!f.emp.value)return toast('대상 직원을 고르세요');S.changes.unshift({id:'PC-'+Date.now(),emp:f.emp.value||null,name:f.name.value,type:t,grade:f.grade.value,duty:f.duty.value,eff:f.eff.value,last:t==='LEAVE'?f.eff.value:null,reason:t==='LEAVE'?f.reason.value:null,memo:f.memo.value,status:'SUBMITTED'});log(E(MGR).name,'매니저 앱','인사 변동 등록',`${E(f.emp.value)?.name||f.name.value} ${L('MC_CHANGE_TYPE',t)}`);persist();toast('등록 — 본사 승인 대기')},
+ change:(f)=>{const t=f.type.value;if(t!=='HIRE'&&!f.emp.value)return toast('대상 직원을 고르세요');S.changes.unshift({id:'PC-'+Date.now(),emp:f.emp.value||null,name:f.name.value,type:t,grade:f.grade.value,duty:f.duty.value,eff:f.eff.value,last:isResign(t)?f.eff.value:null,reason:isResign(t)?f.reason.value:null,memo:f.memo.value,status:'SUBMITTED'});log(E(MGR).name,'매니저 앱','인사 변동 등록',`${E(f.emp.value)?.name||f.name.value} ${L('MC_CHANGE_TYPE',t)}`);persist();toast('등록 — 본사 승인 대기')},
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const fn=H[b.dataset.act];if(fn){e.preventDefault();fn(b.dataset,b)}});
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-form]');if(!f)return;e.preventDefault();F[f.dataset.form]?.(f)});

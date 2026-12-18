@@ -1,4 +1,12 @@
 {
+ "categories": [
+  "진행 상태",
+  "판정·등급",
+  "사유",
+  "종류·구분",
+  "신고·외부 코드",
+  "공용값"
+ ],
  "groups": [
   {
    "code": "SALES_STAGE",
@@ -61,14 +69,27 @@
      "name": "미수주",
      "use": "Y",
      "desc": "원문 결과 분리"
+    },
+    {
+     "code": "NEGO",
+     "name": "협상 대상",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "FAILED",
+     "name": "유찰",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "BID_OPINION",
-   "name": "참여 판정 · 실무 의견",
+   "name": "입찰 참여 의견",
    "desc": "",
-   "category": "업무 분류",
+   "category": "판정·등급",
    "owner": "SD-02-05",
    "ref": "P02",
    "codes": [
@@ -96,13 +117,14 @@
      "use": "Y",
      "desc": "가능 인력 부족으로 불참 의견"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "BID_DECISION",
-   "name": "참여 판정 · 대표 결정",
+   "name": "입찰 참여 결정",
    "desc": "",
-   "category": "업무 분류",
+   "category": "판정·등급",
    "owner": "SD-02-05",
    "ref": "P02",
    "codes": [
@@ -118,13 +140,14 @@
      "use": "Y",
      "desc": "대표가 불참을 최종 결정"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "PROCURE_ROUTE",
    "name": "조달 경로",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "SD-01-01",
    "ref": "P03",
    "codes": [
@@ -152,13 +175,14 @@
      "use": "Y",
      "desc": "원청 요청에 따라 일부 과업 제안"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "CONTRACT_METHOD",
    "name": "계약 방식",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "SD-06-02",
    "ref": "P04",
    "codes": [
@@ -192,13 +216,14 @@
      "use": "Y",
      "desc": "민간 기업과 서비스 이용 계약"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "PLACE_TYPE",
    "name": "장소 유형",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "CR-02-02",
    "ref": "P05",
    "codes": [
@@ -245,7 +270,7 @@
      "desc": "평생학습관 디지털 강좌"
     },
     {
-     "code": "OFFICE",
+     "code": "COMMUNITY",
      "name": "행정복지센터",
      "use": "Y",
      "desc": "행정복지센터 주민 특강"
@@ -291,14 +316,39 @@
      "name": "기업 매장",
      "use": "Y",
      "desc": "매장 내 키오스크 체험"
+    },
+    {
+     "code": "CARE",
+     "name": "돌봄센터",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "KINDER",
+     "name": "유치원·어린이집",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "UNIV",
+     "name": "대학",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "HUB",
+     "name": "거점·체험존",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "ASSET_ROLE",
    "name": "자산 역할",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "KM-06-03",
    "ref": "P06",
    "codes": [
@@ -339,18 +389,19 @@
      "desc": "복구용 사본"
     },
     {
-     "code": "SORT",
+     "code": "CLEANUP",
      "name": "정리 대상",
      "use": "Y",
      "desc": "보존 여부를 확인할 중복 사본"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "CONTENT_FORMAT",
    "name": "콘텐츠 형식",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "KM-02-03",
    "ref": "P07",
    "codes": [
@@ -384,13 +435,14 @@
      "use": "Y",
      "desc": "펀조이보드 수업용 교안"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "CONTENT_DEVICE",
-   "name": "콘텐츠 형식 · 대상 기기",
+   "name": "콘텐츠 대상 기기",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "KM-02-03",
    "ref": "P07",
    "codes": [
@@ -405,14 +457,33 @@
      "name": "태블릿",
      "use": "Y",
      "desc": "수업용 대여 태블릿에서 실행"
+    },
+    {
+     "code": "PC",
+     "name": "PC·노트북",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "MOBILE",
+     "name": "휴대폰",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "XR_DEVICE",
+     "name": "VR·XR 기기",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "SEND_CHANNEL",
    "name": "발신 채널",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "CH-01-01",
    "ref": "P08",
    "codes": [
@@ -459,7 +530,7 @@
      "desc": "알림톡 실패 후 문자 재발송"
     },
     {
-     "code": "BIZ",
+     "code": "ALIMTALK",
      "name": "알림톡",
      "use": "Y",
      "desc": "수강 신청 안내를 알림톡으로 전송"
@@ -488,18 +559,19 @@
      "use": "Y",
      "desc": "외부 열람용 교안 주소 공유"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "NOTICE_TARGET",
    "name": "알림 대상",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "CH-01-03",
    "ref": "P09",
    "codes": [
     {
-     "code": "TEACHER",
+     "code": "SCHOOL_TEACHER",
      "name": "학교 담당교사",
      "use": "Y",
      "desc": "학교 수업 시간표 조율"
@@ -541,18 +613,19 @@
      "desc": "구독 갱신일 또는 구매 내역 안내"
     },
     {
-     "code": "TEACHER_EXT",
+     "code": "INSTRUCTOR",
      "name": "강사",
      "use": "Y",
      "desc": "출강 요청과 배정 결과 전달"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "SEND_PURPOSE",
    "name": "발신 목적",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "CH-01-03",
    "ref": "P10",
    "codes": [
@@ -580,13 +653,14 @@
      "use": "Y",
      "desc": "휴관·점검"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "ABSENCE_TYPE",
    "name": "휴직 종류",
    "desc": "",
-   "category": "사유",
+   "category": "종류·구분",
    "owner": "HR-04-05",
    "ref": "P11",
    "codes": [
@@ -615,7 +689,7 @@
      "desc": "가족돌봄휴직 발령 확인"
     },
     {
-     "code": "OTHER",
+     "code": "ETC",
      "name": "기타",
      "use": "Y",
      "desc": "근거 문서 필요"
@@ -632,13 +706,14 @@
      "use": "Y",
      "desc": "요양 기간과 그 뒤 30일은 해고 금지. 근로기준법 제23조"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "DUAL_JOB",
    "name": "겸직 여부",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-02-03",
    "ref": "P12",
    "codes": [
@@ -654,13 +729,14 @@
      "use": "Y",
      "desc": "기준일에 두 소속의 배치 기간이 겹침"
     }
-   ]
+   ],
+   "use": "N"
   },
   {
    "code": "INSURANCE_TYPE",
-   "name": "4대보험 적용 · 보험 종류",
+   "name": "4대보험 종류",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-05-02",
    "ref": "P13",
    "codes": [
@@ -687,14 +763,21 @@
      "name": "산재보험",
      "use": "Y",
      "desc": "산재보험 적용 확인 건"
+    },
+    {
+     "code": "LTC",
+     "name": "장기요양보험",
+     "use": "Y",
+     "desc": "건강보험과 함께 걷음. 화폐박물관 급여대장 칸"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "INSURANCE_COVERAGE",
-   "name": "4대보험 적용 · 판정",
+   "name": "4대보험 적용 판정",
    "desc": "",
-   "category": "업무 분류",
+   "category": "판정·등급",
    "owner": "HR-05-02",
    "ref": "P13",
    "codes": [
@@ -716,14 +799,15 @@
      "use": "Y",
      "desc": "해당 기간의 적용 자료 확인 대기"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "NATIONALITY_TYPE",
-   "name": "국적 구분·체류자격",
+   "name": "국적 구분",
    "desc": "",
-   "category": "업무 분류",
-   "owner": "HR-05-02",
+   "category": "종류·구분",
+   "owner": "HR-02-01",
    "ref": "P14",
    "codes": [
     {
@@ -738,13 +822,14 @@
      "use": "Y",
      "desc": "인사 원장의 외국인 구분 확인 후 체류자격 별도 연결"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "VULNERABLE_TYPE",
    "name": "취약계층 유형",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-02-01",
    "ref": "P15",
    "codes": [
@@ -785,18 +870,19 @@
      "desc": "보류 — 확인한 뒤 사용 · 사업의 실업 기간 증빙 확인"
     },
     {
-     "code": "OTHER",
+     "code": "ETC",
      "name": "기타 인정 유형",
      "use": "N",
      "desc": "보류 — 확인한 뒤 사용 · 기타 인정 근거와 적용 사업을 명시"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "DISABILITY_TYPE",
    "name": "장애 여부·정도",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-02-01",
    "ref": "P16",
    "codes": [
@@ -824,13 +910,14 @@
      "use": "Y",
      "desc": "판정 자료가 아직 없는 경우"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "WORK_SHIFT",
-   "name": "근무조",
+   "name": "화폐박물관 근무조",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-10-04",
    "ref": "P17",
    "codes": [
@@ -858,13 +945,14 @@
      "use": "Y",
      "desc": "화폐박물관 근무표의 숫자 4을 보조인력 배정으로 연결"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "ATTEND_SCOPE",
    "name": "ERP 근태 대상",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-04-12",
    "ref": "P18",
    "codes": [
@@ -880,7 +968,8 @@
      "use": "Y",
      "desc": "수기 출근부 사용이 확인된 경우에만 선택"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "TEACHER_STATUS",
@@ -913,14 +1002,21 @@
      "name": "제외",
      "use": "Y",
      "desc": "배정 대상 제외가 승인됨"
+    },
+    {
+     "code": "PENDING",
+     "name": "승인 대기",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "LABOR_COST_TYPE",
    "name": "노무비 구분",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "FI-07-05",
    "ref": "P20",
    "codes": [
@@ -942,13 +1038,14 @@
      "use": "Y",
      "desc": "원가계산서에 구분된 이윤"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "SCHOOL_PRIORITY",
    "name": "학교 우선 대상",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "CR-02-07",
    "ref": "P21",
    "codes": [
@@ -971,18 +1068,25 @@
      "desc": "학교 유형이 특수학교임을 확인"
     },
     {
-     "code": "OTHER",
+     "code": "ETC",
      "name": "기타 정책 대상",
      "use": "Y",
      "desc": "공고에 명시된 다른 우선 요건 기록"
+    },
+    {
+     "code": "REMOTE",
+     "name": "도서벽지",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "SITE_OPEN_TYPE",
-   "name": "사업장 날 구분 · 개관 여부",
+   "name": "개관 여부",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-10-02",
    "ref": "H01",
    "codes": [
@@ -998,13 +1102,14 @@
      "use": "Y",
      "desc": "점검 근무가 있어도 관람객 입장이 없는 휴관일"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "HOLIDAY_YN",
    "name": "사업장 날 구분 · 공휴일 여부",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-10-02",
    "ref": "H01",
    "codes": [
@@ -1020,7 +1125,8 @@
      "use": "Y",
      "desc": "달력상 공휴일이 아닌 날로 확인"
     }
-   ]
+   ],
+   "use": "N"
   },
   {
    "code": "WORK_REASON",
@@ -1054,13 +1160,14 @@
      "use": "Y",
      "desc": "특별 전시 지원을 위한 추가 배정"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "OVERTIME_TYPE",
    "name": "연장·휴일근로 구분",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-04-03",
    "ref": "H03",
    "codes": [
@@ -1094,13 +1201,14 @@
      "use": "Y",
      "desc": "개인의 지정 주휴일 근무 확인"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "COMPENSATION_TYPE",
    "name": "보상 방식",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-09-06",
    "ref": "H04",
    "codes": [
@@ -1116,13 +1224,14 @@
      "use": "N",
      "desc": "보류 — 확인한 뒤 사용 · 서면합의와 적용 범위 확인"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "HR_CHANGE_TYPE",
-   "name": "인사 변동 종류",
+   "name": "인사 발령·변동 종류",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-02-03",
    "ref": "H05",
    "codes": [
@@ -1133,7 +1242,7 @@
      "desc": "입사 발령과 소속 시작일 등록"
     },
     {
-     "code": "LEAVE",
+     "code": "RESIGN",
      "name": "퇴사",
      "use": "Y",
      "desc": "퇴사 발령에 따라 재직 기간 종료"
@@ -1167,8 +1276,45 @@
      "name": "계열사 전적",
      "use": "Y",
      "desc": "계열사 이동 전후 소속 기간 연결"
+    },
+    {
+     "code": "RELOCATE",
+     "name": "전보",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "PROMOTE",
+     "name": "승진",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "CONCURRENT",
+     "name": "겸직",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "ABSENCE",
+     "name": "휴직",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "RETURN",
+     "name": "복직",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "RENEW",
+     "name": "계약 갱신",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "RESIGN_REASON",
@@ -1191,12 +1337,31 @@
      "desc": "퇴사 원장에 본인 개인사유 명시"
     },
     {
-     "code": "OTHER",
+     "code": "ETC",
      "name": "기타",
      "use": "Y",
      "desc": "사유 기록"
+    },
+    {
+     "code": "RETIREMENT",
+     "name": "정년",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "ADVISED",
+     "name": "권고사직",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "DISMISSAL",
+     "name": "해고",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "CLOSE_STATUS",
@@ -1236,13 +1401,14 @@
      "use": "Y",
      "desc": "잠금 뒤 수정이 필요하면 본사가 사유를 적고 풂 → DRAFT. 이전 스냅샷은 버전으로 남김"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "PAY_ITEM",
    "name": "급여 기준 항목",
    "desc": "",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-05-01",
    "ref": "H08",
    "codes": [
@@ -1303,10 +1469,35 @@
     {
      "code": "PAY_DAY",
      "name": "지급일",
+     "use": "N",
+     "desc": "급여 항목이 아니라 사업장마다 정하는 날짜"
+    },
+    {
+     "code": "EMP_INS_RATE",
+     "name": "고용보험 요율",
      "use": "Y",
-     "desc": "해당 급여 규칙의 지급일 조회"
+     "desc": ""
+    },
+    {
+     "code": "BIZ_TAX_RATE",
+     "name": "사업소득세율",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "LOCAL_TAX_RATE",
+     "name": "지방소득세율",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "WEEKLY_HOLIDAY_MIN_HOURS",
+     "name": "주휴 기준 주 시간",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "OVERTIME_CHECK",
@@ -1328,7 +1519,8 @@
      "use": "Y",
      "desc": "관리자가 수행 기록을 사후 확인"
     }
-   ]
+   ],
+   "use": "N"
   },
   {
    "code": "CLASS_STATUS",
@@ -1356,13 +1548,14 @@
      "use": "Y",
      "desc": "수업 실행 완료"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "DOC_CHECK_RESULT",
    "name": "강사 제출서류 검수",
    "desc": "",
-   "category": "진행 상태",
+   "category": "판정·등급",
    "owner": "TP-03-01",
    "ref": "P23",
    "codes": [
@@ -1383,8 +1576,21 @@
      "name": "보완",
      "use": "Y",
      "desc": "추가 자료 요청"
+    },
+    {
+     "code": "PENDING",
+     "name": "검수 대기",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "EXPIRED",
+     "name": "기간 만료",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "ASSIGN_STATUS",
@@ -1411,14 +1617,21 @@
      "name": "취소",
      "use": "Y",
      "desc": "취소 이력 유지"
+    },
+    {
+     "code": "REPLACED",
+     "name": "대체됨",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "CHECK_SEVERITY",
    "name": "근태 검증 등급",
    "desc": "",
-   "category": "공용값",
+   "category": "판정·등급",
    "owner": "HR-04-06",
    "ref": "H10",
    "codes": [
@@ -1434,7 +1647,8 @@
      "use": "Y",
      "desc": "표시만"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "GENDER",
@@ -1462,7 +1676,8 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "USE_YN",
@@ -1484,7 +1699,8 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "REQUEST_STATUS",
@@ -1523,8 +1739,15 @@
      "name": "취소",
      "use": "Y",
      "desc": ""
+    },
+    {
+     "code": "DONE",
+     "name": "실시 완료",
+     "use": "Y",
+     "desc": "연장근로: 신청 → 승인 → 실시 완료 → 실적 확인"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "ESIGN_STATUS",
@@ -1564,7 +1787,8 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "PURCHASE_STATUS",
@@ -1615,14 +1839,27 @@
      "name": "지급",
      "use": "Y",
      "desc": ""
+    },
+    {
+     "code": "REJECTED",
+     "name": "반려",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "CANCELED",
+     "name": "취소",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "LEARNER_ATTENDANCE",
    "name": "학습자 출결",
    "desc": "설계 문서 ED. 직원 근태는 마스터 C12를 씀",
-   "category": "진행 상태",
+   "category": "판정·등급",
    "owner": "ED-05-02",
    "ref": "",
    "codes": [
@@ -1656,7 +1893,8 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "WORK_ORDER_STATUS",
@@ -1689,12 +1927,19 @@
      "name": "보류",
      "use": "Y",
      "desc": ""
+    },
+    {
+     "code": "CANCELED",
+     "name": "취소",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "ISSUE_STATUS",
-   "name": "이슈 상태",
+   "name": "개발 이슈 상태",
    "desc": "설계 문서 DV",
    "category": "진행 상태",
    "owner": "DV-01-05",
@@ -1724,7 +1969,8 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "PORTAL_USER_STATUS",
@@ -1764,7 +2010,8 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "LESSON_DOC_STATUS",
@@ -1798,7 +2045,8 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "AI_REQUEST_STATUS",
@@ -1838,13 +2086,14 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "EI_LOSS_REASON",
    "name": "고용보험 상실 사유",
    "desc": "고용보험 피보험자격 상실신고의 사유 번호(고용보험법 제15조). 사실과 다르게 신고하면 과태료. 퇴사 사유(RESIGN_REASON)는 사내 분류, 이 값은 신고용. 세부 번호는 근로복지공단 코드표로 한 번 더 맞춰 볼 것",
-   "category": "사유",
+   "category": "신고·외부 코드",
    "owner": "HR-05-02",
    "ref": "",
    "codes": [
@@ -1902,13 +2151,14 @@
      "use": "Y",
      "desc": "다른 사업장에서 피보험자격 취득"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "WORK_HOUR_REDUCTION",
    "name": "근로시간 단축 종류",
    "desc": "법으로 신청할 수 있는 근로시간 단축. 단축 시간·기간 같은 값은 근태 규정 결정 뒤에 정함",
-   "category": "사유",
+   "category": "종류·구분",
    "owner": "HR-09-09",
    "ref": "",
    "codes": [
@@ -1948,13 +2198,14 @@
      "use": "Y",
      "desc": "남녀고용평등법 제22조의3"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "MANDATORY_TRAINING",
    "name": "법정 의무교육",
    "desc": "해마다 챙겨야 하는 법정 교육. 수료증·참석자 명단 같은 증빙은 3년 보관. 대상·시간은 사업장 규모에 따라 다름",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-07-01",
    "ref": "",
    "codes": [
@@ -1987,14 +2238,21 @@
      "name": "개인정보보호 교육",
      "use": "Y",
      "desc": "개인정보보호법 제28조. 개인정보 취급자"
+    },
+    {
+     "code": "BULLYING",
+     "name": "직장 내 괴롭힘 예방교육",
+     "use": "Y",
+     "desc": "법정 의무인지는 노무사 확인"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "ACCIDENT_TYPE",
    "name": "사고 발생 형태",
    "desc": "직원 산재와 관람객 안전사고에 같이 씀. 산업안전보건공단 「산업재해 기록·분류에 관한 기술지원규정」 부록1 분류와 맞춰 볼 것",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "HR-08-04",
    "ref": "",
    "codes": [
@@ -2082,13 +2340,14 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "ACCIDENT_LEVEL",
    "name": "사고 보고 등급",
    "desc": "보고 의무가 갈리는 기준. 박물관·과학관처럼 여러 사람이 쓰는 시설의 관람객 사고는 중대재해처벌법의 중대시민재해도 확인",
-   "category": "업무 분류",
+   "category": "판정·등급",
    "owner": "CX-06-03",
    "ref": "",
    "codes": [
@@ -2116,13 +2375,14 @@
      "use": "Y",
      "desc": "사망 1명 이상, 6개월 이상 치료할 부상 2명 이상 등. 지체 없이 보고(산업안전보건법 제54조)"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "PROOF_TYPE",
    "name": "지출 증빙 종류",
    "desc": "건당 3만 원(부가세 포함)을 넘는 지출은 적격증빙 4가지 중 하나를 받아야 함(법인세법 제116조). 못 받으면 2% 가산세. 증빙은 5년 보관",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "FI-05-03",
    "ref": "",
    "codes": [
@@ -2174,13 +2434,14 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "VAT_TYPE",
    "name": "부가세 과세 유형",
    "desc": "매출·매입 건마다 붙임. 교육 용역은 면세가 될 수 있어(부가가치세법 제26조) 계약마다 확인",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "FI-02-01",
    "ref": "",
    "codes": [
@@ -2208,7 +2469,8 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "TAX_INVOICE_AMEND",
@@ -2272,13 +2534,14 @@
      "use": "Y",
      "desc": "당초 작성일자"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "BIZ_INCOME_CODE",
    "name": "사업소득 업종 코드",
    "desc": "강사료를 사업소득(3.3%)으로 줄 때 지급명세서에 적는 국세청 업종 코드. 다른 업종 코드는 필요할 때 국세청 코드로 더함",
-   "category": "업무 분류",
+   "category": "신고·외부 코드",
    "owner": "FI-02-02",
    "ref": "",
    "codes": [
@@ -2293,14 +2556,39 @@
      "name": "기타 자영업",
      "use": "Y",
      "desc": ""
+    },
+    {
+     "code": "940925",
+     "name": "방과후강사",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "940926",
+     "name": "소프트웨어 프리랜서",
+     "use": "Y",
+     "desc": "개발 외주"
+    },
+    {
+     "code": "940600",
+     "name": "자문·고문",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "940100",
+     "name": "저술가",
+     "use": "Y",
+     "desc": "집필"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "OTHER_INCOME_CODE",
    "name": "기타소득 구분 코드",
    "desc": "일시적인 강연료·원고료를 기타소득으로 줄 때 지급명세서에 적는 국세청 소득 구분. 71~74 같은 다른 번호는 홈택스 코드표로 확인해 더함",
-   "category": "업무 분류",
+   "category": "신고·외부 코드",
    "owner": "FI-02-02",
    "ref": "",
    "codes": [
@@ -2308,7 +2596,7 @@
      "code": "76",
      "name": "강연료 등",
      "use": "Y",
-     "desc": "고용관계 없이 일시적으로 제공한 강연·심사·자문"
+     "desc": "고용관계 없이 일시적으로 제공한 강연·심사. 자문은 79"
     },
     {
      "code": "75",
@@ -2333,14 +2621,21 @@
      "name": "비과세 기타소득",
      "use": "Y",
      "desc": ""
+    },
+    {
+     "code": "79",
+     "name": "자문료 등",
+     "use": "Y",
+     "desc": "자문·고문"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "BANK_CODE",
    "name": "은행 코드",
    "desc": "금융결제원 공동망 은행 코드 3자리. 급여·강사료 이체 파일과 계좌 등록에 씀. 앞자리 0까지 그대로 씀",
-   "category": "공용값",
+   "category": "신고·외부 코드",
    "owner": "SY-01-04",
    "ref": "",
    "codes": [
@@ -2481,14 +2776,27 @@
      "name": "토스뱅크",
      "use": "Y",
      "desc": ""
+    },
+    {
+     "code": "050",
+     "name": "저축은행",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "064",
+     "name": "산림조합",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "SIDO",
    "name": "시·도",
    "desc": "행정표준코드 시·도 2자리. 교육 장소·실적 보고를 시·도별로 묶을 때 씀. 사내 권역(C05)과 따로",
-   "category": "공용값",
+   "category": "신고·외부 코드",
    "owner": "SY-01-03",
    "ref": "",
    "codes": [
@@ -2519,8 +2827,8 @@
     {
      "code": "29",
      "name": "광주광역시",
-     "use": "Y",
-     "desc": ""
+     "use": "N",
+     "desc": "2026-07-01 전남광주통합특별시(12)로 합쳐짐. 지난 기록용"
     },
     {
      "code": "30",
@@ -2561,8 +2869,8 @@
     {
      "code": "46",
      "name": "전라남도",
-     "use": "Y",
-     "desc": ""
+     "use": "N",
+     "desc": "2026-07-01 전남광주통합특별시(12)로 합쳐짐. 지난 기록용"
     },
     {
      "code": "47",
@@ -2593,14 +2901,21 @@
      "name": "전북특별자치도",
      "use": "Y",
      "desc": "2024-01 옛 45에서 바뀜"
+    },
+    {
+     "code": "12",
+     "name": "전남광주통합특별시",
+     "use": "Y",
+     "desc": "2026-07-01 광주광역시·전라남도 통합"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "RETENTION_PERIOD",
    "name": "서류 보존 기간",
    "desc": "문서마다 붙여 언제까지 두고 언제 지울지 정함. 법보다 긴 사내 기준이 있으면 그것을 따름. 개인정보는 기간이 끝나면 바로 파기(개인정보보호법 제21조)",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "SY-04-03",
    "ref": "",
    "codes": [
@@ -2633,14 +2948,21 @@
      "name": "영구",
      "use": "Y",
      "desc": "사내 규정으로 정할 것"
+    },
+    {
+     "code": "Y1",
+     "name": "1년",
+     "use": "Y",
+     "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "VISA_TYPE",
    "name": "체류자격",
    "desc": "외국인 직원·강사를 쓸 때 확인. 체류자격마다 할 수 있는 일이 다름(출입국관리법 제18조). 실제 취업 가능 여부는 하이코리아에서 사람마다 확인",
-   "category": "업무 분류",
+   "category": "신고·외부 코드",
    "owner": "HR-02-01",
    "ref": "",
    "codes": [
@@ -2704,7 +3026,8 @@
      "use": "Y",
      "desc": "허용 업종 제한"
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "FAMILY_RELATION",
@@ -2762,13 +3085,14 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
   },
   {
    "code": "GRANT_EXPENSE_ITEM",
    "name": "보조사업 비목",
    "desc": "국가사업 사업비를 비목별로 쓰고 정산할 때 씀(보조금법 제27조). e나라도움 예산 목 번호는 국고보조금 통합관리지침과 사업별 지침으로 맞출 것",
-   "category": "업무 분류",
+   "category": "종류·구분",
    "owner": "FI-08-03",
    "ref": "",
    "codes": [
@@ -2820,7 +3144,265 @@
      "use": "Y",
      "desc": ""
     }
-   ]
+   ],
+   "use": "Y"
+  },
+  {
+   "code": "CLASS_REQUEST_STATUS",
+   "name": "수업 신청 처리 상태",
+   "desc": "",
+   "category": "진행 상태",
+   "owner": "ED-02-02",
+   "ref": "",
+   "codes": [
+    {
+     "code": "RECEIVED",
+     "name": "접수",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "APPROVED",
+     "name": "승인",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "HOLD",
+     "name": "보류",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "REJECTED",
+     "name": "반려",
+     "use": "Y",
+     "desc": ""
+    }
+   ],
+   "use": "Y"
+  },
+  {
+   "code": "CLASS_PLAN_STATUS",
+   "name": "수업 편성 상태",
+   "desc": "",
+   "category": "진행 상태",
+   "owner": "ED-03-02",
+   "ref": "",
+   "codes": [
+    {
+     "code": "PLANNED",
+     "name": "계획",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "CONFIRMED",
+     "name": "확정",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "CHANGED",
+     "name": "변경",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "CANCELED",
+     "name": "취소",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "DONE",
+     "name": "완료",
+     "use": "Y",
+     "desc": ""
+    }
+   ],
+   "use": "Y"
+  },
+  {
+   "code": "HR_CHANGE_STATUS",
+   "name": "인사 변동 처리 상태",
+   "desc": "",
+   "category": "진행 상태",
+   "owner": "HR-02-03",
+   "ref": "",
+   "codes": [
+    {
+     "code": "SUBMITTED",
+     "name": "현장 등록",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "APPROVED",
+     "name": "본사 승인",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "REJECTED",
+     "name": "반려",
+     "use": "Y",
+     "desc": ""
+    }
+   ],
+   "use": "Y"
+  },
+  {
+   "code": "CONSULT_TYPE",
+   "name": "상담 유형",
+   "desc": "",
+   "category": "종류·구분",
+   "owner": "CR-03-02",
+   "ref": "",
+   "codes": [
+    {
+     "code": "CLASS",
+     "name": "수업",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "TEACHER",
+     "name": "강사",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "KIT",
+     "name": "교구",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "KIOSK",
+     "name": "키오스크",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "SETTLE",
+     "name": "정산",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "ETC",
+     "name": "기타",
+     "use": "Y",
+     "desc": ""
+    }
+   ],
+   "use": "Y"
+  },
+  {
+   "code": "CONSULT_RESULT",
+   "name": "상담 결과",
+   "desc": "",
+   "category": "판정·등급",
+   "owner": "CR-03-02",
+   "ref": "",
+   "codes": [
+    {
+     "code": "SOLVED",
+     "name": "해결",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "GUIDED",
+     "name": "안내",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "LEAD",
+     "name": "영업 기회",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "COMPLAINT",
+     "name": "민원",
+     "use": "Y",
+     "desc": ""
+    }
+   ],
+   "use": "Y"
+  },
+  {
+   "code": "TEMPLATE_STATUS",
+   "name": "문구 틀 승인 상태",
+   "desc": "",
+   "category": "진행 상태",
+   "owner": "CH-01-04",
+   "ref": "",
+   "codes": [
+    {
+     "code": "REQUESTED",
+     "name": "신청",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "REVIEWING",
+     "name": "검수 중",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "APPROVED",
+     "name": "승인",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "REJECTED",
+     "name": "반려",
+     "use": "Y",
+     "desc": ""
+    }
+   ],
+   "use": "Y"
+  },
+  {
+   "code": "ACCOUNT_STATUS",
+   "name": "로그인 계정 상태",
+   "desc": "",
+   "category": "진행 상태",
+   "owner": "SY-02-01",
+   "ref": "",
+   "codes": [
+    {
+     "code": "WAITING",
+     "name": "대기",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "ACTIVE",
+     "name": "사용",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "LOCKED",
+     "name": "잠김",
+     "use": "Y",
+     "desc": ""
+    },
+    {
+     "code": "CLOSED",
+     "name": "해지",
+     "use": "Y",
+     "desc": ""
+    }
+   ],
+   "use": "Y"
   }
  ],
  "reserved": [
@@ -4346,6 +4928,1050 @@
     "사업장관리자",
     "임원",
     "인사"
+   ]
+  }
+ ],
+ "patches": [
+  {
+   "id": "v1.0",
+   "by": "공통코드 수정 v1.0",
+   "ops": [
+    {
+     "op": "group",
+     "group": "BID_OPINION",
+     "set": {
+      "category": [
+       "업무 분류",
+       "판정·등급"
+      ],
+      "name": [
+       "참여 판정 · 실무 의견",
+       "입찰 참여 의견"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "BID_DECISION",
+     "set": {
+      "category": [
+       "업무 분류",
+       "판정·등급"
+      ],
+      "name": [
+       "참여 판정 · 대표 결정",
+       "입찰 참여 결정"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "PROCURE_ROUTE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "CONTRACT_METHOD",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "PLACE_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "ASSET_ROLE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "CONTENT_FORMAT",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "CONTENT_DEVICE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ],
+      "name": [
+       "콘텐츠 형식 · 대상 기기",
+       "콘텐츠 대상 기기"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "SEND_CHANNEL",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "NOTICE_TARGET",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "SEND_PURPOSE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "ABSENCE_TYPE",
+     "set": {
+      "category": [
+       "사유",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "DUAL_JOB",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ],
+      "use": [
+       "Y",
+       "N"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "INSURANCE_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ],
+      "name": [
+       "4대보험 적용 · 보험 종류",
+       "4대보험 종류"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "INSURANCE_COVERAGE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "판정·등급"
+      ],
+      "name": [
+       "4대보험 적용 · 판정",
+       "4대보험 적용 판정"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "NATIONALITY_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ],
+      "name": [
+       "국적 구분·체류자격",
+       "국적 구분"
+      ],
+      "owner": [
+       "HR-05-02",
+       "HR-02-01"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "VULNERABLE_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "DISABILITY_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "WORK_SHIFT",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ],
+      "name": [
+       "근무조",
+       "화폐박물관 근무조"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "ATTEND_SCOPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "LABOR_COST_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "SCHOOL_PRIORITY",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "SITE_OPEN_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ],
+      "name": [
+       "사업장 날 구분 · 개관 여부",
+       "개관 여부"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "HOLIDAY_YN",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ],
+      "use": [
+       "Y",
+       "N"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "OVERTIME_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "COMPENSATION_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "HR_CHANGE_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ],
+      "name": [
+       "인사 변동 종류",
+       "인사 발령·변동 종류"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "PAY_ITEM",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "OVERTIME_CHECK",
+     "set": {
+      "use": [
+       "Y",
+       "N"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "DOC_CHECK_RESULT",
+     "set": {
+      "category": [
+       "진행 상태",
+       "판정·등급"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "CHECK_SEVERITY",
+     "set": {
+      "category": [
+       "공용값",
+       "판정·등급"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "LEARNER_ATTENDANCE",
+     "set": {
+      "category": [
+       "진행 상태",
+       "판정·등급"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "ISSUE_STATUS",
+     "set": {
+      "name": [
+       "이슈 상태",
+       "개발 이슈 상태"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "EI_LOSS_REASON",
+     "set": {
+      "category": [
+       "사유",
+       "신고·외부 코드"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "WORK_HOUR_REDUCTION",
+     "set": {
+      "category": [
+       "사유",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "MANDATORY_TRAINING",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "ACCIDENT_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "ACCIDENT_LEVEL",
+     "set": {
+      "category": [
+       "업무 분류",
+       "판정·등급"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "PROOF_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "VAT_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "BIZ_INCOME_CODE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "신고·외부 코드"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "OTHER_INCOME_CODE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "신고·외부 코드"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "BANK_CODE",
+     "set": {
+      "category": [
+       "공용값",
+       "신고·외부 코드"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "SIDO",
+     "set": {
+      "category": [
+       "공용값",
+       "신고·외부 코드"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "RETENTION_PERIOD",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "VISA_TYPE",
+     "set": {
+      "category": [
+       "업무 분류",
+       "신고·외부 코드"
+      ]
+     }
+    },
+    {
+     "op": "group",
+     "group": "GRANT_EXPENSE_ITEM",
+     "set": {
+      "category": [
+       "업무 분류",
+       "종류·구분"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "SIDO",
+     "code": "29",
+     "set": {
+      "use": [
+       "Y",
+       "N"
+      ],
+      "desc": [
+       "",
+       "2026-07-01 전남광주통합특별시(12)로 합쳐짐. 지난 기록용"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "SIDO",
+     "code": "46",
+     "set": {
+      "use": [
+       "Y",
+       "N"
+      ],
+      "desc": [
+       "",
+       "2026-07-01 전남광주통합특별시(12)로 합쳐짐. 지난 기록용"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "OTHER_INCOME_CODE",
+     "code": "76",
+     "set": {
+      "desc": [
+       "고용관계 없이 일시적으로 제공한 강연·심사·자문",
+       "고용관계 없이 일시적으로 제공한 강연·심사. 자문은 79"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "PAY_ITEM",
+     "code": "PAY_DAY",
+     "set": {
+      "use": [
+       "Y",
+       "N"
+      ],
+      "desc": [
+       "해당 급여 규칙의 지급일 조회",
+       "급여 항목이 아니라 사업장마다 정하는 날짜"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "HR_CHANGE_TYPE",
+     "code": "LEAVE",
+     "set": {
+      "code": [
+       "LEAVE",
+       "RESIGN"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "SEND_CHANNEL",
+     "code": "BIZ",
+     "set": {
+      "code": [
+       "BIZ",
+       "ALIMTALK"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "NOTICE_TARGET",
+     "code": "TEACHER",
+     "set": {
+      "code": [
+       "TEACHER",
+       "SCHOOL_TEACHER"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "NOTICE_TARGET",
+     "code": "TEACHER_EXT",
+     "set": {
+      "code": [
+       "TEACHER_EXT",
+       "INSTRUCTOR"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "PLACE_TYPE",
+     "code": "OFFICE",
+     "set": {
+      "code": [
+       "OFFICE",
+       "COMMUNITY"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "ASSET_ROLE",
+     "code": "SORT",
+     "set": {
+      "code": [
+       "SORT",
+       "CLEANUP"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "ABSENCE_TYPE",
+     "code": "OTHER",
+     "set": {
+      "code": [
+       "OTHER",
+       "ETC"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "VULNERABLE_TYPE",
+     "code": "OTHER",
+     "set": {
+      "code": [
+       "OTHER",
+       "ETC"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "SCHOOL_PRIORITY",
+     "code": "OTHER",
+     "set": {
+      "code": [
+       "OTHER",
+       "ETC"
+      ]
+     }
+    },
+    {
+     "op": "code",
+     "group": "RESIGN_REASON",
+     "code": "OTHER",
+     "set": {
+      "code": [
+       "OTHER",
+       "ETC"
+      ]
+     }
+    },
+    {
+     "op": "add",
+     "group": "ABSENCE_TYPE",
+     "code": "MILITARY",
+     "name": "병역 휴직",
+     "desc": "입영·소집 기간. 병역법 제74조",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "ABSENCE_TYPE",
+     "code": "INJURY",
+     "name": "업무상 부상 요양",
+     "desc": "요양 기간과 그 뒤 30일은 해고 금지. 근로기준법 제23조",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "SIDO",
+     "code": "12",
+     "name": "전남광주통합특별시",
+     "desc": "2026-07-01 광주광역시·전라남도 통합",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "OTHER_INCOME_CODE",
+     "code": "79",
+     "name": "자문료 등",
+     "desc": "자문·고문",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "BIZ_INCOME_CODE",
+     "code": "940925",
+     "name": "방과후강사",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "BIZ_INCOME_CODE",
+     "code": "940926",
+     "name": "소프트웨어 프리랜서",
+     "desc": "개발 외주",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "BIZ_INCOME_CODE",
+     "code": "940600",
+     "name": "자문·고문",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "BIZ_INCOME_CODE",
+     "code": "940100",
+     "name": "저술가",
+     "desc": "집필",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "BANK_CODE",
+     "code": "050",
+     "name": "저축은행",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "BANK_CODE",
+     "code": "064",
+     "name": "산림조합",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "INSURANCE_TYPE",
+     "code": "LTC",
+     "name": "장기요양보험",
+     "desc": "건강보험과 함께 걷음. 화폐박물관 급여대장 칸",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "REQUEST_STATUS",
+     "code": "DONE",
+     "name": "실시 완료",
+     "desc": "연장근로: 신청 → 승인 → 실시 완료 → 실적 확인",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "HR_CHANGE_TYPE",
+     "code": "RELOCATE",
+     "name": "전보",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "HR_CHANGE_TYPE",
+     "code": "PROMOTE",
+     "name": "승진",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "HR_CHANGE_TYPE",
+     "code": "CONCURRENT",
+     "name": "겸직",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "HR_CHANGE_TYPE",
+     "code": "ABSENCE",
+     "name": "휴직",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "HR_CHANGE_TYPE",
+     "code": "RETURN",
+     "name": "복직",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "HR_CHANGE_TYPE",
+     "code": "RENEW",
+     "name": "계약 갱신",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "RESIGN_REASON",
+     "code": "RETIREMENT",
+     "name": "정년",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "RESIGN_REASON",
+     "code": "ADVISED",
+     "name": "권고사직",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "RESIGN_REASON",
+     "code": "DISMISSAL",
+     "name": "해고",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PAY_ITEM",
+     "code": "EMP_INS_RATE",
+     "name": "고용보험 요율",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PAY_ITEM",
+     "code": "BIZ_TAX_RATE",
+     "name": "사업소득세율",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PAY_ITEM",
+     "code": "LOCAL_TAX_RATE",
+     "name": "지방소득세율",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PAY_ITEM",
+     "code": "WEEKLY_HOLIDAY_MIN_HOURS",
+     "name": "주휴 기준 주 시간",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "SALES_STAGE",
+     "code": "NEGO",
+     "name": "협상 대상",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "SALES_STAGE",
+     "code": "FAILED",
+     "name": "유찰",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PLACE_TYPE",
+     "code": "CARE",
+     "name": "돌봄센터",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PLACE_TYPE",
+     "code": "KINDER",
+     "name": "유치원·어린이집",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PLACE_TYPE",
+     "code": "UNIV",
+     "name": "대학",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PLACE_TYPE",
+     "code": "HUB",
+     "name": "거점·체험존",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "SCHOOL_PRIORITY",
+     "code": "REMOTE",
+     "name": "도서벽지",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "CONTENT_DEVICE",
+     "code": "PC",
+     "name": "PC·노트북",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "CONTENT_DEVICE",
+     "code": "MOBILE",
+     "name": "휴대폰",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "CONTENT_DEVICE",
+     "code": "XR_DEVICE",
+     "name": "VR·XR 기기",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "TEACHER_STATUS",
+     "code": "PENDING",
+     "name": "승인 대기",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "ASSIGN_STATUS",
+     "code": "REPLACED",
+     "name": "대체됨",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "DOC_CHECK_RESULT",
+     "code": "PENDING",
+     "name": "검수 대기",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "DOC_CHECK_RESULT",
+     "code": "EXPIRED",
+     "name": "기간 만료",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PURCHASE_STATUS",
+     "code": "REJECTED",
+     "name": "반려",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PURCHASE_STATUS",
+     "code": "CANCELED",
+     "name": "취소",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "WORK_ORDER_STATUS",
+     "code": "CANCELED",
+     "name": "취소",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "RETENTION_PERIOD",
+     "code": "Y1",
+     "name": "1년",
+     "desc": "",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "MANDATORY_TRAINING",
+     "code": "BULLYING",
+     "name": "직장 내 괴롭힘 예방교육",
+     "desc": "법정 의무인지는 노무사 확인",
+     "use": "Y"
+    }
    ]
   }
  ]

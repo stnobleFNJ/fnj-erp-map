@@ -890,7 +890,7 @@
           "name": "change_type",
           "type": "code",
           "need": "필수",
-          "desc": "HIRE / LEAVE / GRADE_CHANGE / DUTY_CHANGE / PAY_CHANGE / ACCOUNT_CHANGE",
+          "desc": "HIRE / RESIGN / GRADE_CHANGE / DUTY_CHANGE / PAY_CHANGE / ACCOUNT_CHANGE",
           "master": "(새) 인사 변동 종류"
         },
         {
@@ -902,14 +902,14 @@
         {
           "name": "last_work_date",
           "type": "date",
-          "need": "LEAVE면 필수",
+          "need": "RESIGN면 필수",
           "desc": "최종근무일"
         },
         {
           "name": "reason",
           "type": "code + text",
-          "need": "LEAVE면 필수",
-          "desc": "CONTRACT_END / PERSONAL / OTHER",
+          "need": "RESIGN면 필수",
+          "desc": "CONTRACT_END / PERSONAL / ETC",
           "master": "(새) 퇴사 사유"
         },
         {
@@ -1170,7 +1170,7 @@
       "group": "(새) 인사 변동 종류",
       "status": "새 묶음 제안",
       "use": "월 변동 신고, 일할계산·퇴사 정산",
-      "values": "HIRE 입사 · LEAVE 퇴사 · GRADE_CHANGE 직급 변경 · DUTY_CHANGE 직무 변경 · PAY_CHANGE 급여 기준 변경 · ACCOUNT_CHANGE 계좌 변경",
+      "values": "HIRE 입사 · RESIGN 퇴사 · GRADE_CHANGE 직급 변경 · DUTY_CHANGE 직무 변경 · PAY_CHANGE 급여 기준 변경 · ACCOUNT_CHANGE 계좌 변경",
       "action": "HR 파트 코드로 둠(전사 마스터 아님). 마스터코드에 새 묶음으로 입력"
     },
     {
@@ -1179,7 +1179,7 @@
       "group": "(새) 퇴사 사유",
       "status": "새 묶음 제안",
       "use": "퇴사 정산, 계약만료 예고",
-      "values": "CONTRACT_END 계약만료 · PERSONAL 개인사유 · OTHER 기타",
+      "values": "CONTRACT_END 계약만료 · PERSONAL 개인사유 · ETC 기타",
       "action": "HR 파트 코드로 둠(전사 마스터 아님). 마스터코드에 새 묶음으로 입력"
     },
     {

@@ -166,7 +166,7 @@ def attach_internal_values(root, data, base, families, features, att, sections):
         'C16.supply_origin.OWN':'자사 교구',
         'C16.supply_origin.BUY':'외부 구매 교구','C10.term.OPEN':'기간 없음',
         'C10.relation.DISPATCH':'소속 외(파견)','C10.relation.OUTSOURCE':'소속 외(용역·하도급)',
-        'P15.value.OTHER':'기타(고용노동부 인정)','P16.value.NONE':'없음','P16.value.SEVERE':'중증',
+        'P15.value.ETC':'기타(고용노동부 인정)','P16.value.NONE':'없음','P16.value.SEVERE':'중증',
         'H05.change_type.TRANSFER':'전적(계열사)','X04.output.COMPANY':'법인',
     }
     for key,v in index.items():
@@ -219,31 +219,31 @@ def add_use_examples(index):
     cases('P02.decision', 'GO=대표가 응찰을 최종 승인|STOP=대표가 불참을 최종 결정')
     cases('P03.value', 'BID=나라장터 공고번호로 직접 투찰|CALL=사업 수행기관 모집에 신청|DIRECT=고객이 직접 견적과 계약 요청|SUB=원청 요청에 따라 일부 과업 제안')
     cases('P04.value', 'NEGOTIATE=공고의 낙찰 방식이 협상에 의한 계약|QUALIFY=공고에 적격심사 기준 명시|DIRECT=계약서에서 수의계약 확인|SELECT=공모 선정 후 협약 체결|PRIVATE=민간 기업과 서비스 이용 계약')
-    cases('P05.value', 'SCHOOL=방문 수업을 학교 교실에서 진행|EDU=교육지원청 연수실을 사용|SENIOR=노인복지관의 스마트폰 교실|DISABLED=장애인복지관의 보조기기 체험|WELFARE=종합사회복지관 주민 교육|LIB=도서관 정보화 교실|LIFELONG=평생학습관 디지털 강좌|OFFICE=행정복지센터 주민 특강|YOUTH=청소년수련관 코딩 캠프|CHILD=지역아동센터 방과후 교실|MARKET=전통시장 상인 대상 실습|COOP=농협 교육장 방문 수업|VILLAGE=마을회관 순회 수업|MUSEUM=한국은행 화폐박물관 전시 교육|STORE=매장 내 키오스크 체험')
-    cases('P06.value', 'SOURCE=촬영 직후 편집 전 영상|WIP=자막 검토 중인 편집 파일|DELIVERY=검수 후 고객에게 넘긴 최종본|PROOF=검수 확인서나 교육 결과 사진|DOC=제작 가이드와 운영 매뉴얼|BACKUP=복구용 사본|SORT=보존 여부를 확인할 중복 사본')
+    cases('P05.value', 'SCHOOL=방문 수업을 학교 교실에서 진행|EDU=교육지원청 연수실을 사용|SENIOR=노인복지관의 스마트폰 교실|DISABLED=장애인복지관의 보조기기 체험|WELFARE=종합사회복지관 주민 교육|LIB=도서관 정보화 교실|LIFELONG=평생학습관 디지털 강좌|COMMUNITY=행정복지센터 주민 특강|YOUTH=청소년수련관 코딩 캠프|CHILD=지역아동센터 방과후 교실|MARKET=전통시장 상인 대상 실습|COOP=농협 교육장 방문 수업|VILLAGE=마을회관 순회 수업|MUSEUM=한국은행 화폐박물관 전시 교육|STORE=매장 내 키오스크 체험')
+    cases('P06.value', 'SOURCE=촬영 직후 편집 전 영상|WIP=자막 검토 중인 편집 파일|DELIVERY=검수 후 고객에게 넘긴 최종본|PROOF=검수 확인서나 교육 결과 사진|DOC=제작 가이드와 운영 매뉴얼|BACKUP=복구용 사본|CLEANUP=보존 여부를 확인할 중복 사본')
     cases('P07.value', 'VIDEO=오디놀에서 재생할 안내 영상|WEB=브라우저로 실행하는 퀴즈|APP=설치형 학습 애플리케이션|XR=가상 전시 체험 콘텐츠|BOOK=펀조이보드 수업용 교안')
     cases('P07.device', 'KIOSK=오디놀 터치 단말에서 실행|TABLET=수업용 대여 태블릿에서 실행')
-    cases('P08.value', 'WEB=대표 사이트 공지 게시|BLOG=교육 현장 후기 게시|INSTA=체험 사진 게시|YOUTUBE=교구 시연 동영상 공개|KAKAO=채널 소식으로 모집 공지|NEWS=정기 교육 소식지 발행|SMS=알림톡 실패 후 문자 재발송|BIZ=수강 신청 안내를 알림톡으로 전송|MAIL=제안서나 일정표를 이메일로 전달|PRESS=행사 결과를 언론에 배포|SIGN=박물관 안내 화면에 시간표 노출|LINK=외부 열람용 교안 주소 공유')
-    cases('P09.value', 'TEACHER=학교 수업 시간표 조율|CONTACT=복지관 강의실 예약 확인|CLIENT=계약 과업의 진도 보고|STUDENT=수강생에게 준비물 안내|PARENT=보호자에게 체험 일정 안내|VISITOR=전시 관람 예약 변경 안내|BUYER=구독 갱신일 또는 구매 내역 안내|TEACHER_EXT=출강 요청과 배정 결과 전달')
+    cases('P08.value', 'WEB=대표 사이트 공지 게시|BLOG=교육 현장 후기 게시|INSTA=체험 사진 게시|YOUTUBE=교구 시연 동영상 공개|KAKAO=채널 소식으로 모집 공지|NEWS=정기 교육 소식지 발행|SMS=알림톡 실패 후 문자 재발송|ALIMTALK=수강 신청 안내를 알림톡으로 전송|MAIL=제안서나 일정표를 이메일로 전달|PRESS=행사 결과를 언론에 배포|SIGN=박물관 안내 화면에 시간표 노출|LINK=외부 열람용 교안 주소 공유')
+    cases('P09.value', 'SCHOOL_TEACHER=학교 수업 시간표 조율|CONTACT=복지관 강의실 예약 확인|CLIENT=계약 과업의 진도 보고|STUDENT=수강생에게 준비물 안내|PARENT=보호자에게 체험 일정 안내|VISITOR=전시 관람 예약 변경 안내|BUYER=구독 갱신일 또는 구매 내역 안내|INSTRUCTOR=출강 요청과 배정 결과 전달')
     cases('P11.value', 'PARENTAL=인사 발령에 육아휴직 명시|PARENTAL_SHORT=단기 육아휴직 발령과 사내 적용 기준 확인|SICK=질병으로 인한 휴직 발령 확인|FAMILY=가족돌봄휴직 발령 확인')
     cases('P12.value', 'SINGLE=기준일에 유효한 소속 한 곳|MULTI=기준일에 두 소속의 배치 기간이 겹침')
     cases('P13.scheme', 'PENSION=국민연금 취득 확인 건|HEALTH=건강보험 직장가입 이력 확인 건|EMPLOYMENT=고용보험 자격 이력 확인 건|ACCIDENT=산재보험 적용 확인 건')
     cases('P13.coverage', 'IN=해당 보험의 적용 근거 확인 완료|REVIEW=해당 기간의 적용 자료 확인 대기')
     cases('P14.value', 'DOMESTIC=인사 원장의 내국인 구분 확인|FOREIGN=인사 원장의 외국인 구분 확인 후 체류자격 별도 연결')
-    cases('P15.value', 'LOW=해당 사업의 저소득 인정 자료 확인|SENIOR=해당 사업 기준일의 고령 요건 확인|DISABILITY=사업상 장애 인정 근거 확인|RETURN=경력단절 인정 자료와 기간 확인|YOUTH=사업의 청년 인정 요건 전부 확인|UNEMPLOYED=사업의 실업 기간 증빙 확인|OTHER=기타 인정 근거와 적용 사업을 명시')
+    cases('P15.value', 'LOW=해당 사업의 저소득 인정 자료 확인|SENIOR=해당 사업 기준일의 고령 요건 확인|DISABILITY=사업상 장애 인정 근거 확인|RETURN=경력단절 인정 자료와 기간 확인|YOUTH=사업의 청년 인정 요건 전부 확인|UNEMPLOYED=사업의 실업 기간 증빙 확인|ETC=기타 인정 근거와 적용 사업을 명시')
     cases('P16.value', 'NONE=해당 없음이 확인된 경우|SEVERE=해당 제도에서 중증 인정 확인|NON_SEVERE=장애 인정과 중증 비해당을 함께 확인|UNKNOWN=판정 자료가 아직 없는 경우')
     for n, duty in enumerate(('전시해설','안내','안전','보조인력'), 1):
         cases('P17.value', f'W{n}=화폐박물관 근무표의 숫자 {n}을 {duty} 배정으로 연결')
     cases('P18.value', 'IN=ERP 출퇴근 기록 대상에 편성|OUT=수기 출근부 사용이 확인된 경우에만 선택')
     cases('P19.value', 'REGISTERED=강사 원장 등록 후 활동 전|ACTIVE=출강 가능 상태 확인|DORMANT=일시 활동 중단, 이력 유지|EXCLUDED=배정 대상 제외가 승인됨')
     cases('P20.value', 'LABOR=위탁 현장 근무 인력의 노무비 내역|COST=기성내역서의 소모품비 등 경비|PROFIT=원가계산서에 구분된 이윤')
-    cases('P21.value', 'AREA=해당 사업의 교육소외지역 지정 확인|SMALL=사업별 소규모 학교 기준 충족|SPECIAL=학교 유형이 특수학교임을 확인|OTHER=공고에 명시된 다른 우선 요건 기록')
+    cases('P21.value', 'AREA=해당 사업의 교육소외지역 지정 확인|SMALL=사업별 소규모 학교 기준 충족|SPECIAL=학교 유형이 특수학교임을 확인|ETC=공고에 명시된 다른 우선 요건 기록')
     cases('H01.opening', 'OPEN=관람객 입장이 가능한 개관일|CLOSED=점검 근무가 있어도 관람객 입장이 없는 휴관일')
     cases('H01.holiday', 'Y=사업장 달력의 공휴일 표시 확인|N=달력상 공휴일이 아닌 날로 확인')
     cases('H02.reason', 'REGULAR=기본 근무표에 따른 배정|WEEKEND_SUPPORT=11월 단기 인력 사례의 주말보조 9일|LEAVE_COVER=11월 단기 인력 사례의 연차 대체 1일|EXHIBIT_SUPPORT=특별 전시 지원을 위한 추가 배정')
     cases('H03.ot_type', 'OVERTIME=연장근로로 확인된 시간 구간|NIGHT=야간근로로 확인된 시간 구간|WEEKLY=개인의 지정 주휴일 근무 확인')
     cases('H04.compensation', 'PAY=수당 지급으로 승인된 근로분')
-    cases('H05.change_type', 'HIRE=입사 발령과 소속 시작일 등록|LEAVE=퇴사 발령에 따라 재직 기간 종료|GRADE_CHANGE=직급 변경 발령일 등록|DUTY_CHANGE=안내에서 전시해설로 직무 발령|PAY_CHANGE=시급 변경 적용일 등록|ACCOUNT_CHANGE=급여계좌 변경 승인만 기록하고 번호는 제한 원장 참조|TRANSFER=계열사 이동 전후 소속 기간 연결')
+    cases('H05.change_type', 'HIRE=입사 발령과 소속 시작일 등록|RESIGN=퇴사 발령에 따라 재직 기간 종료|GRADE_CHANGE=직급 변경 발령일 등록|DUTY_CHANGE=안내에서 전시해설로 직무 발령|PAY_CHANGE=시급 변경 적용일 등록|ACCOUNT_CHANGE=급여계좌 변경 승인만 기록하고 번호는 제한 원장 참조|TRANSFER=계열사 이동 전후 소속 기간 연결')
     cases('H06.leave_reason', 'CONTRACT_END=계약 종료로 퇴사한 발령 확인|PERSONAL=퇴사 원장에 본인 개인사유 명시')
     cases('H08.pay_item', 'BASE_PAY=월 기본급 기준액 조회|POSITION_ALLOW=직책에 연결된 수당 조회|DUTY_ALLOW=특정 업무 수행 수당 조회|MEAL_MONTHLY=월 단위 식대 조회|HOURLY_WAGE=주말보조 시간당 기준액 조회|DAILY_HOURS=계약상 하루 소정시간 조회|MEAL_DAILY=근무일 단위 식대 조회|MONTHLY_STD_HOURS=해당 월 소정근로시간 기준 조회|PRORATE_DAYS=중도 입사 시 승인된 일할 기준일수 조회|PAY_DAY=해당 급여 규칙의 지급일 조회')
     cases('H09.execution_state', 'DONE=현장에서 실제 연장근로 종료를 기록|CONFIRMED=관리자가 수행 기록을 사후 확인')

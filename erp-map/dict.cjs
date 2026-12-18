@@ -3,7 +3,7 @@
 // 지우지 않고 '사용 안 함'으로 둠. 전사 마스터(M·C)와 같은 그룹은 만들지 못하게 막음
 const fs=require('node:fs'),path=require('node:path');
 const source=()=>JSON.parse(fs.readFileSync(path.join(__dirname,'..','master-code','common_code.json'),'utf8'));
-const CATEGORY=['진행 상태','사유','업무 분류','공용값'];
+const CATEGORY=['진행 상태','판정·등급','사유','종류·구분','신고·외부 코드','공용값'];   // common_code.json categories와 같아야 함
 const norm=s=>String(s).replace(/[\s·_./()-]/g,'').toLowerCase();
 const SCHEMA=`
 CREATE TABLE IF NOT EXISTS ERP_CODE_GROUP(
@@ -27,16 +27,52 @@ function fill(db,tx){
  db.exec(SCHEMA);
  const have=db.prepare('SELECT group_code AS code,group_name AS name FROM ERP_CODE_GROUP').all(),codes=new Set(have.map(x=>x.code)),names=new Set(have.map(x=>norm(x.name)));
  const add=source().groups.map((x,i)=>[x,i]).filter(([x])=>!codes.has(x.code)&&!names.has(norm(x.name)));
- if(!add.length)return;
  const at=new Date().toISOString(),by='처음 값';
- tx(db,()=>{
+ if(add.length)tx(db,()=>{
   const g=db.prepare('INSERT INTO ERP_CODE_GROUP(group_code,group_name,description,category,owner,ref_no,sort_order,use_yn,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)');
   const c=db.prepare('INSERT INTO ERP_CODE(group_code,code,code_name,description,sort_order,use_yn,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)');
   add.forEach(([x,i])=>{
-   g.run(x.code,x.name,x.desc,x.category,x.owner,x.ref,(i+1)*10,'Y',by,at,by,at);
+   g.run(x.code,x.name,x.desc,x.category,x.owner,x.ref,(i+1)*10,x.use||'Y',by,at,by,at);
    x.codes.forEach((v,j)=>c.run(x.code,v.code,v.name,v.desc,(j+1)*10,v.use,by,at,by,at));
   });
  });
+ patch(db,tx);
+}
+// 일괄 수정(common_code.json patches): DB마다 한 번만. 바꾸기 전 값이 그대로인 칸만 바꾸고(화면에서 고친 값은 둠), 바꾼 것은 이력에 남김.
+// 적용했다는 표시는 ERP_CODE_LOG에 group_code '_PATCH' 줄로 남김
+const GCOL={name:'group_name',desc:'description',category:'category',owner:'owner',use:'use_yn',sort:'sort_order'},CCOL={code:'code',name:'code_name',desc:'description',use:'use_yn',sort:'sort_order'};
+function patch(db,tx){
+ const done=new Set(db.prepare("SELECT action FROM ERP_CODE_LOG WHERE group_code='_PATCH'").all().map(r=>r.action));
+ for(const p of source().patches||[]){
+  if(done.has(p.id))continue;
+  tx(db,()=>{
+   const at=new Date().toISOString(),log=(g,id,action,b,a)=>db.prepare('INSERT INTO ERP_CODE_LOG(group_code,code_id,action,before_json,after_json,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?)').run(g,id,action,b?JSON.stringify(pub(b)):'',JSON.stringify(pub(a)),'system',p.by,at);
+   const getG=g=>db.prepare(GROUP+' WHERE group_code=?').get(g),getC=(g,c)=>db.prepare(CODE+' WHERE group_code=? AND code=?').get(g,c);
+   let n=0;
+   for(const o of p.ops){
+    if(o.op==='group'){
+     const old=getG(o.group);if(!old)continue;
+     const f=Object.entries(o.set).filter(([k,[a,b]])=>old[k]===a&&(k!=='name'||!db.prepare('SELECT group_code AS g,group_name AS n FROM ERP_CODE_GROUP WHERE group_code<>?').all(o.group).some(x=>norm(x.n)===norm(b))));
+     if(!f.length)continue;
+     db.prepare(`UPDATE ERP_CODE_GROUP SET ${f.map(([k])=>GCOL[k]+'=?').join(',')},updated_by=?,updated_at=?,ver=ver+1 WHERE group_code=?`).run(...f.map(([,[,b]])=>b),p.by,at,o.group);
+     log(o.group,null,'그룹 수정',old,getG(o.group));n++
+    }else if(o.op==='code'){
+     const old=getC(o.group,o.code);if(!old)continue;
+     const f=Object.entries(o.set).filter(([k,[a,b]])=>old[k]===a&&(k!=='code'||!getC(o.group,b)));
+     if(!f.length)continue;
+     db.prepare(`UPDATE ERP_CODE SET ${f.map(([k])=>CCOL[k]+'=?').join(',')},updated_by=?,updated_at=?,ver=ver+1 WHERE code_id=?`).run(...f.map(([,[,b]])=>b),p.by,at,old.id);
+     log(o.group,old.id,'값 수정',old,db.prepare(CODE+' WHERE code_id=?').get(old.id));n++
+    }else if(o.op==='add'){
+     if(!getG(o.group))continue;
+     const cs=db.prepare(CODE+' WHERE group_code=?').all(o.group);
+     if(cs.some(c=>c.code===o.code||norm(c.name)===norm(o.name)))continue;
+     const r=db.prepare('INSERT INTO ERP_CODE(group_code,code,code_name,description,sort_order,use_yn,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)').run(o.group,o.code,o.name,o.desc,Math.max(0,...cs.map(c=>c.sort))+10,o.use,p.by,at,p.by,at),id=Number(r.lastInsertRowid);
+     log(o.group,id,'값 추가',null,db.prepare(CODE+' WHERE code_id=?').get(id));n++
+    }
+   }
+   db.prepare('INSERT INTO ERP_CODE_LOG(group_code,code_id,action,before_json,after_json,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?)').run('_PATCH',null,p.id,'',JSON.stringify({by:p.by,applied:n}),'system',p.by,at);
+  });
+ }
 }
 const GROUP='SELECT group_code AS "group",group_name AS name,description AS "desc",category,owner,ref_no AS ref,sort_order AS sort,use_yn AS "use",updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE_GROUP';
 const CODE='SELECT code_id AS id,group_code AS "group",code,code_name AS name,description AS "desc",sort_order AS sort,use_yn AS "use",updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE';

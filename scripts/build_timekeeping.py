@@ -61,6 +61,15 @@ def museum():
     t = MM_HTML.read_text(encoding='utf-8')
     pick = lambda n: json.loads(re.search(rf'^const {n}=(.*);$', t, re.M)[1])
     M, seed, act = pick('M'), pick('SEED'), pick('ACT')
+    # 공통코드 수정 v1.0: 퇴사 LEAVE→RESIGN(재직 상태의 휴직 LEAVE와 겹침), 퇴사 사유 OTHER→ETC. 원본 목업은 그대로 두고 여기서 바꿈
+    RENAME = {'MC_CHANGE_TYPE': {'LEAVE': 'RESIGN'}, 'MC_LEAVE_REASON': {'OTHER': 'ETC'}}
+    for k, m in RENAME.items():
+        for v in M[k]['values']:
+            v['code'] = m.get(v['code'], v['code'])
+    for c in seed.get('changes', []):
+        c['type'] = RENAME['MC_CHANGE_TYPE'].get(c.get('type'), c.get('type'))
+        if c.get('reason'):
+            c['reason'] = RENAME['MC_LEAVE_REASON'].get(c['reason'], c['reason'])
     for k in ('version', 'month'):
         seed.pop(k, None)
     name = {e['name']: e for e in seed['emps']}
@@ -239,7 +248,7 @@ def raim(mm):
             add('pos-' + i, f'{nm} 직책수당', '직급 기준', won(a), '급여내역', won(b), '지급합계', 'master')
         if h['O2'] or h['R2']:
             e['leaveDate'] = day(30)
-            changes.append(dict(id='PC-' + i, emp=i, type='LEAVE', eff=day(30), last=day(30), reason='OTHER', memo='자료로 추정(퇴사 정산·12월 근무표에 이름 없음)', status='APPROVED'))
+            changes.append(dict(id='PC-' + i, emp=i, type='RESIGN', eff=day(30), last=day(30), reason='ETC', memo='자료로 추정(퇴사 정산·12월 근무표에 이름 없음)', status='APPROVED'))
             add('leave-' + i, f'{nm} 퇴사 처리', '급여내역', '건강보험·소득세 퇴사 정산 있음', '인사 변동 기록', '퇴사일을 적은 자료가 없음', '앱에는 11/30 퇴사로 넣음(추정) — 퇴사일 확인 필요', 'close')
 
     for nm, r in payrows.items():   # 급여내역에만 있는 정규

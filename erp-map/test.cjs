@@ -80,9 +80,9 @@ async function req(url,body,cookie='',status=200){
  const seedD=require('../master-code/common_code.json'),D0=await req('dict',null,v);
  await req('dict',null,'',401);
  assert.equal(D0.groups.length,seedD.groups.length);assert.equal(D0.codes.length,seedD.groups.reduce((n,g)=>n+g.codes.length,0));
- const G={op:'group',isNew:true,group:'TEST_KIND',name:'검증 구분',category:'업무 분류',owner:'',desc:'',sort:990,use:'Y'},C={op:'code',isNew:true,group:'TEST_KIND',code:'a1',name:'첫째',desc:'',sort:10,use:'Y'};
+ const G={op:'group',isNew:true,group:'TEST_KIND',name:'검증 구분',category:'종류·구분',owner:'',desc:'',sort:990,use:'Y'},C={op:'code',isNew:true,group:'TEST_KIND',code:'a1',name:'첫째',desc:'',sort:10,use:'Y'};
  await req('dict',G,v,403);
- for(const x of [{group:'EMP_STATUS'},{name:'재직 상태'},{name:' 재직·상태 '},{group:'GENDER'},{name:'성별'},{group:'한글'},{group:'1A'},{name:''},{category:'모름'},{sort:-1}])await req('dict',{...G,...x},e,400);
+ for(const x of [{group:'EMP_STATUS'},{name:'재직 상태'},{name:' 재직·상태 '},{group:'GENDER'},{name:'성별'},{group:'한글'},{group:'1A'},{name:''},{category:'모름'},{category:'업무 분류'},{sort:-1}])await req('dict',{...G,...x},e,400);
  for(const r of seedD.reserved)assert.match((await req('dict',{...G,name:r.names[0]},e,400)).error,/마스터코드/);
  await req('dict',G,e);
  let D=await req('dict',C,e),c0=D.codes.find(x=>x.group==='TEST_KIND');
@@ -112,7 +112,7 @@ async function req(url,body,cookie='',status=200){
  const S=require('./db.cjs'),db=S.open(tmp),n=t=>db.prepare('SELECT count(*) AS n FROM '+t).get().n;
  assert.equal(n('ERP_SMALL'),data.small.length+1);assert.equal(n('ERP_LOG'),6);assert.equal(S.rev(db),6);
  assert.equal(db.prepare("SELECT dev FROM ERP_SMALL WHERE code=?").get(orig.code).dev,'진행 중');
- assert.deepEqual(S.load(db),(await req('state',null,v)).state);
+ assert.deepEqual(S.load(db),(await req('state',null,v)).state);
  // 처음 값에 새 그룹이 생기면 이미 쓰던 DB에도 그 그룹만 더하고, 화면에서 고친 그룹·값은 그대로 둠
  const Dict=require('./dict.cjs'),last=seedD.groups.at(-1),codes=n('ERP_CODE');
  db.prepare('DELETE FROM ERP_CODE WHERE group_code=?').run(last.code);db.prepare('DELETE FROM ERP_CODE_GROUP WHERE group_code=?').run(last.code);
@@ -121,6 +121,29 @@ async function req(url,body,cookie='',status=200){
  assert.equal(db.prepare("SELECT group_name AS x FROM ERP_CODE_GROUP WHERE group_code='TEST_KIND'").get().x,'검증 구분 2');
  assert(db.prepare("SELECT 1 FROM ERP_CODE WHERE group_code='TEST_KIND' AND code='A2'").get());
  console.log('PASS: common code new seed groups added to an existing DB without touching edited ones');
+ // 일괄 수정 v1.0: 새 DB에는 바꿀 것이 없어야 하고(처음 값이 이미 새 값), 옛 값이 남은 DB만 바꾸며 화면에서 고친 칸은 둠
+ const mark=()=>db.prepare("SELECT after_json AS a FROM ERP_CODE_LOG WHERE group_code='_PATCH' AND action='v1.0'").all().map(r=>JSON.parse(r.a).applied);
+ assert.deepEqual(mark(),[0]);
+ const run=(q,...x)=>db.prepare(q).run(...x),get=(q,...x)=>db.prepare(q).get(...x);
+ run("UPDATE ERP_CODE SET code='LEAVE' WHERE group_code='HR_CHANGE_TYPE' AND code='RESIGN'");
+ run("UPDATE ERP_CODE SET use_yn='Y',description='' WHERE group_code='SIDO' AND code='29'");
+ run("DELETE FROM ERP_CODE WHERE group_code='SIDO' AND code='12'");
+ run("UPDATE ERP_CODE_GROUP SET category='업무 분류' WHERE group_code='PLACE_TYPE'");
+ run("UPDATE ERP_CODE_GROUP SET group_name='참여 판정 · 실무 의견',category='업무 분류' WHERE group_code='BID_OPINION'");
+ run("UPDATE ERP_CODE_GROUP SET group_name='사람이 고친 이름' WHERE group_code='SITE_OPEN_TYPE'");
+ run("UPDATE ERP_CODE_GROUP SET use_yn='Y' WHERE group_code='DUAL_JOB'");
+ run("DELETE FROM ERP_CODE_LOG WHERE group_code='_PATCH'");
+ Dict.fill(db,S.tx);Dict.fill(db,S.tx);
+ assert.deepEqual(mark(),[6]);
+ assert(get("SELECT 1 FROM ERP_CODE WHERE group_code='HR_CHANGE_TYPE' AND code='RESIGN'")&&!get("SELECT 1 FROM ERP_CODE WHERE group_code='HR_CHANGE_TYPE' AND code='LEAVE'"));
+ assert.equal(get("SELECT use_yn AS x FROM ERP_CODE WHERE group_code='SIDO' AND code='29'").x,'N');
+ assert.equal(get("SELECT code_name AS x FROM ERP_CODE WHERE group_code='SIDO' AND code='12'").x,'전남광주통합특별시');
+ assert.equal(get("SELECT category AS x FROM ERP_CODE_GROUP WHERE group_code='PLACE_TYPE'").x,'종류·구분');
+ assert.deepEqual({...get("SELECT group_name AS n,category AS c FROM ERP_CODE_GROUP WHERE group_code='BID_OPINION'")},{n:'입찰 참여 의견',c:'판정·등급'});
+ assert.equal(get("SELECT group_name AS x FROM ERP_CODE_GROUP WHERE group_code='SITE_OPEN_TYPE'").x,'사람이 고친 이름');
+ assert.equal(get("SELECT use_yn AS x FROM ERP_CODE_GROUP WHERE group_code='DUAL_JOB'").x,'N');
+ assert(get("SELECT 1 FROM ERP_CODE_LOG WHERE group_code='HR_CHANGE_TYPE' AND by_name='공통코드 수정 v1.0' AND action='값 수정'"));
+ console.log('PASS: common code patch v1.0 (no-op on a new DB, old values fixed once, edited values kept)');
  db.close();
  console.log('PASS: ERP_ tables hold the saved state');
  console.log('PASS: seed, login, permissions, database, version conflict, proposals, approval, restore, board, hierarchy checks, comments, batch, members, logout');

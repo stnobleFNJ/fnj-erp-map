@@ -2,7 +2,7 @@
 // 공통코드(Dictionary) — 그룹·상세 2개 표 + 변경 이력. 로컬 dict.cjs와 같게 맞춤
 // 지우지 않고 '사용 안 함'으로 둠. 전사 마스터(M·C)와 같은 그룹은 만들지 못하게 막음
 class Dict {
-  const CATEGORY=['진행 상태','사유','업무 분류','공용값'];
+  const CATEGORY=['진행 상태','판정·등급','사유','종류·구분','신고·외부 코드','공용값'];   // common_code.json categories와 같아야 함
   const GROUP='SELECT group_code AS `group`,group_name AS name,description AS `desc`,category,owner,ref_no AS ref,sort_order AS sort,use_yn AS `use`,updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE_GROUP';
   const CODE='SELECT code_id AS id,group_code AS `group`,code,code_name AS name,description AS `desc`,sort_order AS sort,use_yn AS `use`,updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE';
 
@@ -37,12 +37,64 @@ class Dict {
         $at=gmdate('c');$by='처음 값';
         foreach(self::source()['groups'] as $i=>$x){
           if(isset($codes[$x['code']])||isset($names[self::norm($x['name'])]))continue;
-          self::q($db,'INSERT INTO ERP_CODE_GROUP(group_code,group_name,description,category,owner,ref_no,sort_order,use_yn,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',[$x['code'],$x['name'],$x['desc'],$x['category'],$x['owner'],$x['ref'],($i+1)*10,'Y',$by,$at,$by,$at]);
+          self::q($db,'INSERT INTO ERP_CODE_GROUP(group_code,group_name,description,category,owner,ref_no,sort_order,use_yn,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)',[$x['code'],$x['name'],$x['desc'],$x['category'],$x['owner'],$x['ref'],($i+1)*10,isset($x['use'])?$x['use']:'Y',$by,$at,$by,$at]);
           foreach($x['codes'] as $j=>$v)self::q($db,'INSERT INTO ERP_CODE(group_code,code,code_name,description,sort_order,use_yn,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)',[$x['code'],$v['code'],$v['name'],$v['desc'],($j+1)*10,$v['use'],$by,$at,$by,$at]);
         }
+        self::patch($db);
         Store::setMeta($db,'dict_seed',$stamp);
       });
     }finally{$db->query("SELECT RELEASE_LOCK('erp_code_fill')")->fetchAll();}
+  }
+  // 일괄 수정(common_code.json patches): DB마다 한 번만. 바꾸기 전 값이 그대로인 칸만 바꾸고(화면에서 고친 값은 둠), 바꾼 것은 이력에 남김.
+  // 적용했다는 표시는 ERP_CODE_LOG에 group_code '_PATCH' 줄로 남김. fill의 잠금·트랜잭션 안에서 부름
+  const GCOL=['name'=>'group_name','desc'=>'description','category'=>'category','owner'=>'owner','use'=>'use_yn','sort'=>'sort_order'];
+  const CCOL=['code'=>'code','name'=>'code_name','desc'=>'description','use'=>'use_yn','sort'=>'sort_order'];
+  static function patch($db){
+    $done=array_column(self::q($db,"SELECT action FROM ERP_CODE_LOG WHERE group_code='_PATCH'")->fetchAll(),'action');
+    $src=self::source();
+    foreach(isset($src['patches'])?$src['patches']:[] as $p){
+      if(in_array($p['id'],$done,true))continue;
+      $at=gmdate('c');$by=$p['by'];$n=0;
+      $one=function($sql,$args)use($db){$r=self::q($db,$sql,$args)->fetch();return $r?self::num($r):null;};
+      $getG=function($g)use($one){return $one(self::GROUP.' WHERE group_code=?',[$g]);};
+      $getC=function($g,$c)use($one){return $one(self::CODE.' WHERE group_code=? AND code=?',[$g,$c]);};
+      $byId=function($id)use($one){return $one(self::CODE.' WHERE code_id=?',[$id]);};
+      $log=function($g,$id,$action,$b,$a)use($db,$by,$at){$j=function($r){return json_encode(self::pub($r),JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);};
+        self::q($db,'INSERT INTO ERP_CODE_LOG(group_code,code_id,action,before_json,after_json,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?)',[$g,$id,$action,$b?$j($b):'',$j($a),'system',$by,$at]);};
+      foreach($p['ops'] as $o){
+        if($o['op']==='group'){
+          $old=$getG($o['group']);if(!$old)continue;
+          $f=[];
+          foreach($o['set'] as $k=>$ab){
+            if((string)$old[$k]!==(string)$ab[0])continue;
+            if($k==='name'){$clash=false;foreach(self::q($db,'SELECT group_name FROM ERP_CODE_GROUP WHERE group_code<>?',[$o['group']])->fetchAll() as $x)if(self::norm($x['group_name'])===self::norm($ab[1]))$clash=true;if($clash)continue;}
+            $f[$k]=$ab[1];
+          }
+          if(!$f)continue;
+          self::q($db,'UPDATE ERP_CODE_GROUP SET '.implode(',',array_map(function($k){return self::GCOL[$k].'=?';},array_keys($f))).',updated_by=?,updated_at=?,ver=ver+1 WHERE group_code=?',array_merge(array_values($f),[$by,$at,$o['group']]));
+          $log($o['group'],null,'그룹 수정',$old,$getG($o['group']));$n++;
+        }elseif($o['op']==='code'){
+          $old=$getC($o['group'],$o['code']);if(!$old)continue;
+          $f=[];
+          foreach($o['set'] as $k=>$ab){
+            if((string)$old[$k]!==(string)$ab[0])continue;
+            if($k==='code'&&$getC($o['group'],$ab[1]))continue;
+            $f[$k]=$ab[1];
+          }
+          if(!$f)continue;
+          self::q($db,'UPDATE ERP_CODE SET '.implode(',',array_map(function($k){return self::CCOL[$k].'=?';},array_keys($f))).',updated_by=?,updated_at=?,ver=ver+1 WHERE code_id=?',array_merge(array_values($f),[$by,$at,$old['id']]));
+          $log($o['group'],$old['id'],'값 수정',$old,$byId($old['id']));$n++;
+        }elseif($o['op']==='add'){
+          if(!$getG($o['group']))continue;
+          $cs=self::q($db,self::CODE.' WHERE group_code=?',[$o['group']])->fetchAll();$max=0;$dup=false;
+          foreach($cs as $c){$max=max($max,(int)$c['sort']);if($c['code']===$o['code']||self::norm($c['name'])===self::norm($o['name']))$dup=true;}
+          if($dup)continue;
+          self::q($db,'INSERT INTO ERP_CODE(group_code,code,code_name,description,sort_order,use_yn,created_by,created_at,updated_by,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)',[$o['group'],$o['code'],$o['name'],$o['desc'],$max+10,$o['use'],$by,$at,$by,$at]);
+          $id=(int)$db->lastInsertId();$log($o['group'],$id,'값 추가',null,$byId($id));$n++;
+        }
+      }
+      self::q($db,'INSERT INTO ERP_CODE_LOG(group_code,code_id,action,before_json,after_json,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?)',['_PATCH',null,$p['id'],'',json_encode(['by'=>$by,'applied'=>$n],JSON_UNESCAPED_UNICODE),'system',$by,$at]);
+    }
   }
   static function num($r){foreach(['id','sort','ver','codeId'] as $k)if(isset($r[$k]))$r[$k]=(int)$r[$k];return $r;}
   static function rows($db){
