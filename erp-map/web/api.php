@@ -157,9 +157,8 @@ try{
     q($db,'INSERT INTO ERP_MASTER_INPUT(kind,grp,value,area,codes,reason,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',array_merge(master_input($data),[$me['id'],$me['name'],gmdate('c')]));
     json_out(['inputs'=>master_list($db)]);
   }
-  // 공통코드(Dictionary): 편집자 이상이 그룹·값을 바로 고침. 바꾼 내용은 ERP_CODE_LOG에 쌓임
+  // 공통코드(Dictionary): 로그인한 사람 누구나(조회자 포함) 그룹·값을 바로 고침. 바꾼 내용은 ERP_CODE_LOG에 쌓임
   if($action==='dict'){
-    if($me['role']==='viewer')fail('편집자 이상만 고칠 수 있습니다.',403);
     if(Dict::save($db,$data,$me)==='stale')fail('다른 사용자가 먼저 고쳤습니다. 새로고침한 뒤 다시 저장하세요.',409);
     json_out(Dict::rows($db));
   }

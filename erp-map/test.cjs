@@ -76,21 +76,19 @@ async function req(url,body,cookie='',status=200){
  const {reviews}=await req('decision',{no:'001',opinion:'더 볼 것'},e);
  assert.equal(reviews.length,2);assert.equal(reviews[1].choice,'다른 안');assert.equal(reviews[1].byRole,'viewer');assert.equal(reviews[0].byRole,'editor');
  assert.equal((await req('decision',null,a)).reviews.length,2);await req('decision',null,'',401);
- // 공통코드(Dictionary): 조회자는 보기만, 편집자는 그룹·값을 고침. 마스터와 겹치는 그룹·중복·늦은 저장을 막고 이력을 남김
+ // 공통코드(Dictionary): 조회자·편집자 모두 그룹·값을 더하고 고침(로그인은 필요). 마스터와 겹치는 그룹·중복·늦은 저장을 막고 이력을 남김
  const seedD=require('../master-code/common_code.json'),D0=await req('dict',null,v);
  await req('dict',null,'',401);
  assert.equal(D0.groups.length,seedD.groups.length);assert.equal(D0.codes.length,seedD.groups.reduce((n,g)=>n+g.codes.length,0));
  const G={op:'group',isNew:true,group:'TEST_KIND',name:'검증 구분',category:'종류·구분',owner:'',desc:'',sort:990,use:'Y'},C={op:'code',isNew:true,group:'TEST_KIND',code:'a1',name:'첫째',desc:'',sort:10,use:'Y'};
- await req('dict',G,v,403);
  for(const x of [{group:'EMP_STATUS'},{name:'재직 상태'},{name:' 재직·상태 '},{group:'GENDER'},{name:'성별'},{group:'한글'},{group:'1A'},{name:''},{category:'모름'},{category:'업무 분류'},{sort:-1}])await req('dict',{...G,...x},e,400);
  for(const r of seedD.reserved)assert.match((await req('dict',{...G,name:r.names[0]},e,400)).error,/마스터코드/);
- await req('dict',G,e);
+ await req('dict',G,v);   // 조회자가 그룹을 더함
  let D=await req('dict',C,e),c0=D.codes.find(x=>x.group==='TEST_KIND');
  assert.equal(c0.code,'A1');
  for(const x of [{},{code:'B1'},{code:'값',name:'둘째'},{code:'B1',name:''},{group:'NONE',code:'B1'}])await req('dict',{...C,...x},e,400);
  const up={...c0,op:'code',code:'A2',name:'고친 값',use:'N'};
- await req('dict',up,v,403);
- D=await req('dict',up,e);const c1=D.codes.find(x=>x.id===c0.id);
+ D=await req('dict',up,v);const c1=D.codes.find(x=>x.id===c0.id);   // 조회자가 값을 고침const c1=D.codes.find(x=>x.id===c0.id);
  assert.equal(c1.code,'A2');assert.equal(c1.use,'N');assert.equal(c1.ver,2);
  await req('dict',{...up,name:'늦은 저장'},a,409);
  await req('dict',{...up,ver:2,group:'GENDER'},a,400);

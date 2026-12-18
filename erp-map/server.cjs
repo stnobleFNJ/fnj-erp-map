@@ -121,9 +121,8 @@ const server=createServer(async(req,res)=>{
    run('INSERT INTO ERP_MASTER_INPUT(kind,grp,value,area,codes,reason,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',...masterInput(data),me.id,me.name,new Date().toISOString());
    return json({inputs:masterList()})
  }
- // 공통코드(Dictionary): 편집자 이상이 그룹·값을 바로 고침. 바꾼 내용은 ERP_CODE_LOG에 쌓임
+ // 공통코드(Dictionary): 로그인한 사람 누구나(조회자 포함) 그룹·값을 바로 고침. 바꾼 내용은 ERP_CODE_LOG에 쌓임
  if(action==='dict'){
-   if(me.role==='viewer')return fail('편집자 이상만 고칠 수 있습니다.',403);
    Dict.save(db,Store.tx,data,me);return json(Dict.list(db))
  }
  if(action==='decision'){

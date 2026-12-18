@@ -299,11 +299,11 @@ function decisionView(){
  const body=D.groups.map(g=>{const ds=g.nos.map(n=>D.decisions.find(d=>d.no===n)).filter(ok);return ds.length?`<h3 class="note">${esc(g.name)} <small class="minor">${g.nos[0]}~${g.nos[g.nos.length-1]} · ${esc(g.src)}</small></h3><div class="mgrid asks note">${ds.map(card).join('')}</div>`:''}).join('');
  return `<div class="sheet"><p class="hint">${note}</p>${first}${hist}${body||empty('조건에 맞는 결정이 없습니다.',btn('dclear','검색 조건 초기화'))}</div>`
 }
-/* ---------- 공통코드(Dictionary) 관리: 그룹(ERP_CODE_GROUP)과 값(ERP_CODE)을 편집자 이상이 바로 고침. 바꾼 내용은 ERP_CODE_LOG에 쌓임
+/* ---------- 공통코드(Dictionary) 관리: 그룹(ERP_CODE_GROUP)과 값(ERP_CODE)을 로그인한 사람 누구나(조회자 포함) 바로 고침. 바꾼 내용은 ERP_CODE_LOG에 쌓임
    전사 마스터(M·C)와 같은 그룹은 서버가 막음(master-code/common_code.json의 reserved). 지우기는 없고 '사용' 표시를 끔 */
 let dict=null,cg='',cf={},clog=null,dd={};   // dd: 아직 저장하지 않은 줄 {값 번호 | 'new:그룹': {ver,code,name,desc,sort,use}}
 const CCAT=commonCode.categories,CF=['code','name','desc','sort','use'];
-const cEdit=()=>writer()&&!offline,cCodes=g=>dict.codes.filter(c=>c.group===g),cGroup=()=>dict.groups.find(g=>g.group===cg);
+const cEdit=()=>!offline,cCodes=g=>dict.codes.filter(c=>c.group===g),cGroup=()=>dict.groups.find(g=>g.group===cg);
 function loadDict(){
  if(offline){let id=0;dict={groups:commonCode.groups.map((g,i)=>({...g,group:g.code,sort:(i+1)*10,use:g.use||'Y'})),codes:commonCode.groups.flatMap(g=>g.codes.map((c,j)=>({...c,id:++id,group:g.code,sort:(j+1)*10})))};return}
  dict={groups:[],codes:[],wait:true};api('dict').then(r=>{dict=r;if(view==='dict')paint()}).catch(e=>notify(e.message))
@@ -331,7 +331,7 @@ function dictView(){
  const list=dict.groups.filter(g=>(!cf.cat||g.category===cf.cat)&&(!cf.use||g.use===cf.use)&&hit(g));
  if(!list.some(g=>g.group===cg))cg=list[0]?.group||'';
  const g=cGroup(),edit=cEdit(),inMaster=q?cReserved().filter(r=>commonCode.reserved.some(x=>x.no===r.no&&(x.names.some(n=>norm(n).includes(q))||x.codes.some(c=>norm(c).includes(q))))):[];
- const note=offline?'내 PC판에서는 처음 값을 볼 수만 있습니다. 고치기·입력은 웹판이나 로컬 서버에서 로그인한 뒤 합니다.':!writer()?'조회자는 볼 수만 있습니다. 고치기와 입력은 편집자 이상이 합니다.':"칸을 바로 고치고 그 줄의 '저장'을 누르면 DB에 반영됩니다. 값은 지우지 않고 '사용'을 꺼서 새 입력에서만 뺍니다. 누가 언제 무엇을 바꿨는지는 변경 이력에 남습니다.";
+ const note=offline?'내 PC판에서는 처음 값을 볼 수만 있습니다. 고치기·입력은 웹판이나 로컬 서버에서 로그인한 뒤 합니다.':"칸을 바로 고치고 그 줄의 '저장'을 누르면 DB에 반영됩니다. 값은 지우지 않고 '사용'을 꺼서 새 입력에서만 뺍니다. 누가 언제 무엇을 바꿨는지는 변경 이력에 남습니다.";
  const side=CCAT.map(cat=>{const gs=list.filter(x=>x.category===cat);return gs.length?`<h3>${cat} ${num(gs.length)}</h3>`+gs.map(x=>btn('cpick',`<span>${esc(x.name)}<small>${esc(x.group)}</small></span>`+(cCodes(x.group).some(c=>dd[c.id])||dd['new:'+x.group]?tag('저장 전','s1'):x.use==='N'?tag('사용 안 함'):'')+num(cCodes(x.group).length),'','node '+(x.group===cg?'active':''),{g:x.group})).join(''):''}).join('');
  const cell=(key,x,k,label,max)=>`<input data-dc="${esc(key)}" data-f="${k}" aria-label="${label}"${label.startsWith('새 ')?` placeholder="${label}"`:''} value="${esc(x[k])}" ${k==='sort'?'type="number" min="0" max="99999"':`maxlength="${max}" autocomplete="off"`}>`;
  const row=(key,old)=>{const x=dd[key]||old,isNew=!old.id,dirty=!!dd[key];
@@ -617,7 +617,7 @@ async function click(d){
     rows:commonCode.reserved.map(r=>[r.no,r.name,r.field,r.codes.join(', '),r.names.join(', '),r.values.join(', ')])}
   ]),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   notify(Object.keys(dd).length?'엑셀로 내려받았습니다. 아직 저장하지 않은 줄은 빠졌습니다.':'공통코드를 엑셀로 내려받았습니다.');break}
- case 'cgroup': if(!cEdit())throw Error('편집자 이상만 고칠 수 있습니다.');cForm(d.g&&dict.groups.find(x=>x.group===d.g));break;
+ case 'cgroup': if(!cEdit())throw Error('고치기는 웹판이나 로컬 서버에서 로그인한 뒤 합니다.');cForm(d.g&&dict.groups.find(x=>x.group===d.g));break;
  case 'cgsave':{const f=Object.fromEntries(new FormData($('#cform'))),isNew=!d.g,group=d.g||f.group.trim().toUpperCase();
   dict=await api('dict',{...f,op:'group',isNew,group,ver:+d.ver});if(isNew)cf={};cg=group;clog=null;close();draw();notify(isNew?'그룹을 추가했습니다. 아래 빈 줄에 값을 넣으세요.':'그룹 정보를 저장했습니다.');break}
  case 'csave':{const x=dd[d.k],old=dict.codes.find(c=>String(c.id)===d.k);
