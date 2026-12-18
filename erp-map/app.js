@@ -81,7 +81,7 @@ function filters(){
  )}<button class="clear" data-action="clear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
 }
 // 같은 cafe24 서버에 따로 올린 화면 — 로그인한 뒤 머리글 맨 위에 보이고 새 창으로 열림. 로그인이 이어지도록 접속한 주소(fnjdev·fnj.or.kr)를 그대로 씀
-const site=location.protocol==='https:'?location.origin+'/':'https://fnjdev.cafe24.com/',links=[['근태·급여 목업',site+'erp_map/timekeeping.html'],['ERP 구조도(ERD)',site+'erp_deck/']];
+const site=location.protocol==='https:'?location.origin+'/':'https://fnjdev.cafe24.com/',links=[['코드 반영 분포도',offline?site+'erp_map/match':'match'],['근태·급여 목업',site+'erp_map/timekeeping.html'],['ERP 구조도(ERD)',site+'erp_deck/']];   // 코드 반영 분포도는 같은 앱의 /match(웹판 match.php) — 로그인 필요
 const navOk=k=>k!=='members'||(!offline&&admin());
 function draw(){
  if(!navOk(view))view='tree';
@@ -317,6 +317,8 @@ const cMaster=r=>/^[MC]/.test(r.no)?btn('cmaster',code(r.no)+' '+esc(r.name),'',
 // 마스터 한 칸의 값과 60% 이상(3개 이상) 겹치면 알림만 띄움
 const cOverlap=cs=>{const have=new Set(cs.filter(c=>c.use==='Y').map(c=>norm(c.name)));return commonCode.reserved.filter(r=>{const n=r.values.filter(v=>have.has(norm(v))).length;return n>=3&&n>=.6*Math.min(have.size,r.values.length)})};
 const cSame=(a,b)=>CF.every(k=>String(a[k])===String(b[k]));
+// 값 표의 '입력'·'최근 수정' 칸: 누가 언제. 처음 값(common_code.json에서 넣은 줄)은 그대로 '처음 값'
+const cWho=x=>x.id?`<td class="cwho">${esc(x.createdBy||'')}<br><small class="minor">${esc(time(x.createdAt))}</small></td><td class="cwho">${x.ver>1?esc(x.byName||'')+'<br><small class="minor">'+esc(time(x.updated))+'</small>':'<small class="minor">—</small>'}</td>`:'<td></td><td></td>';
 const cNew=g=>({code:'',name:'',desc:'',use:'Y',sort:Math.max(0,...cCodes(g).map(c=>c.sort))+10});
 function cType(el){
  const key=el.dataset.dc,k=el.dataset.f,old=dict.codes.find(c=>String(c.id)===key)||cNew(cg);
@@ -335,17 +337,17 @@ function dictView(){
  const side=CCAT.map(cat=>{const gs=list.filter(x=>x.category===cat);return gs.length?`<h3>${cat} ${num(gs.length)}</h3>`+gs.map(x=>btn('cpick',`<span>${esc(x.name)}<small>${esc(x.group)}</small></span>`+(cCodes(x.group).some(c=>dd[c.id])||dd['new:'+x.group]?tag('저장 전','s1'):x.use==='N'?tag('사용 안 함'):'')+num(cCodes(x.group).length),'','node '+(x.group===cg?'active':''),{g:x.group})).join(''):''}).join('');
  const cell=(key,x,k,label,max)=>`<input data-dc="${esc(key)}" data-f="${k}" aria-label="${label}"${label.startsWith('새 ')?` placeholder="${label}"`:''} value="${esc(x[k])}" ${k==='sort'?'type="number" min="0" max="99999"':`maxlength="${max}" autocomplete="off"`}>`;
  const row=(key,old)=>{const x=dd[key]||old,isNew=!old.id,dirty=!!dd[key];
-  if(!edit)return `<tr class="${x.use==='N'?'off':''}"><td>${code(x.code)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.desc)}</td><td>${x.sort}</td><td>${x.use==='N'?tag('사용 안 함'):'사용'}</td><td></td></tr>`;
-  return `<tr class="${dirty?'dirty':''}${x.use==='N'?' off':''}${isNew?' cnew':''}"><td class="ccode">${cell(key,x,'code',isNew?'새 코드':'코드',40)}</td><td>${cell(key,x,'name',isNew?'새 값 이름':'값 이름',100)}</td><td>${cell(key,x,'desc','설명',500)}</td><td class="csort">${cell(key,x,'sort','순서')}</td><td><label class="cuse"><input type="checkbox" data-dc="${esc(key)}" data-f="use" ${x.use==='Y'?'checked':''}>사용</label></td><td class="cact"><button type="button" class="mini primary" data-action="csave" data-k="${esc(key)}"${dirty?'':' disabled'}>${isNew?'추가':'저장'}</button><button type="button" class="mini quiet" data-action="cundo" data-k="${esc(key)}"${dirty?'':' disabled'}>되돌리기</button>${old.byName&&old.byName!=='처음 값'?`<small class="minor">${esc(old.byName)} · ${esc(time(old.updated))}</small>`:''}</td></tr>`};
+  if(!edit)return `<tr class="${x.use==='N'?'off':''}"><td>${code(x.code)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.desc)}</td><td>${x.sort}</td><td>${x.use==='N'?tag('사용 안 함'):'사용'}</td>${cWho(old)}<td></td></tr>`;
+  return `<tr class="${dirty?'dirty':''}${x.use==='N'?' off':''}${isNew?' cnew':''}"><td class="ccode">${cell(key,x,'code',isNew?'새 코드':'코드',40)}</td><td>${cell(key,x,'name',isNew?'새 값 이름':'값 이름',100)}</td><td>${cell(key,x,'desc','설명',500)}</td><td class="csort">${cell(key,x,'sort','순서')}</td><td><label class="cuse"><input type="checkbox" data-dc="${esc(key)}" data-f="use" ${x.use==='Y'?'checked':''}>사용</label></td>${cWho(old)}<td class="cact"><button type="button" class="mini primary" data-action="csave" data-k="${esc(key)}"${dirty?'':' disabled'}>${isNew?'추가':'저장'}</button><button type="button" class="mini quiet" data-action="cundo" data-k="${esc(key)}"${dirty?'':' disabled'}>되돌리기</button></td></tr>`};
  const cs=g?cCodes(g.group):[],over=cOverlap(cs);
- const main=!g?empty('조건에 맞는 그룹이 없습니다.',btn('cclear','검색 조건 초기화')):`<div class="sides"><div><h2>${esc(g.name)}</h2><p class="minor">${code(g.group)} · ${esc(g.category)}${g.owner?' · 관리 기능 '+esc(g.owner)+(S[g.owner]?' '+esc(S[g.owner].name):''):''}${g.ref?' · 원본 '+esc(g.ref):''}${g.use==='N'?' · 사용 안 함':''}</p></div>${edit?btn('cgroup','그룹 정보 고치기','edit','mini',{g:g.group}):''}</div>${g.desc?`<p>${esc(g.desc)}</p>`:''}${over.length?`<p class="warnbox">값이 마스터코드와 많이 겹칩니다: ${over.map(cMaster).join(' ')} 같은 뜻이면 마스터코드를 쓰세요.</p>`:''}<div class="mtablewrap"><table class="dtable ctable"><thead><tr><th>코드 (저장되는 값)</th><th>값 이름 (화면 표시)</th><th>설명</th><th>순서</th><th>사용</th><th></th></tr></thead><tbody>${cs.map(c=>row(String(c.id),c)).join('')}${edit?row('new:'+g.group,cNew(g.group)):''}</tbody></table></div>${offline?'':`<div class="row note">${btn('clog',clog&&clog.group===g.group?'변경 이력 접기':'변경 이력 보기','history','mini')}</div>${clog&&clog.group===g.group?cLog(clog.rows):''}`}`;
+ const main=!g?empty('조건에 맞는 그룹이 없습니다.',btn('cclear','검색 조건 초기화')):`<div class="sides"><div><h2>${esc(g.name)}</h2><p class="minor">${code(g.group)} · ${esc(g.category)}${g.owner?' · 관리 기능 '+esc(g.owner)+(S[g.owner]?' '+esc(S[g.owner].name):''):''}${g.ref?' · 원본 '+esc(g.ref):''}${g.use==='N'?' · 사용 안 함':''}</p></div>${edit?btn('cgroup','그룹 정보 고치기','edit','mini',{g:g.group}):''}</div>${g.desc?`<p>${esc(g.desc)}</p>`:''}${over.length?`<p class="warnbox">값이 마스터코드와 많이 겹칩니다: ${over.map(cMaster).join(' ')} 같은 뜻이면 마스터코드를 쓰세요.</p>`:''}<div class="mtablewrap"><table class="dtable ctable"><thead><tr><th>코드 (저장되는 값)</th><th>값 이름 (화면 표시)</th><th>설명</th><th>순서</th><th>사용</th><th>입력</th><th>최근 수정</th><th></th></tr></thead><tbody>${cs.map(c=>row(String(c.id),c)).join('')}${edit?row('new:'+g.group,cNew(g.group)):''}</tbody></table></div>${offline?'':`<div class="row note">${btn('clog',clog&&clog.group===g.group?'변경 이력 접기':'변경 이력 보기','history','mini')}</div>${clog&&clog.group===g.group?cLog(clog.rows):''}`}`;
  return `<div class="sheet"><p class="hint">${note} '마스터코드 설정'의 전사 마스터(M·C)는 여기서 관리하지 않으며, 같은 이름의 그룹은 만들 수 없습니다.</p>${inMaster.length?`<p class="warnbox">마스터코드에서 관리하는 항목: ${inMaster.map(cMaster).join(' ')}</p>`:''}<div class="dictgrid note"><aside>${side}</aside><section>${main}</section></div><details class="note"><summary>여기서 만들지 않는 항목 ${cReserved().length}개 (마스터코드·계산 설정)</summary><div class="row note">${cReserved().map(cMaster).join('')}</div></details></div>`
 }
 const cLabel={code:'코드',name:'이름',desc:'설명',sort:'순서',use:'사용',category:'종류',owner:'관리 기능'};
 function cLog(rows){
  if(!rows)return '<p class="minor">불러오는 중입니다.</p>';
  if(!rows.length)return '<p class="minor">아직 바꾼 내용이 없습니다.</p>';
- return `<table class="dtable"><thead><tr><th>언제</th><th>누가</th><th>한 일</th><th>바뀐 내용</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(time(r.created))}</td><td>${esc(r.byName)}</td><td>${esc(r.action)}</td><td><b>${esc(r.codeId?r.after.code+' '+r.after.name:r.after.name)}</b>${r.before?Object.keys(cLabel).filter(k=>k in r.after&&r.before[k]!==r.after[k]).map(k=>`<br>${cLabel[k]}: ${esc(r.before[k]===''?'(빈칸)':r.before[k])} → ${esc(r.after[k]===''?'(빈칸)':r.after[k])}`).join(''):''}</td></tr>`).join('')}</tbody></table>`
+ return `<table class="dtable"><thead><tr><th>언제</th><th>누가 (아이디)</th><th>한 일</th><th>바뀐 내용</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(time(r.created))}</td><td>${esc(r.byName)}${r.byId&&r.byId!=='system'?`<br><small class="minor">${esc(r.byId)}</small>`:''}</td><td>${esc(r.action)}</td><td><b>${esc(r.codeId?r.after.code+' '+r.after.name:r.after.name)}</b>${r.before?Object.keys(cLabel).filter(k=>k in r.after&&r.before[k]!==r.after[k]).map(k=>`<br>${cLabel[k]}: ${esc(r.before[k]===''?'(빈칸)':r.before[k])} → ${esc(r.after[k]===''?'(빈칸)':r.after[k])}`).join(''):''}</td></tr>`).join('')}</tbody></table>`
 }
 function cForm(g){
  const x=g||{group:'',name:'',category:'종류·구분',owner:'',desc:'',sort:Math.max(0,...dict.groups.map(v=>v.sort))+10,use:'Y'};
@@ -609,8 +611,8 @@ async function click(d){
   const codes=[...dict.codes].sort((a,b)=>order[a.group]-order[b.group]||a.sort-b.sort||a.id-b.id);
   const day=new Date().toISOString().slice(0,10).replaceAll('-','');
   download('FNJ_ERP_공통코드_'+day+'.xlsx',Sheets.book([
-   {name:'공통코드 값',columns:['그룹 코드','그룹 이름','코드','값 이름','설명','순서','사용','고친 사람','고친 때'],width:[22,24,14,26,60,8,11,12,17],
-    rows:codes.map(c=>[c.group,G[c.group]?.name,c.code,c.name,c.desc,c.sort,yn(c.use),who(c),when(c)])},
+   {name:'공통코드 값',columns:['그룹 코드','그룹 이름','코드','값 이름','설명','순서','사용','입력한 사람','입력한 때','고친 사람','고친 때'],width:[22,24,14,26,60,8,11,12,17,12,17],
+    rows:codes.map(c=>[c.group,G[c.group]?.name,c.code,c.name,c.desc,c.sort,yn(c.use),c.createdBy||'',(c.createdAt||'').slice(0,16).replace('T',' '),who(c),when(c)])},
    {name:'그룹',columns:['그룹 코드','그룹 이름','종류','관리 기능','관리 기능 이름','원본','설명','값 수','사용 중인 값','순서','사용','고친 사람','고친 때'],width:[22,24,11,11,22,8,70,8,12,8,11,12,17],
     rows:groups.map(g=>{const cs=cCodes(g.group);return [g.group,g.name,g.category,g.owner,S[g.owner]?.name,g.ref,g.desc,cs.length,cs.filter(c=>c.use==='Y').length,g.sort,yn(g.use),who(g),when(g)]})},
    {name:'마스터에서 관리',columns:['마스터 번호','묶음','칸','막는 그룹 코드','막는 이름','값'],width:[11,20,22,30,36,70],

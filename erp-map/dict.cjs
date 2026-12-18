@@ -74,10 +74,10 @@ function patch(db,tx){
   });
  }
 }
-const GROUP='SELECT group_code AS "group",group_name AS name,description AS "desc",category,owner,ref_no AS ref,sort_order AS sort,use_yn AS "use",updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE_GROUP';
-const CODE='SELECT code_id AS id,group_code AS "group",code,code_name AS name,description AS "desc",sort_order AS sort,use_yn AS "use",updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE';
+const GROUP='SELECT group_code AS "group",group_name AS name,description AS "desc",category,owner,ref_no AS ref,sort_order AS sort,use_yn AS "use",created_by AS createdBy,created_at AS createdAt,updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE_GROUP';
+const CODE='SELECT code_id AS id,group_code AS "group",code,code_name AS name,description AS "desc",sort_order AS sort,use_yn AS "use",created_by AS createdBy,created_at AS createdAt,updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE';
 const list=db=>({groups:db.prepare(GROUP+' ORDER BY sort_order,group_code').all(),codes:db.prepare(CODE+' ORDER BY group_code,sort_order,code_id').all()});
-const history=(db,group)=>db.prepare('SELECT id,code_id AS codeId,action,before_json AS "before",after_json AS "after",by_name AS byName,created FROM ERP_CODE_LOG WHERE group_code=? ORDER BY id DESC LIMIT 200').all(String(group))
+const history=(db,group)=>db.prepare('SELECT id,code_id AS codeId,action,before_json AS "before",after_json AS "after",by_name AS byName,by_id AS byId,created FROM ERP_CODE_LOG WHERE group_code=? ORDER BY id DESC LIMIT 200').all(String(group))
  .map(r=>({...r,before:r.before?JSON.parse(r.before):null,after:JSON.parse(r.after)}));
 
 function read(d){
@@ -91,7 +91,7 @@ function clash(code,name){
  const n=norm(name),r=source().reserved.find(x=>x.codes.includes(code)||x.names.some(y=>norm(y)===n));
  if(r)throw Error(`이미 마스터코드 ${r.no} ${r.name}에서 관리하는 항목입니다. 여기서 따로 만들지 않고 마스터코드를 씁니다.`)
 }
-const pub=r=>{const {byName,updated,ver,...x}=r;return x};
+const pub=r=>{const {byName,updated,ver,createdBy,createdAt,...x}=r;return x};
 // 저장 한 건: {op:'group'|'code', isNew, ver, …}. 다른 사람이 먼저 고쳤으면 막음
 function save(db,tx,d,me){
  const at=new Date().toISOString(),log=(g,id,action,b,a)=>db.prepare('INSERT INTO ERP_CODE_LOG(group_code,code_id,action,before_json,after_json,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?)').run(g,id,action,b?JSON.stringify(pub(b)):'',JSON.stringify(pub(a)),me.id,me.name,at);

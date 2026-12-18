@@ -51,6 +51,10 @@ CREATE TABLE IF NOT EXISTS ERP_MASTER_ANSWER(
 CREATE TABLE IF NOT EXISTS ERP_DECISION_REVIEW(
  id INTEGER PRIMARY KEY AUTOINCREMENT, dno TEXT NOT NULL, choice TEXT NOT NULL DEFAULT '', org TEXT NOT NULL DEFAULT '', opinion TEXT NOT NULL DEFAULT '',
  by_id TEXT NOT NULL, by_name TEXT NOT NULL, by_role TEXT NOT NULL DEFAULT '', created TEXT NOT NULL);
+-- 코드 반영 분포도(/match)의 '운영 PG 다시 읽기' 요청. 사내망 PC의 scripts/refresh_match.py가 동기화 키로 받아 처리하고 상태를 바꿈(대기 → 완료·실패)
+CREATE TABLE IF NOT EXISTS ERP_MATCH_REQUEST(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, by_id TEXT NOT NULL, by_name TEXT NOT NULL, created TEXT NOT NULL,
+ status TEXT NOT NULL DEFAULT '대기', note TEXT NOT NULL DEFAULT '', done TEXT NOT NULL DEFAULT '');
 -- 사람이 읽기 좋은 보기: 세분류에 대·중분류 이름과 사업 구분 기호를 붙임
 CREATE VIEW IF NOT EXISTS ERP_V_SMALL AS
 SELECT s.code AS 코드, l.code AS 대분류코드, l.name AS 대분류, l.zone AS 영역, m.code AS 중분류코드, m.name AS 중분류,

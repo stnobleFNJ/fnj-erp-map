@@ -98,7 +98,27 @@ async function req(url,body,cookie='',status=200){
  await req('dict',{...g0,op:'group',name:'검증 구분 2'},e);await req('dict',{...g0,op:'group',name:'또'},e,409);
  const {log}=await req('dict?log=TEST_KIND',null,v);
  assert.deepEqual(log.map(x=>x.action),['그룹 수정','값 수정','값 추가','그룹 추가']);assert.equal(log[1].before.code,'A1');assert.equal(log[1].after.code,'A2');assert.equal(log[1].byName,name);
+ // 누가 입력·수정했나: 값에 입력한 사람·시각, 이력에 아이디. 이력의 바뀐 내용에는 누가 칸이 섞이지 않음
+ assert.equal(c1.createdBy,name);assert.ok(c1.createdAt);assert.equal(log[1].byId,'vu');assert.equal(log[2].byId,'ed');
+ assert.ok(!('createdBy' in log[1].before)&&!('createdBy' in log[1].after));
  console.log('PASS: common code seed, edit, master conflict, duplicates, stale save, history');
+ // 코드 반영 분포도(/match): 로그인 없으면 401, 조회자도 열림
+ assert.equal((await fetch(base+'match')).status,401);
+ {const r=await fetch(base+'match',{headers:{Cookie:v}});assert.equal(r.status,200);assert.match(await r.text(),/운영 시스템 매칭/)}
+ console.log('PASS: code match page needs login, viewer can open');
+ // 현행화 요청: 조회자도 남김, 대기 중이면 하나만, 사내 PC는 동기화 키로 받아 완료 처리
+ await req('matchreq',{},'',401);
+ let R=(await req('matchreq',{},v)).requests;assert.equal(R.length,1);assert.equal(R[0].status,'대기');
+ R=(await req('matchreq',{},e)).requests;assert.equal(R.length,1);
+ assert.equal(await sync('matchinbox',null,'x'),401);
+ assert.equal(await sync('matchinbox'),200);
+ assert.equal(await sync('matchdone',{id:R[0].id,status:'아무거나'}),400);
+ assert.equal(await sync('matchdone',{id:R[0].id,status:'완료',note:'PG 기준 테스트'},'x'),401);
+ assert.equal(await sync('matchdone',{id:R[0].id,status:'완료',note:'PG 기준 테스트'}),200);
+ assert.equal(await sync('matchdone',{id:R[0].id,status:'완료'}),409);
+ R=(await req('matchreq',null,v)).requests;assert.equal(R[0].status,'완료');assert.equal(R[0].note,'PG 기준 테스트');
+ assert.equal((await req('matchreq',{},v)).requests[0].status,'대기');
+ console.log('PASS: match refresh request (viewer can ask, one pending, sync key marks done)');
  console.log('PASS: master code input (viewer blocked, editor saved), answers (viewer allowed), sync key inbox and decision, decision reviews');
  const {state:u}=await req('save',{type:'batch',rows:[{level:'small',row:{...row,code:'MG-01-84'}}],rev:5},a);
  assert.equal(u.small.length,data.small.length+1);

@@ -3,8 +3,8 @@
 // 지우지 않고 '사용 안 함'으로 둠. 전사 마스터(M·C)와 같은 그룹은 만들지 못하게 막음
 class Dict {
   const CATEGORY=['진행 상태','판정·등급','사유','종류·구분','신고·외부 코드','공용값'];   // common_code.json categories와 같아야 함
-  const GROUP='SELECT group_code AS `group`,group_name AS name,description AS `desc`,category,owner,ref_no AS ref,sort_order AS sort,use_yn AS `use`,updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE_GROUP';
-  const CODE='SELECT code_id AS id,group_code AS `group`,code,code_name AS name,description AS `desc`,sort_order AS sort,use_yn AS `use`,updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE';
+  const GROUP='SELECT group_code AS `group`,group_name AS name,description AS `desc`,category,owner,ref_no AS ref,sort_order AS sort,use_yn AS `use`,created_by AS createdBy,created_at AS createdAt,updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE_GROUP';
+  const CODE='SELECT code_id AS id,group_code AS `group`,code,code_name AS name,description AS `desc`,sort_order AS sort,use_yn AS `use`,created_by AS createdBy,created_at AS createdAt,updated_by AS byName,updated_at AS updated,ver FROM ERP_CODE';
 
   static function schema(){
     $t=' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
@@ -103,14 +103,14 @@ class Dict {
   }
   static function history($db,$group){
     return array_map(function($r){$r=self::num($r);$r['before']=$r['before']===''?null:json_decode($r['before'],true);$r['after']=json_decode($r['after'],true);return $r;},
-      self::q($db,'SELECT id,code_id AS codeId,action,before_json AS `before`,after_json AS `after`,by_name AS byName,created FROM ERP_CODE_LOG WHERE group_code=? ORDER BY id DESC LIMIT 200',[$group])->fetchAll());
+      self::q($db,'SELECT id,code_id AS codeId,action,before_json AS `before`,after_json AS `after`,by_name AS byName,by_id AS byId,created FROM ERP_CODE_LOG WHERE group_code=? ORDER BY id DESC LIMIT 200',[$group])->fetchAll());
   }
   static function clash($code,$name){
     $n=self::norm($name);
     foreach(self::source()['reserved'] as $r)if(in_array($code,$r['codes'],true)||in_array($n,array_map([self::class,'norm'],$r['names']),true))
       throw new UserError("이미 마스터코드 {$r['no']} {$r['name']}에서 관리하는 항목입니다. 여기서 따로 만들지 않고 마스터코드를 씁니다.");
   }
-  static function pub($r){if(!$r)return $r;unset($r['byName'],$r['updated'],$r['ver']);return $r;}
+  static function pub($r){if(!$r)return $r;unset($r['byName'],$r['updated'],$r['ver'],$r['createdBy'],$r['createdAt']);return $r;}
   // 저장 한 건: {op:'group'|'code', isNew, ver, …}. 다른 사람이 먼저 고쳤으면 'stale'을 돌려줌
   static function save($db,$d,$me){
     $s=function($k)use($d){return trim((string)(isset($d[$k])&&!is_array($d[$k])?$d[$k]:''));};

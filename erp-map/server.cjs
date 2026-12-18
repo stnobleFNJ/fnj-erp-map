@@ -38,6 +38,8 @@ const reviewList=()=>db.prepare('SELECT id,dno AS "no",choice,org,opinion,by_id 
 const answerList=()=>db.prepare('SELECT id,qkey AS "key",choice,answer,by_name AS byName,created FROM ERP_MASTER_ANSWER ORDER BY id DESC').all();
 const masterList=()=>db.prepare('SELECT id,kind,grp AS "group",value,area,codes,reason,by_name AS byName,created,status,decision,decided FROM ERP_MASTER_INPUT ORDER BY id DESC').all();
 const syncKey=(()=>{const f=path.join(folder,'sync.key');try{return fs.readFileSync(f,'utf8').trim()}catch{const k=crypto.randomBytes(32).toString('hex');fs.writeFileSync(f,k,{mode:0o600});return k}})();
+// 코드 반영 분포도의 '운영 PG 다시 읽기' 요청: 로그인한 사람 누구나 남기고(대기 중이면 하나만), 사내망 PC가 동기화 키로 받아 처리
+const matchList=all=>db.prepare('SELECT id,by_name AS byName,created,status,note,done FROM ERP_MATCH_REQUEST'+(all?'':" WHERE status='대기'")+' ORDER BY id DESC LIMIT 20').all();
 const keyOk=req=>{const k=Buffer.from(String(req.headers['x-fnj-key']||'')),s=Buffer.from(syncKey);return k.length===s.length&&crypto.timingSafeEqual(k,s)};
 const token=()=>crypto.randomBytes(32).toString('hex');
 function protect(password,salt=token()){
@@ -79,15 +81,25 @@ const server=createServer(async(req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(file))
  }
+ // 코드 반영 분포도: 로그인한 사람에게만 docs/시스템현황/match.html(scripts/build_match.py가 만듦)을 줌. 외부 자원 없음
+ if(url.pathname==='/match'&&req.method==='GET'){
+  if(!me){res.writeHead(401,{'Content-Type':'text/plain; charset=utf-8'});return res.end('로그인한 뒤 볼 수 있습니다.')}
+  const file=path.join(__dirname,'..','docs','시스템현황','match.html');
+  if(!fs.existsSync(file)){res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});return res.end('코드 반영 분포도가 없습니다. python scripts/build_match.py 를 먼저 실행하세요.')}
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(file))
+ }
  if(!url.pathname.startsWith('/api/'))return fail('찾을 수 없습니다.',404);
  if(req.headers['x-fnj-app']!=='erp-map'||(req.headers.origin&&req.headers.origin!==(local?'http://'+host:origin)))return fail('사이트에서 다시 요청하세요.',403);
  try{
  if(req.method==='GET'){
   if(action==='session')return json({me:me||null,first:local&&first()});
+  if(action==='matchinbox'&&keyOk(req))return json({requests:matchList(false)});
   if(action==='masterinbox'&&keyOk(req))return json({inputs:masterList(),answers:answerList(),reviews:reviewList()});
   if(!me)return fail('세션이 만료됐습니다.',401);
   if(action==='master')return json({inputs:masterList(),answers:answerList()});
   if(action==='decision')return json({reviews:reviewList()});
+  if(action==='matchreq')return json({requests:matchList(true)});
   if(action==='dict')return json(url.searchParams.has('log')?{log:Dict.history(db,url.searchParams.get('log'))}:Dict.list(db));
   if(action==='state'){
     const rev=Store.rev(db);
@@ -115,7 +127,17 @@ const server=createServer(async(req,res)=>{
    const r=run("UPDATE ERP_MASTER_INPUT SET status=?,decision=?,decided=? WHERE id=? AND status='검토 대기'",status,note,new Date().toISOString(),Number(data.id)||0);
    return r.changes?json({ok:true}):fail('이미 정했거나 없는 입력입니다.',409)
  }
+ if(action==='matchdone'&&keyOk(req)){
+   const status=String(data.status||''),note=String(data.note||'').trim();
+   if(!['완료','실패'].includes(status)||note.length>500)return fail('완료 또는 실패와 500자 이하 메모를 보내세요.');
+   const r=run("UPDATE ERP_MATCH_REQUEST SET status=?,note=?,done=? WHERE status='대기' AND id<=?",status,note,new Date().toISOString(),Number(data.id)||0);
+   return r.changes?json({ok:true,n:r.changes}):fail('대기 중인 요청이 없습니다.',409)
+ }
  if(!me)return fail('다시 로그인하세요.',401);
+ if(action==='matchreq'){
+   if(!get("SELECT id FROM ERP_MATCH_REQUEST WHERE status='대기'"))run('INSERT INTO ERP_MATCH_REQUEST(by_id,by_name,created) VALUES(?,?,?)',me.id,me.name,new Date().toISOString());
+   return json({requests:matchList(true)})
+ }
  if(action==='master'){
    if(me.role==='viewer')return fail('편집자 이상만 입력할 수 있습니다.',403);
    run('INSERT INTO ERP_MASTER_INPUT(kind,grp,value,area,codes,reason,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',...masterInput(data),me.id,me.name,new Date().toISOString());

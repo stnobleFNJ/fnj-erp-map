@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마스터코드·공통코드 ↔ 운영 시스템 매칭</title>
+<style>
+:root{
+  --surface:#ffffff; --page:#f6f7f9; --line:#e3e6ea; --line2:#eef0f3;
+  --text:#191919; --text2:#666666; --text3:#8a8f98;
+  --l1:#1757ac; --l2:#257de0; --l3:#84b9f3; --l0:#efefef;
+  --ink-on-dark:#ffffff; --ink-on-light:#191919;
+  --accent:#1757ac; --warn:#b45309;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--text);background:var(--page)}
+header{padding:28px 32px 8px}
+h1{font-size:22px;margin:0 0 4px;letter-spacing:-.2px}
+h2{font-size:16px;margin:0 0 12px}
+.sub{color:var(--text2);font-size:13px}
+main{padding:8px 32px 48px;display:grid;gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.note{color:var(--text2);font-size:12.5px;margin:8px 0 0}
+code{font:12px ui-monospace,Consolas,monospace;background:var(--line2);padding:1px 5px;border-radius:4px}
+
+/* 요약 */
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--text2);font-size:12.5px}
+.bars{display:grid;gap:12px}
+.barrow{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:12px}
+.barrow .lbl{font-weight:600}
+.bar{display:flex;gap:2px;height:30px}
+.seg{display:flex;align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums;min-width:0;white-space:nowrap;overflow:hidden;cursor:pointer}
+.seg:first-child{border-radius:4px 0 0 4px}.seg:last-child{border-radius:0 4px 4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:12.5px;color:var(--text2)}
+.legend i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;margin-right:6px;font-style:normal;font-size:11px;vertical-align:-4px}
+.lv1{background:var(--l1);color:var(--ink-on-dark)}.lv2{background:var(--l2);color:var(--ink-on-dark)}
+.lv3{background:var(--l3);color:var(--ink-on-light)}.lv0{background:var(--l0);color:var(--text2)}
+
+/* 흐름 */
+.flow{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr;align-items:center;gap:0}
+.flow .box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--surface);min-height:96px}
+.flow .box b{display:block;margin-bottom:4px}
+.flow .box small{color:var(--text2);display:block;font-size:12px}
+.flow .arr{text-align:center;color:var(--text3);font-size:20px}
+.flow .stack{display:grid;gap:10px}
+.box.hl{border-color:var(--l2);box-shadow:inset 3px 0 0 var(--l2)}
+.box.warnb{border-color:#f0c48a;box-shadow:inset 3px 0 0 #f2a600}
+.findings{margin:14px 0 0;padding-left:20px}
+.findings li{margin:4px 0}
+
+/* 필터 */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.filters input,.filters select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text)}
+.filters input{width:220px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 14px}
+.tabs button{font:inherit;font-size:13.5px;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--text2);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.count{color:var(--text2);font-size:12.5px;margin-left:auto}
+
+/* 행렬 */
+.mwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}
+table.matrix{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-content;min-width:100%}
+.matrix th,.matrix td{border-bottom:1px solid var(--line2);padding:0}
+.matrix thead th{position:sticky;top:0;background:var(--surface);z-index:2;height:92px;vertical-align:bottom;border-bottom:1px solid var(--line)}
+.matrix thead th.col{width:34px;min-width:34px}
+.matrix thead th.col div{writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 0;margin:0 auto;white-space:nowrap;font-weight:500;color:var(--text2)}
+.matrix thead th.col div b{color:var(--text);font-weight:600}
+.matrix th.rowh{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left;font-weight:400;padding:4px 10px;min-width:330px;max-width:330px;border-right:1px solid var(--line)}
+.matrix thead th.rowh{z-index:3;vertical-align:bottom;padding-bottom:8px;color:var(--text2)}
+.matrix tr.grp th{background:var(--page);text-align:left;padding:6px 10px;font-weight:600;font-size:12px;color:var(--text2);position:sticky;left:0}
+.rowh .id{font:11.5px ui-monospace,Consolas,monospace;color:var(--text2);display:inline-block;min-width:150px}
+.rowh .nm{font-weight:500}
+.matrix tbody tr{cursor:pointer}
+.matrix tbody tr:hover th.rowh,.matrix tbody tr.sel th.rowh{background:#eef5fd}
+.matrix tbody tr.sel th.rowh{box-shadow:inset 3px 0 0 var(--accent)}
+.cell{width:34px;height:26px;text-align:center}
+.cell span{display:inline-flex;width:22px;height:20px;border-radius:4px;align-items:center;justify-content:center;font-size:11px}
+.lvtag{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;margin-left:6px;vertical-align:1px}
+
+/* 상세 */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
+.detail{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.detail h3{margin:0 0 2px;font-size:16px}
+.detail .meta{color:var(--text2);font-size:12.5px;margin-bottom:12px}
+.detail h4{font-size:13px;margin:14px 0 6px}
+.kv{width:100%;border-collapse:collapse;font-size:12.5px}
+.kv th,.kv td{border-bottom:1px solid var(--line2);padding:5px 6px;text-align:left;vertical-align:top}
+.kv th{color:var(--text2);font-weight:500}
+.kv td.c{font:12px ui-monospace,Consolas,monospace}
+.lk{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0}
+.lk .t{font:12px ui-monospace,Consolas,monospace}
+.lk small{color:var(--text2);display:block}
+.chip{display:inline-block;font:11.5px ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin:2px 3px 0 0}
+.chip.hit{border-color:var(--l2);background:#eaf3fd}
+.empty{color:var(--text3);padding:20px 0;text-align:center}
+
+/* 목록 표 */
+table.list{border-collapse:collapse;width:100%;font-size:12.5px}
+.list th,.list td{border-bottom:1px solid var(--line2);padding:6px 8px;text-align:left;vertical-align:top}
+.list thead th{color:var(--text2);font-weight:500;position:sticky;top:0;background:var(--surface)}
+.list td.c{font:12px ui-monospace,Consolas,monospace}
+.live{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.live button{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.live button:disabled{opacity:.5;cursor:default}
+.live .msg{font-size:12.5px;color:var(--text2)}
+.live .req{font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--surface)}
+.warnlist{margin:8px 0 0;padding:8px 12px;border:1px solid #f0c48a;border-radius:6px;background:#fff8ec;font-size:12.5px}
+.tag2{display:inline-block;font-size:10.5px;padding:0 5px;border-radius:8px;margin-left:4px;border:1px solid var(--l2);color:var(--l1);vertical-align:1px}
+#tip{position:fixed;pointer-events:none;background:#191919;color:#fff;font-size:12px;padding:8px 10px;border-radius:6px;max-width:360px;z-index:10;display:none;line-height:1.5}
+#tip .t{font-family:ui-monospace,Consolas,monospace;font-size:11.5px}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}.detail{position:static;max-height:none}.flow{grid-template-columns:1fr}.flow .arr{transform:rotate(90deg)}}
+@media print{.filters,.tabs{display:none}.mwrap{max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>마스터코드·공통코드 ↔ 운영 시스템 매칭</h1>
+  <div class="sub" id="sub"></div>
+  <div class="live"><button type="button" id="refresh">현행화 진행</button><span class="req" id="req" hidden></span><span class="msg" id="livemsg"></span></div>
+  <div id="warns"></div>
+</header>
+<main>
+  <section class="card" aria-labelledby="h-sum">
+    <h2 id="h-sum">한눈에</h2>
+    <div class="summary" id="tiles"></div>
+    <div class="bars" id="bars"></div>
+    <div class="legend" id="legend"></div>
+    <p class="note">매칭은 이름·뜻으로 판단한 것입니다. 시스템의 글자(varchar) 칸에 실제로 어떤 값이 들어 있는지는 읽지 않았고, enum 칸만 값을 비교했습니다. 막대를 누르면 아래 행렬이 그 단계로 걸러집니다.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-flow">
+    <h2 id="h-flow">코드가 시스템까지 가는 길</h2>
+    <div class="flow">
+      <div class="box"><b>fnj-erp-map 저장소</b><small><code>master_code.csv</code> · <code>common_code.json</code></small><small>마스터 38 · 공통코드 72그룹</small></div>
+      <div class="arr">→</div>
+      <div class="stack">
+        <div class="box hl"><b>nest <code>mst</code> 스키마 (판 사본)</b><small>group 23 · field 41 · value 155 · crosswalk 26 · release 1</small><small>사람이 ERP에서 고치지 않음, 근태 관련 23묶음만</small></div>
+        <div class="box warnb"><b>ERP Map 공통코드 탭</b><small><code>ERP_CODE</code> · <code>ERP_CODE_LOG</code> — DB가 원본, 조회자도 고침</small><small>⚠ 여기서 고친 값은 mst로 자동으로 넘어가지 않음</small></div>
+      </div>
+      <div class="arr">→</div>
+      <div class="box"><b>도메인 표 (hr · org · wf · ins …)</b><small>mst에 FK 없음 — 생성 상수 <code>master-codes.generated.ts</code>로 씀</small><small>레거시 MariaDB는 crosswalk 26행으로 대응</small></div>
+    </div>
+    <ol class="findings">
+      <li><b>근태부터 연결됐습니다.</b> mst에 실린 23묶음은 모두 근태·인사 쪽입니다. 사업·영업·재무·교육 코드는 같은 뜻의 칸은 있어도 코드로 이어지지 않았습니다.</li>
+      <li><b>값 표기가 다릅니다.</b> 시스템은 소문자 영어(<code>pending</code>·<code>active</code>), 우리 코드는 대문자(<code>REQUESTED</code>·<code>ACTIVE</code>)이고 쪼갬도 다릅니다. 이을 때 대응표가 필요합니다.</li>
+      <li><b>원본이 둘이 될 수 있습니다.</b> 공통코드 탭(DB 원본)과 저장소 → mst(판 원본)가 따로 움직입니다. 탭에서 고친 내용을 저장소로 되돌리는 절차가 필요합니다.</li>
+      <li><b>원장 표는 있으나 비어 있는 곳</b>: <code>org.legal_entity</code>, <code>fin.account</code>·<code>fin.purpose</code>, <code>hr.vacation_type</code> — 마스터를 싣기 좋은 때입니다.</li>
+      <li><b>시스템에 없는 영역</b>: 품목·재고 위치·자산, 수납·재원·정산 판정, 동의, 세금·신고 코드 대부분.</li>
+    </ol>
+  </section>
+
+  <section class="card" aria-labelledby="h-mx">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="matrix" aria-selected="true">매칭 행렬</button>
+      <button role="tab" data-tab="gaps" aria-selected="false">시스템에만 있는 코드 칸</button>
+      <button role="tab" data-tab="enum" aria-selected="false">enum 값 비교</button>
+      <button role="tab" data-tab="mst" aria-selected="false">mst 23묶음</button>
+    </div>
+    <div id="pane-matrix">
+      <div class="filters">
+        <input id="q" type="search" placeholder="코드·이름·표·칸 검색" aria-label="검색">
+        <select id="fside" aria-label="구분"><option value="">마스터 + 공통코드</option><option>마스터</option><option>공통코드</option></select>
+        <select id="fcat" aria-label="분류"><option value="">모든 분류</option></select>
+        <select id="flv" aria-label="매칭 단계"><option value="">모든 매칭 단계</option></select>
+        <span class="count" id="cnt"></span>
+      </div>
+      <div class="layout">
+        <div class="mwrap"><table class="matrix" id="mx"></table></div>
+        <aside class="card detail" id="detail"><div class="empty">행을 누르면 값과 시스템 칸을 나란히 봅니다.</div></aside>
+      </div>
+    </div>
+    <div id="pane-gaps" hidden></div>
+    <div id="pane-enum" hidden></div>
+    <div id="pane-mst" hidden></div>
+  </section>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LV=D.levels, ORDER=[1,2,3,0], SYM={1:'●',2:'◆',3:'○',0:''};
+const short=t=>t.replace(/^FNJ_/,'');
+const ref=x=>x.level===1?'mst.FNJ_MST_value':`${x.schema}.${short(x.table)}.${x.col}`;
+const items=D.items;
+$('#sub').textContent=`운영 PG 기준 ${(D.measured&&D.measured.pg)||'—'} (${(D.measured&&D.measured.source)||''}) · 운영 PG 표·뷰 ${D.counts.pg_tables}개 + 레거시 엔티티 ${D.counts.legacy_tables}개(칸 정의가 있는 것) · 연결 ${D.counts.links}줄 · scripts/build_match.py 가 만듦`;
+
+/* 요약 */
+const sides=['마스터','공통코드'];
+const cnt=(side,lv)=>items.filter(i=>(!side||i.side===side)&&(lv===undefined||i.level===lv)).length;
+function summary(){
+$('#tiles').innerHTML=[['우리 코드',items.length,`마스터 ${cnt('마스터')} · 공통코드 ${cnt('공통코드')}`],
+ ...ORDER.map(l=>[LV[l],cnt('',l),`${Math.round(cnt('',l)/items.length*100)}%`])]
+ .map(([k,v,s])=>`<div class="tile"><span>${esc(k)}</span><b>${v}</b><span>${esc(s)}</span></div>`).join('');
+$('#bars').innerHTML=sides.map(side=>{const n=cnt(side);return `<div class="barrow"><div class="lbl">${side} <small class="sub">${n}</small></div><div class="bar">`+
+ ORDER.map(l=>{const v=cnt(side,l);return v?`<div class="seg lv${l}" style="flex:${v}" data-lv="${l}" data-side="${side}" data-tip="${esc(side+' · '+LV[l]+' '+v+'개')}">${v>2?LV[l]+' '+v:v}</div>`:''}).join('')+'</div></div>'}).join('');
+$('#legend').innerHTML=ORDER.map(l=>`<span><i class="lv${l}">${SYM[l]}</i>${LV[l]}${{1:' — mst 거울에 실림',2:' — 같은 뜻의 표·칸 있음(코드 참조는 아님)',3:' — 일부만 겹치거나 쪼갬이 다름',0:' — 시스템에 아직 없음'}[l]}</span>`).join('');
+document.querySelectorAll('.seg').forEach(s=>s.onclick=()=>{$('#flv').value=s.dataset.lv;$('#fside').value=s.dataset.side;tab('matrix');draw();$('#mx').scrollIntoView({behavior:'smooth',block:'start'})});
+}
+summary();
+
+/* 필터 */
+let cats=[];
+function fillCats(){cats=[...new Set(items.map(i=>i.cat))];const v=$('#fcat').value;$('#fcat').innerHTML='<option value="">모든 분류</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');$('#fcat').value=cats.includes(v)?v:''}
+fillCats();
+$('#flv').innerHTML+=ORDER.map(l=>`<option value="${l}">${LV[l]}</option>`).join('');
+['#q','#fside','#fcat','#flv'].forEach(s=>$(s).addEventListener('input',draw));
+
+let sel=null;
+function rows(){
+ const q=$('#q').value.trim().toLowerCase(),side=$('#fside').value,cat=$('#fcat').value,lv=$('#flv').value;
+ const ord=i=>[sides.indexOf(i.side),cats.indexOf(i.cat)];
+ return items.slice().sort((a,b)=>{const x=ord(a),y=ord(b);return x[0]-y[0]||x[1]-y[1]||items.indexOf(a)-items.indexOf(b)}).filter(i=>(!side||i.side===side)&&(!cat||i.cat===cat)&&(lv===''||i.level===+lv)&&
+  (!q||[i.id,i.name,i.cat,i.owner,...i.links.map(ref),...i.links.map(x=>x.note)].join(' ').toLowerCase().includes(q)));
+}
+function draw(){
+ const rs=rows(),cols=D.cols;
+ $('#cnt').textContent=`${rs.length} / ${items.length}개`;
+ const head=`<thead><tr><th class="rowh">코드 · 이름 (매칭 단계)</th>`+cols.map(c=>{const s=D.schema[c]||{};return `<th class="col" scope="col" title="${esc(c+' · '+(s.group||'')+' · 표 '+(s.tables||''))}"><div><b>${esc(c)}</b></div></th>`}).join('')+'</tr></thead>';
+ let body='',last='';
+ for(const i of rs){
+  const g=i.side+' › '+i.cat;
+  if(g!==last){body+=`<tr class="grp"><th colspan="${cols.length+1}">${esc(g)}</th></tr>`;last=g}
+  body+=`<tr data-id="${esc(i.id)}" class="${sel===i.id?'sel':''}"><th class="rowh" scope="row"><span class="id">${esc(i.id)}</span><span class="nm">${esc(i.name)}</span><span class="lvtag lv${i.level}">${LV[i.level]}</span>${i.fresh?'<span class="tag2">새 그룹</span>':i.changed?'<span class="tag2">값 바뀜</span>':''}${i.off?'<span class="tag2">사용 안 함</span>':''}</th>`+
+   cols.map(c=>{const ls=i.links.filter(x=>x.schema===c);if(!ls.length)return '<td class="cell"></td>';
+    const lv=Math.min(...ls.map(x=>x.level));
+    return `<td class="cell" data-id="${esc(i.id)}" data-col="${esc(c)}"><span class="lv${lv}" aria-label="${esc(c+' '+LV[lv])}">${SYM[lv]}</span></td>`}).join('')+'</tr>';
+ }
+ $('#mx').innerHTML=head+'<tbody>'+(body||`<tr><td colspan="${cols.length+1}" class="empty">조건에 맞는 항목이 없습니다.</td></tr>`)+'</tbody>';
+}
+$('#mx').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;sel=tr.dataset.id;document.querySelectorAll('#mx tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');detail(sel)});
+
+function detail(id){
+ const i=items.find(x=>x.id===id);
+ const ours=new Set(i.fields.flatMap(f=>f.values.map(v=>String(v[0]).toLowerCase().replace(/[^a-z0-9]/g,''))));
+ let h=`<h3>${esc(i.name)} <span class="lvtag lv${i.level}">${LV[i.level]}</span></h3><div class="meta"><code>${esc(i.id)}</code> · ${esc(i.side)} · ${esc(i.cat)}${i.owner?' · 주관 '+esc(i.owner):''}${i.ref&&i.ref!==i.id?' · 근거 '+esc(i.ref):''}</div>`;
+ h+=`<h4>시스템 칸 ${i.links.length}개</h4>`;
+ h+=i.links.length?i.links.map(x=>`<div class="lk"><span class="lvtag lv${x.level}" style="margin:0 6px 0 0">${LV[x.level]}</span><span class="t">${esc(ref(x))}</span>${x.type&&x.level!==1?` <small style="display:inline">${esc(x.type)}</small>`:''}<small>${esc(x.note||'')}${x.rows!=null?' · 표 추정 '+x.rows.toLocaleString()+'행':''}</small>${x.enum?'<div>'+x.enum.map(v=>`<span class="chip ${ours.has(v.toLowerCase().replace(/[^a-z0-9]/g,''))?'hit':''}">${esc(v)}</span>`).join('')+'</div>':''}</div>`).join(''):'<div class="empty" style="padding:6px 0;text-align:left">운영 시스템에 같은 뜻의 칸이 없습니다.</div>';
+ h+=`<h4>우리 값 ${i.n}개</h4>`;
+ for(const f of i.fields){
+  h+=`<table class="kv"><caption style="text-align:left;font-size:12px;color:var(--text2);padding:4px 0">${esc(f.field)} <code>${esc(f.codes.join(', '))}</code></caption><tbody>`+
+   f.values.map(v=>`<tr><td class="c">${esc(v[0]||'—')}</td><td>${esc(v[1])}</td><th>${esc(v[2]||'')}</th></tr>`).join('')+'</tbody></table>';
+ }
+ $('#detail').innerHTML=h;
+}
+
+/* 툴팁 */
+const tip=$('#tip');
+document.addEventListener('mousemove',e=>{
+ const c=e.target.closest('td.cell[data-col],.seg');
+ if(!c){tip.style.display='none';return}
+ if(c.classList.contains('seg'))tip.innerHTML=esc(c.dataset.tip)+'<br><small>눌러서 거르기</small>';
+ else{const i=items.find(x=>x.id===c.dataset.id),ls=i.links.filter(x=>x.schema===c.dataset.col);
+  tip.innerHTML=`<b>${esc(i.name)}</b> × ${esc(c.dataset.col)}<br>`+ls.map(x=>`<span class="t">${SYM[x.level]} ${esc(ref(x))}</span>${x.note?' — '+esc(x.note):''}`).join('<br>')}
+ tip.style.display='block';
+ const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;
+ if(x+r.width>innerWidth-8)x=e.clientX-r.width-14; if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;
+ tip.style.left=x+'px';tip.style.top=y+'px';
+});
+
+/* 다른 탭 */
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+ ['matrix','gaps','enum','mst'].forEach(k=>$('#pane-'+k).hidden=k!==t)}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+{
+ const by={};D.gaps.forEach(g=>(by[g.schema]=by[g.schema]||[]).push(g));
+ $('#pane-gaps').innerHTML=`<p class="note" style="margin:0 0 10px">이름이 status·state·kind·type·role·reason 등인 칸 가운데 우리 코드와 잇지 않은 ${D.gaps.length}개입니다. 대부분 시스템 내부 상태(작업 큐·세션·로그)지만, 업무 값이면 공통코드 후보입니다.</p>`+
+ `<div class="mwrap"><table class="list"><thead><tr><th>스키마</th><th>표</th><th>칸</th><th>타입 / enum 값</th><th>표 추정 행</th></tr></thead><tbody>`+
+ Object.entries(by).flatMap(([s,gs])=>gs.map((g,k)=>`<tr>${k?'<td></td>':`<td><b>${esc(s)}</b> <small class="sub">${gs.length}</small></td>`}<td class="c">${esc(short(g.table))}</td><td class="c">${esc(g.col)}</td><td>${g.enum?g.enum.map(v=>`<span class="chip">${esc(v)}</span>`).join(''):`<small class="sub">${esc(g.type)}</small>`}</td><td>${g.rows!=null?g.rows.toLocaleString():'—'}</td></tr>`)).join('')+'</tbody></table></div>';
+ const er=items.flatMap(i=>i.links.filter(x=>x.enum).map(x=>({i,x})));
+ $('#pane-enum').innerHTML=`<p class="note" style="margin:0 0 10px">값 목록을 알 수 있는 enum 칸만 우리 값과 철자를 맞춰 봤습니다. 파란 칩이 우리 코드에도 있는 값입니다.</p><table class="list"><thead><tr><th>우리 코드</th><th>시스템 칸</th><th>시스템 값</th><th>같은 철자</th></tr></thead><tbody>`+
+ er.map(({i,x})=>{const hit=new Set(x.enum_hit||[]);return `<tr><td><code>${esc(i.id)}</code> ${esc(i.name)}</td><td class="c">${esc(ref(x))}</td><td>${x.enum.map(v=>`<span class="chip ${hit.has(v)?'hit':''}">${esc(v)}</span>`).join('')}</td><td>${hit.size} / ${x.enum.length}</td></tr>`}).join('')+'</tbody></table>';
+ const mm=D.mst.map(g=>({g,its:items.filter(i=>i.links.some(x=>x.level===1&&x.note.includes('「'+g+'」')))}));
+ $('#pane-mst').innerHTML=`<p class="note" style="margin:0 0 10px">nest <code>mst</code> 스키마에 실린 근태 관련 23묶음과 우리 코드의 대응입니다(04-attendance.md 11절). 'mst 값 수'는 운영 PG 카탈로그로 현행화했을 때만 채워집니다.</p><table class="list"><thead><tr><th>#</th><th>mst 묶음</th><th>우리 코드</th><th>우리 값 수</th><th>mst 값 수</th><th>그 밖에 같은 뜻 칸</th></tr></thead><tbody>`+
+ mm.map(({g,its},k)=>`<tr><td>${k+1}</td><td>${esc(g)}</td><td>${its.map(i=>`<code>${esc(i.id)}</code> ${esc(i.name)}`).join('<br>')}</td><td>${its.map(i=>i.n).join(' + ')}</td><td>${D.mst_counts&&D.mst_counts[g]!=null?D.mst_counts[g]:'—'}</td><td class="c">${its.flatMap(i=>i.links.filter(x=>x.level>1).map(ref)).map(esc).join('<br>')||'—'}</td></tr>`).join('')+'</tbody></table>';
+}
+/* 현행화: ① 웹판 공통코드(DB)를 다시 읽어 그 자리에서 매칭을 다시 그림 ② 운영 PG 다시 읽기 요청을 남김(사내망 PC의 scripts/refresh_match.py가 처리) */
+const ONLINE=/^https?:$/.test(location.protocol);
+const api=(a,body)=>fetch('api/'+a,{method:body?'POST':'GET',credentials:'same-origin',headers:{'X-FNJ-App':'erp-map','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
+ .then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||('서버 응답 '+r.status));return j});
+const nrm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const hm=t=>{const d=new Date(t||'');return isNaN(d)?(t||''):`${d.getMonth()+1}-${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};   // 서버 시각(UTC)을 이 PC 시각으로
+function showReq(rs){
+ const r=rs&&rs[0],el=$('#req');if(!r){el.hidden=true;return}
+ el.hidden=false;
+ el.textContent=r.status==='대기'?`운영 PG 다시 읽기: 대기 중 — ${r.byName} ${hm(r.created)} 요청, 사내망 PC가 처리하면 바뀝니다`:`운영 PG 다시 읽기: ${r.status} ${hm(r.done)}${r.note?' — '+r.note:''}`;
+}
+function applyLive(r){
+ const byG={};r.codes.forEach(c=>(byG[c.group]=byG[c.group]||[]).push(c));
+ const old=new Map(items.filter(i=>i.side==='공통코드').map(i=>[i.id,i]));
+ let added=0,changed=0;
+ const live=r.groups.slice().sort((a,b)=>a.sort-b.sort||a.group.localeCompare(b.group)).map(g=>{
+  const o=old.get(g.group),vals=(byG[g.group]||[]).sort((a,b)=>a.sort-b.sort||a.id-b.id).map(c=>[c.code,c.name,c.use==='N'?'사용 안 함':'']);
+  const it=o?{...o,fresh:false,changed:false}:{id:g.group,side:'공통코드',links:[],level:0,ref:g.ref||'',fresh:true};
+  if(!o)added++;else if(JSON.stringify(o.fields[0].values)!==JSON.stringify(vals)||o.name!==g.name){changed++;it.changed=true}
+  const ours=new Set(vals.map(v=>nrm(v[0])));
+  Object.assign(it,{name:g.name,cat:g.category,owner:g.owner||'',n:vals.length,off:g.use==='N',fields:[{field:g.name,codes:[g.group],kind:'공통코드',values:vals}],
+   links:it.links.map(x=>x.enum?{...x,enum_hit:x.enum.filter(v=>ours.has(nrm(v)))}:x)});
+  return it});
+ const removed=[...old.keys()].filter(k=>!r.groups.some(g=>g.group===k));
+ const masters=items.filter(i=>i.side==='마스터');
+ items.length=0;items.push(...masters,...live);
+ summary();fillCats();draw();if(sel&&items.some(i=>i.id===sel))detail(sel);
+ return {groups:r.groups.length,codes:r.codes.length,added,changed,removed};
+}
+$('#refresh').onclick=async()=>{
+ const b=$('#refresh'),m=$('#livemsg');
+ if(!ONLINE){m.textContent='현행화는 ERP Map 웹판에서 로그인한 뒤 연 화면에서만 됩니다(지금은 파일로 열림).';return}
+ b.disabled=true;m.textContent='웹판 공통코드를 다시 읽는 중…';
+ try{
+  const x=applyLive(await api('dict'));
+  m.textContent=`현행화 ${new Date().toTimeString().slice(0,5)} — 웹판 공통코드 ${x.groups}그룹 · 값 ${x.codes}개 (새 그룹 ${x.added} · 값 바뀐 그룹 ${x.changed}${x.removed.length?' · 웹판에 없는 그룹 '+x.removed.length+'('+x.removed.join(', ')+')':''})`;
+  showReq((await api('matchreq',{})).requests);
+ }catch(e){m.textContent='현행화하지 못했습니다: '+e.message+(/로그인|세션/.test(e.message)?' — ERP Map에 다시 로그인한 뒤 이 화면을 새로 여세요.':'')}
+ finally{b.disabled=false}
+};
+if(ONLINE)api('matchreq').then(r=>showReq(r.requests)).catch(()=>{});
+if(D.warn&&D.warn.length)$('#warns').innerHTML=`<div class="warnlist"><b>운영 구조와 매칭 표가 어긋난 곳 ${D.warn.length}건</b> — 매칭 표(scripts/build_match.py)를 고쳐야 합니다<br>${D.warn.map(esc).join('<br>')}</div>`;
+{const h=decodeURIComponent(location.hash.slice(1));if(items.some(i=>i.id===h))sel=h}
+draw();if(sel)detail(sel);
+</script>
+</body>
+</html>

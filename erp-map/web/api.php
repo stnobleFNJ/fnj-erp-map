@@ -69,6 +69,8 @@ function tk_list($db){
   $rows=q($db,'SELECT id,item_key AS `key`,kind AS k,value AS v,grp,item,val_a AS a,val_b AS b,by_name AS `by`,created AS t FROM ERP_TK_REVIEW ORDER BY id')->fetchAll();
   foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
 }
+// 코드 반영 분포도의 '운영 PG 다시 읽기' 요청(로컬 server.cjs matchList와 같음)
+function match_list($db,$all){return q($db,'SELECT id,by_name AS byName,created,status,note,done FROM ERP_MATCH_REQUEST'.($all?'':" WHERE status='대기'").' ORDER BY id DESC LIMIT 20')->fetchAll();}
 function answer_list($db){
   $rows=q($db,'SELECT id,qkey AS `key`,choice,answer,by_name AS byName,created FROM ERP_MASTER_ANSWER ORDER BY id DESC')->fetchAll();
   foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
@@ -104,10 +106,12 @@ try{
 
   if($method==='GET'){
     if($action==='session')json_out(['me'=>$me,'first'=>$setupOk()]);
+    if($action==='matchinbox'&&key_ok())json_out(['requests'=>match_list($db,false)]);
     if($action==='masterinbox'&&key_ok())json_out(['inputs'=>master_list($db),'answers'=>answer_list($db),'reviews'=>review_list($db)]);
     if(!$me)fail('세션이 만료됐습니다.',401);
     if($action==='master')json_out(['inputs'=>master_list($db),'answers'=>answer_list($db)]);
     if($action==='decision')json_out(['reviews'=>review_list($db)]);
+    if($action==='matchreq')json_out(['requests'=>match_list($db,true)]);
     if($action==='dict')json_out(isset($_GET['log'])&&is_string($_GET['log'])?['log'=>Dict::history($db,$_GET['log'])]:Dict::rows($db));
     if($action==='tkreview')json_out(['me'=>$me['name'],'log'=>tk_list($db)]);
     if($action==='state'){
@@ -151,7 +155,18 @@ try{
     if(!$n)fail('이미 정했거나 없는 입력입니다.',409);
     json_out(['ok'=>true]);
   }
+  if($action==='matchdone'&&key_ok()){
+    $status=(string)(isset($data['status'])?$data['status']:'');$note=trim((string)(isset($data['note'])?$data['note']:''));
+    if(!in_array($status,['완료','실패'],true)||mb_strlen($note,'UTF-8')>500)fail('완료 또는 실패와 500자 이하 메모를 보내세요.');
+    $n=q($db,"UPDATE ERP_MATCH_REQUEST SET status=?,note=?,done=? WHERE status='대기' AND id<=?",[$status,$note,gmdate('c'),(int)(isset($data['id'])?$data['id']:0)])->rowCount();
+    if(!$n)fail('대기 중인 요청이 없습니다.',409);
+    json_out(['ok'=>true,'n'=>$n]);
+  }
   if(!$me)fail('다시 로그인하세요.',401);
+  if($action==='matchreq'){
+    if(!q($db,"SELECT id FROM ERP_MATCH_REQUEST WHERE status='대기' LIMIT 1")->fetch())q($db,'INSERT INTO ERP_MATCH_REQUEST(by_id,by_name,created) VALUES(?,?,?)',[$me['id'],$me['name'],gmdate('c')]);
+    json_out(['requests'=>match_list($db,true)]);
+  }
   if($action==='master'){
     if($me['role']==='viewer')fail('편집자 이상만 입력할 수 있습니다.',403);
     q($db,'INSERT INTO ERP_MASTER_INPUT(kind,grp,value,area,codes,reason,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',array_merge(master_input($data),[$me['id'],$me['name'],gmdate('c')]));

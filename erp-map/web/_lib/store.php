@@ -41,6 +41,9 @@ class Store {
       "CREATE TABLE IF NOT EXISTS ERP_TK_REVIEW(`id` INT AUTO_INCREMENT PRIMARY KEY, `item_key` VARCHAR(120) NOT NULL, `kind` VARCHAR(10) NOT NULL, `value` TEXT NOT NULL,
         `grp` VARCHAR(10) NOT NULL, `item` VARCHAR(200) NOT NULL, `val_a` TEXT NOT NULL, `val_b` TEXT NOT NULL,
         `by_id` VARCHAR(70) NOT NULL, `by_name` VARCHAR(40) NOT NULL, `created` VARCHAR(30) NOT NULL, KEY ERP_TK_REVIEW_KEY(`item_key`,`kind`))$t",
+      // 코드 반영 분포도(match.php)의 '운영 PG 다시 읽기' 요청. 사내망 PC가 동기화 키로 받아 처리(대기 → 완료·실패)
+      "CREATE TABLE IF NOT EXISTS ERP_MATCH_REQUEST(`id` INT AUTO_INCREMENT PRIMARY KEY, `by_id` VARCHAR(70) NOT NULL, `by_name` VARCHAR(40) NOT NULL, `created` VARCHAR(30) NOT NULL,
+        `status` VARCHAR(10) NOT NULL DEFAULT '대기', `note` VARCHAR(500) NOT NULL DEFAULT '', `done` VARCHAR(30) NOT NULL DEFAULT '')$t",
       "CREATE TABLE IF NOT EXISTS ERP_SESSIONS(`token` CHAR(64) PRIMARY KEY, `user_id` VARCHAR(70) NOT NULL, `end_at` BIGINT NOT NULL, KEY ERP_SESSIONS_USER(`user_id`))$t",
       "CREATE TABLE IF NOT EXISTS ERP_ATTEMPTS(`user_id` VARCHAR(70) PRIMARY KEY, `count` INT NOT NULL, `until` BIGINT NOT NULL)$t",
       "CREATE OR REPLACE VIEW ERP_V_SMALL AS
@@ -60,8 +63,8 @@ class Store {
       PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>true]);
     $db->exec("SET time_zone='+00:00'");
     // 표·보기가 하나라도 없으면 schema 전체를 다시 실행(IF NOT EXISTS·OR REPLACE라 있는 것은 그대로)
-    $have=$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN('ERP_META','ERP_USERS','ERP_LARGE','ERP_MIDDLE','ERP_SMALL','ERP_LOG','ERP_PENDING','ERP_SESSIONS','ERP_ATTEMPTS','ERP_V_SMALL','ERP_MASTER_INPUT','ERP_MASTER_ANSWER','ERP_DECISION_REVIEW','ERP_TK_REVIEW','ERP_CODE_GROUP','ERP_CODE','ERP_CODE_LOG')")->fetchColumn();
-    if((int)$have<17)foreach(self::schema() as $q)$db->exec($q);
+    $have=$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN('ERP_META','ERP_USERS','ERP_LARGE','ERP_MIDDLE','ERP_SMALL','ERP_LOG','ERP_PENDING','ERP_SESSIONS','ERP_ATTEMPTS','ERP_V_SMALL','ERP_MASTER_INPUT','ERP_MASTER_ANSWER','ERP_DECISION_REVIEW','ERP_TK_REVIEW','ERP_CODE_GROUP','ERP_CODE','ERP_CODE_LOG','ERP_MATCH_REQUEST')")->fetchColumn();
+    if((int)$have<18)foreach(self::schema() as $q)$db->exec($q);
     return $db;
   }
 
