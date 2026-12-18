@@ -61,27 +61,31 @@ code{font:12px ui-monospace,Consolas,monospace;background:var(--line2);padding:1
 .count{color:var(--text2);font-size:12.5px;margin-left:auto}
 
 /* 행렬 */
-.mwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:8px}
-table.matrix{border-collapse:separate;border-spacing:0;font-size:12.5px;width:max-content;min-width:100%}
+.mwrap{overflow:auto;max-height:78vh;border:1px solid var(--line);border-radius:8px}
+table.matrix{border-collapse:separate;border-spacing:0;font-size:12.5px;width:100%;min-width:900px;table-layout:fixed}
 .matrix th,.matrix td{border-bottom:1px solid var(--line2);padding:0}
-.matrix thead th{position:sticky;top:0;background:var(--surface);z-index:2;height:92px;vertical-align:bottom;border-bottom:1px solid var(--line)}
-.matrix thead th.col{width:34px;min-width:34px}
-.matrix thead th.col div{writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 0;margin:0 auto;white-space:nowrap;font-weight:500;color:var(--text2)}
-.matrix thead th.col div b{color:var(--text);font-weight:600}
-.matrix th.rowh{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left;font-weight:400;padding:4px 10px;min-width:330px;max-width:330px;border-right:1px solid var(--line)}
+.matrix thead th{position:sticky;top:0;background:var(--surface);z-index:2;vertical-align:bottom;border-bottom:1px solid var(--line);padding:8px 2px}
+.matrix thead th.col{border-left:1px solid var(--line2)}
+.matrix thead th.col div{text-align:center;line-height:1.25}
+.matrix thead th.col div b{display:block;font-size:11px;font-weight:700;letter-spacing:-.4px;white-space:nowrap}
+.matrix thead th.col div b.lg{font-size:9.5px;letter-spacing:-.6px}
+.matrix thead th.col div small{display:block;font-size:10.5px;font-weight:400;color:var(--text3);margin-top:2px}
+.matrix thead th.col div i{display:block;font-style:normal;font-size:10.5px;color:var(--text2);margin-top:2px}
+.matrix th.rowh{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left;font-weight:400;padding:4px 10px;width:250px;white-space:normal;line-height:1.3;border-right:1px solid var(--line)}
 .matrix thead th.rowh{z-index:3;vertical-align:bottom;padding-bottom:8px;color:var(--text2)}
 .matrix tr.grp th{background:var(--page);text-align:left;padding:6px 10px;font-weight:600;font-size:12px;color:var(--text2);position:sticky;left:0}
-.rowh .id{font:11.5px ui-monospace,Consolas,monospace;color:var(--text2);display:inline-block;min-width:150px}
+.rowh .id{font:11px ui-monospace,Consolas,monospace;color:var(--text2);display:block;word-break:break-all}
 .rowh .nm{font-weight:500}
 .matrix tbody tr{cursor:pointer}
 .matrix tbody tr:hover th.rowh,.matrix tbody tr.sel th.rowh{background:#eef5fd}
 .matrix tbody tr.sel th.rowh{box-shadow:inset 3px 0 0 var(--accent)}
-.cell{width:34px;height:26px;text-align:center}
-.cell span{display:inline-flex;width:22px;height:20px;border-radius:4px;align-items:center;justify-content:center;font-size:11px}
+.cell{height:28px;text-align:center;border-left:1px solid var(--line2);padding:0 3px!important}
+.matrix tbody tr:hover td.cell{background:#f7faff}
+.cell span{display:flex;width:100%;height:22px;border-radius:4px;align-items:center;justify-content:center;gap:4px;font-size:11.5px;font-variant-numeric:tabular-nums}
 .lvtag{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;margin-left:6px;vertical-align:1px}
 
 /* 상세 */
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
 .detail{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 .detail h3{margin:0 0 2px;font-size:16px}
 .detail .meta{color:var(--text2);font-size:12.5px;margin-bottom:12px}
@@ -219,15 +223,15 @@ function rows(){
 function draw(){
  const rs=rows(),cols=D.cols;
  $('#cnt').textContent=`${rs.length} / ${items.length}개`;
- const head=`<thead><tr><th class="rowh">코드 · 이름 (매칭 단계)</th>`+cols.map(c=>{const s=D.schema[c]||{};return `<th class="col" scope="col" title="${esc(c+' · '+(s.group||'')+' · 표 '+(s.tables||''))}"><div><b>${esc(c)}</b></div></th>`}).join('')+'</tr></thead>';
+ const head=`<thead><tr><th class="rowh">코드 · 이름 (매칭 단계)<br><small class="sub">열 아래 숫자 = 이어진 우리 코드 수</small></th>`+cols.map(c=>{const s=D.schema[c]||{};const n=rs.filter(i=>i.links.some(x=>x.schema===c)).length;return `<th class="col" scope="col" title="${esc(c+' · '+(s.group||'')+' · 표 '+(s.tables||''))}"><div><b${c.length>7?' class="lg"':''}>${esc(c)}</b><i>${n}개</i></div></th>`}).join('')+'</tr></thead>';
  let body='',last='';
  for(const i of rs){
   const g=i.side+' › '+i.cat;
   if(g!==last){body+=`<tr class="grp"><th colspan="${cols.length+1}">${esc(g)}</th></tr>`;last=g}
-  body+=`<tr data-id="${esc(i.id)}" class="${sel===i.id?'sel':''}"><th class="rowh" scope="row"><span class="id">${esc(i.id)}</span><span class="nm">${esc(i.name)}</span><span class="lvtag lv${i.level}">${LV[i.level]}</span>${i.fresh?'<span class="tag2">새 그룹</span>':i.changed?'<span class="tag2">값 바뀜</span>':''}${i.off?'<span class="tag2">사용 안 함</span>':''}</th>`+
+  body+=`<tr data-id="${esc(i.id)}" class="${sel===i.id?'sel':''}"><th class="rowh" scope="row" title="${esc(i.id+' · '+i.name+' · '+LV[i.level])}"><span class="id">${esc(i.id)}</span><span class="nm">${esc(i.name)}</span><span class="lvtag lv${i.level}">${LV[i.level]}</span>${i.fresh?'<span class="tag2">새 그룹</span>':i.changed?'<span class="tag2">값 바뀜</span>':''}${i.off?'<span class="tag2">사용 안 함</span>':''}</th>`+
    cols.map(c=>{const ls=i.links.filter(x=>x.schema===c);if(!ls.length)return '<td class="cell"></td>';
     const lv=Math.min(...ls.map(x=>x.level));
-    return `<td class="cell" data-id="${esc(i.id)}" data-col="${esc(c)}"><span class="lv${lv}" aria-label="${esc(c+' '+LV[lv])}">${SYM[lv]}</span></td>`}).join('')+'</tr>';
+    return `<td class="cell" data-id="${esc(i.id)}" data-col="${esc(c)}"><span class="lv${lv}" aria-label="${esc(c+' '+LV[lv]+' '+ls.length+'칸')}">${SYM[lv]}${lv!==1&&ls.length>1?'<small>'+ls.length+'</small>':''}</span></td>`}).join('')+'</tr>';
  }
  $('#mx').innerHTML=head+'<tbody>'+(body||`<tr><td colspan="${cols.length+1}" class="empty">조건에 맞는 항목이 없습니다.</td></tr>`)+'</tbody>';
 }
