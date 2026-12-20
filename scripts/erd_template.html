@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전체 시스템 ERD — 분류표 기준</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--line:#e3e6ea;--text:#1d2329;--text2:#5f6b76;--accent:#1757ac;--fk:#1757ac;--ref:#6f9fd8;--orm:#7a6a55;--hl:#e8590c;--soft:#eef5fd}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text)}
+header{padding:22px 32px 6px}
+h1{font-size:22px;margin:0 0 4px}
+.meta{color:var(--text2);font-size:12.5px}
+.wrap{padding:8px 32px 40px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 14px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.tile .k{font-size:12px;color:var(--text2)}
+.tile .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.tile .s{font-size:11.5px;color:var(--text2)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--text2);margin:2px 0 12px}
+.legend svg{vertical-align:middle;margin-right:5px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tabs button{border:0;background:none;padding:9px 14px;font:inherit;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--accent);font-weight:700;border-bottom-color:var(--accent)}
+select,input{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:#fff}
+input[type=search]{width:260px}
+label.chk{font-size:12.5px;color:var(--text2);display:flex;gap:5px;align-items:center}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.layout.full{grid-template-columns:minmax(0,1fr)}.layout.full #side{display:none}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.stage{position:relative;overflow:auto;max-height:80vh;padding:0}
+.canvas{position:relative;padding:18px;min-width:max-content}
+.cols{display:flex;gap:70px;align-items:flex-start;position:relative;z-index:1}
+.col{display:flex;flex-direction:column;gap:14px;width:230px}
+.colh{font-size:11.5px;font-weight:700;color:var(--text2);letter-spacing:.2px;margin-bottom:-6px}
+.card{background:#fff;border:1px solid #c9d3de;border-radius:8px;font-size:12px;cursor:pointer;transition:opacity .12s,box-shadow .12s}
+.card.ext{border-style:dashed;background:#fafbfc}
+.card.leg{border-color:#cdbfa9}
+.card .h{padding:5px 8px;border-bottom:1px solid var(--line);background:#f3f6fa;border-radius:8px 8px 0 0}
+.card.leg .h{background:#f7f2ea}
+.card .h b{display:block;font-size:12px;word-break:break-all;line-height:1.3}
+.card .h small{color:var(--text2);font-size:10.5px}
+.card .r{display:flex;justify-content:space-between;gap:6px;padding:1.5px 8px;font:11px ui-monospace,Consolas,monospace}
+.card .r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .r i{font-style:normal;color:var(--text2);flex:none}
+.card .more{padding:1px 8px 4px;font-size:10.5px;color:var(--text2)}
+.bd{display:inline-block;font:700 9.5px/1 sans-serif;padding:2px 3px;border-radius:3px;margin-left:3px;vertical-align:1px}
+.bd.pk{background:#1d2329;color:#fff}.bd.fk{background:var(--fk);color:#fff}.bd.ref{background:#dbe8f8;color:#174a8c}
+.card.sel{box-shadow:0 0 0 2px var(--hl)}
+.dim .card:not(.on){opacity:.28}
+svg.edges{position:absolute;left:0;top:0;pointer-events:none;z-index:2;overflow:visible}
+svg.edges path.e{fill:none;stroke-width:1.4;opacity:.75}
+svg.edges path.fk{stroke:var(--fk)}
+svg.edges path.ref{stroke:var(--ref);stroke-dasharray:5 4}
+svg.edges path.orm{stroke:var(--orm)}
+svg.edges path.hit{fill:none;stroke:transparent;stroke-width:9;pointer-events:stroke;cursor:pointer}
+.dim svg.edges path.e{opacity:.08}
+.dim svg.edges path.e.on{opacity:1;stroke-width:2.4}
+svg.edges path.e.on.fk,svg.edges path.e.on.orm{stroke:var(--hl)}
+svg.edges path.e.on.ref{stroke:#f08c4a}
+#side{position:sticky;top:10px;padding:14px 16px;max-height:84vh;overflow:auto}
+#side h3{margin:0 0 2px;font-size:15px;word-break:break-all}
+#side .sub{color:var(--text2);font-size:12px;margin-bottom:8px}
+#side table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 12px}
+#side td,#side th{padding:3px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#side th{font-size:11px;color:var(--text2);font-weight:600}
+#side td.m{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;word-break:break-all}
+#side h4{font-size:12.5px;margin:10px 0 2px}
+#side a{color:var(--accent);cursor:pointer;text-decoration:none}
+#side a:hover{text-decoration:underline}
+#side .empty{color:var(--text2);text-align:center;padding:40px 0}
+.kind{font-size:10.5px;padding:1px 5px;border-radius:9px;white-space:nowrap}
+.kind.fk{background:#dce8f8;color:#123f7a}.kind.ref{background:#eef3f9;color:#3b5f8c;border:1px dashed #9dbbe0}.kind.orm{background:#f2ece3;color:#5e4e38}
+#map{display:block}
+#map .node rect{fill:#fff;stroke:#b9c6d4}
+#map .node.none text{fill:#8a949e}
+#map .node.leg rect{stroke:#cdbfa9;fill:#fbf8f3}
+#map .node text{font-size:12px;fill:var(--text)}
+#map .node text.n{font-size:10.5px;fill:var(--text2)}
+#map .node{cursor:pointer}
+#map .grp{font-size:11.5px;font-weight:700;fill:var(--text2)}
+#map path.me{fill:none;opacity:.55}
+#map path.me.fk{stroke:var(--fk)}
+#map path.me.ref{stroke:var(--ref);stroke-dasharray:6 4}
+#map.dim path.me{opacity:.07}
+#map.dim path.me.on{opacity:.95}
+#map.dim .node:not(.on){opacity:.3}
+#map .node.on rect{stroke:var(--hl);stroke-width:2}
+.tip{position:fixed;pointer-events:none;background:#1d2329;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;max-width:360px;z-index:50;display:none;line-height:1.4}
+.note{font-size:12.5px;color:var(--text2);margin:6px 2px 10px}
+.etable{width:100%;border-collapse:collapse;font-size:12.5px}
+.etable td,.etable th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}
+.etable th{color:var(--text2);font-weight:600;font-size:12px}
+.etable td.num{text-align:right;font-variant-numeric:tabular-nums}
+.etable tr{cursor:pointer}.etable tbody tr:hover{background:var(--soft)}
+#results{position:absolute;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.1);max-height:340px;overflow:auto;z-index:40;width:420px;display:none}
+#results div{padding:5px 10px;cursor:pointer;font-size:12.5px}
+#results div:hover,#results div.act{background:var(--soft)}
+#results small{color:var(--text2)}
+.hide{display:none!important}
+.lists{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;padding:14px}
+.lists .grp{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.lists .grp b{font-size:12.5px}
+.lists .grp a{display:inline-block;font:11.5px ui-monospace,Consolas,monospace;margin:2px 8px 0 0;color:var(--accent);cursor:pointer}
+.cov{padding:6px 18px 18px}
+.cov h3{font-size:13.5px;margin:14px 0 6px}
+.covrow{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:start;padding:6px 0;border-top:1px solid var(--line)}
+.covrow .mj{font-size:12.5px;cursor:pointer}
+.covrow .mj b{display:block;font-size:13px}
+.covrow .mj small{color:var(--text2)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;border-radius:6px;padding:3px 7px;border:1px solid #d5dbe2;background:#f4f5f7;color:#6b7580;cursor:pointer;white-space:nowrap}
+.chip b{font-weight:700;margin-right:3px}
+.chip.l1{background:#dbe8f8;border-color:#b7cfee;color:#123f7a}
+.chip.l2{background:#84b9f3;border-color:#6fa8e8;color:#0d2f5c}
+.chip.l3{background:#1757ac;border-color:#1757ac;color:#fff}
+.chip .w{color:#c2410c;font-weight:700;margin-left:3px}
+.chip.l3 .w{color:#ffd8b0}
+.covkey{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--text2);align-items:center}
+.covkey .chip{cursor:default}
+.colh .mc{display:block;font-size:12.5px;color:var(--text);font-weight:700}
+.colh .ms{display:block;font-weight:400;font-size:11px}
+.colh .w{color:#c2410c}
+.empties{font-size:12px;color:var(--text2);padding:10px 18px 0}
+.empties .chip{margin:2px 4px 0 0;display:inline-block}
+.side-cls{background:var(--soft);border-radius:6px;padding:6px 8px;font-size:12px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+<h1>전체 시스템 ERD — 분류표 기준 (개발자용)</h1>
+<div class="meta" id="meta"></div>
+</header>
+<div class="wrap">
+<div class="tiles" id="tiles"></div>
+<div class="legend">
+<span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#1757ac" stroke-width="2"/></svg>FK — DB 제약(실측)</span>
+<span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#6f9fd8" stroke-width="2" stroke-dasharray="5 4"/></svg>값 참조 — FK 없이 같은 값으로 이음(<b>추정</b>, 칸 이름 규칙)</span>
+<span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#7a6a55" stroke-width="2"/></svg>레거시 관계 — TypeORM 선언(코드 기준)</span>
+<span><span class="bd pk">PK</span><span class="bd fk">FK</span><span class="bd ref">값</span> 칸 표시 · 화살표는 가리키는 표 쪽</span>
+</div>
+<div class="tabs" id="tabs">
+<button data-v="map" class="on">분류 지도</button>
+<button data-v="major">대분류별 ERD</button>
+<button data-v="bridge">레거시 ↔ 새 시스템 다리</button>
+<button data-v="schema">시스템 스키마별 (참고)</button>
+</div>
+<div class="bar">
+<span style="position:relative"><input type="search" id="q" placeholder="표·칸·모듈 찾기 (예: attendance, person_id, HR-04)" autocomplete="off"><div id="results"></div></span>
+<select id="msel" class="hide"></select>
+<select id="ssel" class="hide"></select>
+<label class="chk hide" id="legwrap"><input type="checkbox" id="showleg" checked> 레거시 표 포함</label>
+<label class="chk hide" id="inwrap"><input type="checkbox" id="inc"> 다른 대분류에서 들어오는 연결도 보기</label>
+<label class="chk hide" id="refwrap"><input type="checkbox" id="showref" checked> 값 참조(추정) 선 보기</label>
+</div>
+<div class="note" id="vnote"></div>
+<div class="layout">
+<div class="panel stage" id="stage"></div>
+<aside class="panel" id="side"><div class="empty">표를 누르면 분류·모든 칸과<br>들어오고 나가는 연결을 봅니다.</div></aside>
+</div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=new Map(D.tables.map(t=>[t.id,t]));
+const MJ=new Map(D.majors.map(m=>[m.code,m]));
+const MD=new Map(D.mods.map(m=>[m.code,m]));
+const OUT=new Map(),IN=new Map();
+D.edges.forEach((e,i)=>{e.i=i;(OUT.get(e.f)||OUT.set(e.f,[]).get(e.f)).push(e);(IN.get(e.t)||IN.set(e.t,[]).get(e.t)).push(e)});
+const BYMOD=new Map();D.tables.forEach(t=>{if(t.m)(BYMOD.get(t.m)||BYMOD.set(t.m,[]).get(t.m)).push(t.id)});
+const KN={fk:'FK',ref:'값 참조',orm:'레거시 관계'};
+const mjOf=id=>(T.get(id).m||'??').slice(0,2);
+const isLeg=id=>T.get(id).s==='legacy';
+const HAS=new Set(['있음','일부','있음·AI창구']);
+function warnOf(code){const n=(BYMOD.get(code)||[]).length,e=MD.get(code).erp;return n&&e==='없음'?'분류표 현재 ERP 는 없음인데 표가 있음':!n&&HAS.has(e)?`분류표 현재 ERP 는 ${e}인데 배정된 표가 없음`:''}
+const tip=$('#tip');
+function showTip(ev,html){tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(ev.clientX+14,innerWidth-380)+'px';tip.style.top=(ev.clientY+14)+'px'}
+function hideTip(){tip.style.display='none'}
+
+/* 머리말·타일 */
+const C=D.counts;
+$('#meta').textContent=`개발 단위 = 분류표 대분류 › 중분류(모듈). 운영 PG 카탈로그 실측 ${D.measured} · 레거시는 nest TypeORM 엔티티(DB 실측 아님) · 표 → 모듈 배정은 erd-분류배정.csv(초안) · scripts/build_erd.py 가 ${D.built} 에 만듦`;
+const tiles=[['표가 있는 모듈',`${C.mods_used} / ${C.mods}`,'분류표 중분류 중 표가 배정된 것'],['운영 PG 표',C.tables,`표·뷰 ${C.pg}개 중 이관용·뷰 뺌`],['레거시 엔티티',C.legacy,`표 이름 확인 ${C.legacy_named}`],['FK · 레거시 관계',`${C.fk} · ${C.orm}`,`02 문서 스키마 사이 FK 와 ${C.sec3_ok?'일치':'다름'}`],['값 참조 (추정)',C.ref,'칸 이름 규칙, 코드로 확인 필요']];
+$('#tiles').innerHTML=tiles.map(([k,v,s])=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${esc(s)}</div></div>`).join('');
+
+/* 상태 */
+let view='map',curM=null,curS=null,selId=null,focusMod=null;
+const msel=$('#msel'),ssel=$('#ssel');
+msel.innerHTML=D.majors.map(m=>{const n=D.mods.filter(x=>x.major===m.code).reduce((a,x)=>a+(BYMOD.get(x.code)||[]).length,0);return `<option value="${m.code}"${n?'':' disabled'}>${m.code} ${esc(m.name)} (${n}표)</option>`}).join('');
+ssel.innerHTML=D.schemas.map(x=>`<option value="${x.s}">${x.s} (${x.n})</option>`).join('')+`<option value="legacy">레거시 (${C.legacy})</option>`;
+msel.onchange=()=>go({v:'major',m:msel.value,t:null,f:null});
+ssel.onchange=()=>go({v:'schema',s:ssel.value,t:null});
+['#inc','#showref','#showleg'].forEach(s=>$(s).onchange=()=>render());
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go({v:b.dataset.v}));
+function go(o){view=o.v;if(o.m)curM=o.m;if(o.s)curS=o.s;if('t' in o)selId=o.t;if('f' in o)focusMod=o.f;
+  const h=new URLSearchParams();h.set('v',view);if(view==='major'&&curM)h.set('m',curM);if(view==='schema'&&curS)h.set('s',curS);if(selId)h.set('t',selId);if(focusMod&&view==='major')h.set('f',focusMod);
+  history.replaceState(null,'','#'+h);render()}
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  msel.classList.toggle('hide',view!=='major');ssel.classList.toggle('hide',view!=='schema');
+  $('#legwrap').classList.toggle('hide',view!=='major');$('#inwrap').classList.toggle('hide',view!=='major');$('#refwrap').classList.toggle('hide',view==='map');
+  document.querySelector('.layout').classList.toggle('full',view==='map');
+  if(view==='major'){if(!curM)curM=D.majors.find(m=>D.mods.some(x=>x.major===m.code&&BYMOD.get(x.code))).code;msel.value=curM}
+  if(view==='schema'){if(!curS)curS=D.schemas[0].s;ssel.value=curS}
+  const st=$('#stage');st.innerHTML='';
+  ({map:drawMap,major:drawMajor,bridge:drawBridge,schema:drawSchema})[view](st);
+  side(selId);
+}
+
+/* ---------- 분류 지도 ---------- */
+function drawMap(st){
+  $('#vnote').textContent='대분류를 누르면 그 대분류의 ERD(모듈별 열)로 갑니다. 선 굵기 = 연결 수, 같은 대분류 안 연결은 뺐습니다. 아래 격자는 모듈마다 배정된 표 수입니다.';
+  const pair=new Map();
+  D.edges.forEach(e=>{const a=mjOf(e.f),b=mjOf(e.t);if(a===b||a==='??'||b==='??')return;const k=a+'|'+b+'|'+(e.k==='ref'?'ref':'fk');pair.set(k,(pair.get(k)||0)+1)});
+  const areas=[...new Set(D.majors.map(m=>m.area))];
+  const nT=code=>D.mods.filter(x=>x.major===code).reduce((a,x)=>a+(BYMOD.get(x.code)||[]).length,0);
+  const NW=150,NH=46,GX=205,GY=60,X0=24,Y0=40;const pos={};let maxY=0;
+  areas.forEach((a,ai)=>D.majors.filter(m=>m.area===a).forEach((m,i)=>{pos[m.code]={x:X0+ai*GX,y:Y0+i*GY};maxY=Math.max(maxY,Y0+i*GY+NH)}));
+  const W=X0+areas.length*GX,H=maxY+20;
+  let s=`<svg id="map" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  areas.forEach((a,ai)=>s+=`<text class="grp" x="${X0+ai*GX}" y="22">${esc(a)}</text>`);
+  [...pair].forEach(([k,c])=>{const [a,b,kind]=k.split('|');const p=pos[a],q=pos[b];if(!p||!q)return;const off=kind==='fk'?-4:4;let d;
+    if(p.x===q.x){const x=p.x+NW,y1=p.y+NH/2+off,y2=q.y+NH/2+off,bx=x+34+Math.abs(y2-y1)*.18;d=`M${x},${y1} C${bx},${y1} ${bx},${y2} ${x},${y2}`}
+    else{const fw=q.x>p.x,x1=fw?p.x+NW:p.x,x2=fw?q.x:q.x+NW,y1=p.y+NH/2+off,y2=q.y+NH/2+off,mx=(x1+x2)/2;d=`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`}
+    s+=`<path class="me ${kind}" data-a="${a}" data-b="${b}" data-k="${kind}" data-c="${c}" d="${d}" stroke-width="${(1.2+Math.log2(c+1)*1.1).toFixed(1)}"/>`});
+  D.majors.forEach(m=>{const p=pos[m.code],n=nT(m.code),mods=D.mods.filter(x=>x.major===m.code),used=mods.filter(x=>BYMOD.get(x.code)).length;
+    s+=`<g class="node${n?'':' none'}" data-id="${m.code}" transform="translate(${p.x},${p.y})"><rect width="${NW}" height="${NH}" rx="8"${n?'':' style="fill:#f4f5f7;stroke-dasharray:4 3"'}/><text x="10" y="19" font-weight="700">${m.code} ${esc(m.name)}</text><text class="n" x="10" y="35">표 ${n} · 모듈 ${used}/${mods.length}</text></g>`});
+  s+='</svg>';
+  const lvl=n=>n===0?'':n<=2?'l1':n<=6?'l2':'l3';
+  const cov=D.majors.map(m=>{const mods=D.mods.filter(x=>x.major===m.code);
+    return `<div class="covrow"><div class="mj" data-m="${m.code}"><b>${m.code} ${esc(m.name)}</b><small>${esc(m.area)}</small></div><div class="chips">${mods.map(x=>{const n=(BYMOD.get(x.code)||[]).length,w=warnOf(x.code);return `<span class="chip ${lvl(n)}" data-mod="${x.code}" title="${esc(x.code+' '+x.name+' — '+x.does+' · 현재 ERP '+x.erp+' · '+x.stage+(w?' · ⚠ '+w:''))}"><b>${x.code.slice(3)}</b>${esc(x.name)}${n?' '+n:''}${w?'<span class="w">⚠</span>':''}</span>`}).join('')}</div></div>`}).join('');
+  st.innerHTML=`<div class="canvas">${s}</div><div class="cov"><h3>모듈(중분류)별 표 배정</h3><div class="covkey"><span class="chip">표 없음</span><span class="chip l1">1~2</span><span class="chip l2">3~6</span><span class="chip l3">7 이상</span><span><span class="w" style="color:#c2410c;font-weight:700">⚠</span> 분류표 '현재 ERP' 값과 어긋남(표가 없는데 있음·일부, 표가 있는데 없음)</span></div>${cov}</div>`;
+  const svg=st.querySelector('#map');
+  const hl=id=>{svg.classList.toggle('dim',!!id);svg.querySelectorAll('path.me').forEach(p=>p.classList.toggle('on',p.dataset.a===id||p.dataset.b===id));const on=new Set([id]);svg.querySelectorAll('path.me.on').forEach(p=>{on.add(p.dataset.a);on.add(p.dataset.b)});svg.querySelectorAll('.node').forEach(g=>g.classList.toggle('on',!!id&&on.has(g.dataset.id)))};
+  svg.querySelectorAll('.node').forEach(g=>{const m=MJ.get(g.dataset.id);
+    g.onmouseenter=ev=>{hl(m.code);const o=[...pair].filter(([k])=>k.startsWith(m.code+'|')).reduce((a,[,c])=>a+c,0),i=[...pair].filter(([k])=>k.split('|')[1]===m.code).reduce((a,[,c])=>a+c,0);showTip(ev,`<b>${m.code} ${esc(m.name)}</b><br>${esc(m.does)}<br>다른 대분류로 나가는 연결 ${o} · 들어오는 연결 ${i}`)};
+    g.onmouseleave=()=>{hl(null);hideTip()};g.onclick=()=>{hideTip();if(nT(m.code))go({v:'major',m:m.code,t:null,f:null})}});
+  svg.querySelectorAll('path.me').forEach(p=>{p.style.pointerEvents='stroke';p.onmouseenter=ev=>showTip(ev,`${p.dataset.a} ${esc(MJ.get(p.dataset.a).name)} → ${p.dataset.b} ${esc(MJ.get(p.dataset.b).name)}<br>${p.dataset.k==='ref'?'값 참조(추정)':'FK·레거시 관계'} ${p.dataset.c}개`);p.onmouseleave=hideTip});
+  st.querySelectorAll('.chip[data-mod]').forEach(c=>c.onclick=()=>{const code=c.dataset.mod;if(BYMOD.get(code))go({v:'major',m:code.slice(0,2),t:null,f:code});else{selId=null;sideMod(code)}});
+  st.querySelectorAll('.mj[data-m]').forEach(c=>c.onclick=()=>{if(nT(c.dataset.m))go({v:'major',m:c.dataset.m,t:null,f:null})});
+}
+
+/* ---------- 카드 그래프 공통 ---------- */
+function keyCols(t,es){
+  const used=new Set(es.flatMap(e=>e.f===t.id?(e.l||'').split(','):[]).concat(es.filter(e=>e.t===t.id).flatMap(e=>(e.tl||'').split(','))));
+  return t.cols.filter(c=>c[2]||c[3]||c[4]||used.has(c[0]));
+}
+function card(t,ext,es){
+  const ks=keyCols(t,es);const MAX=ext?3:9;
+  const rows=ks.slice(0,MAX).map(c=>`<div class="r" data-c="${esc(c[0])}"><span>${esc(c[0])}${c[2]?'<em class="bd pk">PK</em>':''}${c[3]?'<em class="bd fk">FK</em>':''}${c[4]?'<em class="bd ref">값</em>':''}</span><i>${esc(c[1])}</i></div>`).join('');
+  const more=ks.length>MAX?`<div class="more">+ 키 칸 ${ks.length-MAX}개 더</div>`:'';
+  const sys=t.s==='legacy'?`레거시 ${esc(t.mod)}${t.named?'':t.hinted?' · 표 이름 04 문서 기준':' · 표 이름 미확인'}`:`${esc(t.s)} · 추정 ${Number(t.rows).toLocaleString()}행`;
+  const sub=ext?`<b style="display:inline;font-size:10.5px">${esc(t.m||'미배정')}</b> ${esc((MD.get(t.m)||{}).name||'')} · ${sys}`:sys;
+  return `<div class="card${ext?' ext':''}${t.s==='legacy'?' leg':''}" data-id="${esc(t.id)}"><div class="h"><b>${esc(t.s==='legacy'?t.t:ext?t.id:t.t)}</b><small>${sub}</small></div>${rows}${more}</div>`;
+}
+function graph(st,columns,edges){
+  const all=new Set(columns.flatMap(c=>c.ids));
+  const es=edges.filter(e=>all.has(e.f)&&all.has(e.t)&&($('#showref').checked||e.k!=='ref'));
+  const colsHtml=columns.map(c=>`<div class="col" style="width:${c.w||230}px"${c.mod?` data-mod="${c.mod}"`:''}>${c.h?`<div class="colh">${c.h}</div>`:''}${c.ids.map(id=>card(T.get(id),c.ext,es)).join('')}</div>`).join('');
+  const box=document.createElement('div');box.className='canvas';box.innerHTML=`<div class="cols">${colsHtml}</div><svg class="edges"></svg>`;st.appendChild(box);
+  const cv=box,svg=cv.querySelector('svg.edges');
+  const draw=()=>{
+    const R=cv.getBoundingClientRect();svg.setAttribute('width',cv.scrollWidth);svg.setAttribute('height',cv.scrollHeight);
+    const bx=id=>{const el=cv.querySelector(`.card[data-id="${CSS.escape(id)}"]`);if(!el)return null;const r=el.getBoundingClientRect();return {el,l:r.left-R.left,r:r.right-R.left,t:r.top-R.top}};
+    const rowY=(b,cols)=>{for(const c of (cols||'').split(',')){const row=b.el.querySelector(`.r[data-c="${CSS.escape(c)}"]`);if(row){const r=row.getBoundingClientRect();return r.top-R.top+r.height/2}}return b.t+14};
+    let h='<defs>'+['fk','ref','orm','on'].map(k=>`<marker id="ar-${k}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="${k==='on'?'#e8590c':k==='fk'?'#1757ac':k==='ref'?'#6f9fd8':'#7a6a55'}"/></marker>`).join('')+'</defs>';
+    const bend=new Map();
+    es.forEach(e=>{const a=bx(e.f),b=bx(e.t);if(!a||!b)return;const y1=rowY(a,e.l),y2=rowY(b,e.tl);let d;
+      if(e.f===e.t){const x=a.r;d=`M${x},${y1} C${x+46},${y1-10} ${x+46},${a.t-12} ${x-30},${a.t}`}
+      else if(b.l>a.r+5){const m=(a.r+b.l)/2;d=`M${a.r},${y1} C${m},${y1} ${m},${y2} ${b.l},${y2}`}
+      else if(b.r<a.l-5){const m=(a.l+b.r)/2;d=`M${a.l},${y1} C${m},${y1} ${m},${y2} ${b.r},${y2}`}
+      else{const k=Math.round(a.l)+'';const n=(bend.get(k)||0)+1;bend.set(k,n);const x=a.r,cx=x+22+((n*9)%36);d=`M${x},${y1} C${cx},${y1} ${cx},${y2} ${b.r},${y2}`}
+      h+=`<path class="e ${e.k}" data-i="${e.i}" d="${d}" marker-end="url(#ar-${e.k})"/><path class="hit" data-i="${e.i}" d="${d}"/>`});
+    svg.innerHTML=h;
+    svg.querySelectorAll('path.hit').forEach(p=>{const e=D.edges[p.dataset.i];
+      p.onmouseenter=ev=>{hl(null,e.i);showTip(ev,`<b>${esc(e.f)}</b>.${esc(e.l)}<br>→ <b>${esc(e.t)}</b>${e.tl?'.'+esc(e.tl):''}<br>${KN[e.k]}${e.k==='ref'?' (추정: '+esc(e.why||'')+')':''}${e.one?' · 1:1':''}<br><small>${esc(T.get(e.f).m||'')} → ${esc(T.get(e.t).m||'')}</small>`)};
+      p.onmouseleave=()=>{hl(selId);hideTip()};p.onclick=()=>{selId=e.f;hl(selId);side(selId)}});
+  };
+  const hl=(id,ei)=>{const on=new Set();if(id!=null||ei!=null){cv.classList.add('dim');svg.querySelectorAll('path.e').forEach(p=>{const e=D.edges[p.dataset.i];const x=ei!=null?e.i===ei:(e.f===id||e.t===id);p.classList.toggle('on',x);if(x){on.add(e.f);on.add(e.t)}p.setAttribute('marker-end',`url(#ar-${x?'on':e.k})`)})}else{cv.classList.remove('dim');svg.querySelectorAll('path.e').forEach(p=>{p.classList.remove('on');p.setAttribute('marker-end',`url(#ar-${D.edges[p.dataset.i].k})`)})}
+    if(id)on.add(id);cv.querySelectorAll('.card').forEach(c=>{c.classList.toggle('on',on.has(c.dataset.id));c.classList.toggle('sel',c.dataset.id===selId)})};
+  cv.querySelectorAll('.card').forEach(c=>{c.onmouseenter=()=>hl(c.dataset.id);c.onmouseleave=()=>hl(selId);c.onclick=()=>{selId=c.dataset.id;const h=new URLSearchParams(location.hash.slice(1));h.set('t',selId);history.replaceState(null,'','#'+h);hl(selId);side(selId)}});
+  draw();hl(selId);
+  const target=selId?cv.querySelector(`.card[data-id="${CSS.escape(selId)}"]`):focusMod?cv.querySelector(`.col[data-mod="${focusMod}"]`):null;
+  if(target)target.scrollIntoView({block:'nearest',inline:'center'});
+  if(focusMod){const col=cv.querySelector(`.col[data-mod="${focusMod}"]`);if(col)col.querySelectorAll('.card').forEach(c=>c.style.boxShadow='0 0 0 2px #84b9f3')}
+  new ResizeObserver(()=>{draw();hl(selId)}).observe(cv);
+}
+function splitCols(ids,n){const k=Math.max(1,n),per=Math.ceil(ids.length/k),out=[];for(let i=0;i<k;i++){const s=ids.slice(i*per,(i+1)*per);if(s.length)out.push(s)}return out}
+
+/* ---------- 대분류별 ---------- */
+function drawMajor(st){
+  const m=MJ.get(curM);const leg=$('#showleg').checked;
+  const mods=D.mods.filter(x=>x.major===curM);
+  const own=D.tables.filter(t=>(t.m||'').startsWith(curM+'-')&&(leg||t.s!=='legacy')).map(t=>t.id);
+  const ownSet=new Set(own);
+  const outE=D.edges.filter(e=>ownSet.has(e.f)&&(leg||!isLeg(e.t)));
+  const inE=$('#inc').checked?D.edges.filter(e=>ownSet.has(e.t)&&!ownSet.has(e.f)&&(leg||!isLeg(e.f))):[];
+  const byM=c=>own.filter(id=>T.get(id).m===c).sort((a,b)=>isLeg(a)-isLeg(b)||a.localeCompare(b));
+  const ext=[...new Set(outE.map(e=>e.t).filter(id=>!ownSet.has(id)))].sort((a,b)=>(T.get(a).m||'').localeCompare(T.get(b).m||'')||a.localeCompare(b));
+  const src=[...new Set(inE.map(e=>e.f))].sort((a,b)=>(T.get(a).m||'').localeCompare(T.get(b).m||'')||a.localeCompare(b));
+  const columns=[];
+  if(src.length)columns.push({ids:src,ext:1,w:220,h:`<span class="mc">들어오는 다른 대분류 표</span><span class="ms">${src.length}개</span>`});
+  mods.forEach(x=>{const ids=byM(x.code);if(!ids.length)return;const w=warnOf(x.code);
+    (ids.length>10?splitCols(ids,Math.ceil(ids.length/10)):[ids]).forEach((part,pi)=>columns.push({ids:part,mod:x.code,w:240,h:pi?'<span class="ms">(이어서)</span>':`<span class="mc">${x.code} ${esc(x.name)}</span><span class="ms">현재 ERP ${esc(x.erp)} · ${esc(x.stage)} · 표 ${ids.length}${w?` <span class="w">⚠</span>`:''}</span>`}))});
+  if(ext.length)columns.push({ids:ext,ext:1,w:220,h:`<span class="mc">가리키는 다른 대분류 표</span><span class="ms">${ext.length}개</span>`});
+  const empty=mods.filter(x=>!(BYMOD.get(x.code)||[]).length);
+  $('#vnote').innerHTML=`<b>${curM} ${esc(m.name)}</b> — ${esc(m.does)}. 열 하나 = 모듈(중분류) 하나.`;
+  const em=document.createElement('div');em.className='empties';em.style.padding='4px 0 0';
+  em.innerHTML=empty.length?`표가 없는 모듈 ${empty.length}개(새로 만들 대상): `+empty.map(x=>{const w=warnOf(x.code);return `<span class="chip" data-mod="${x.code}" title="${esc(x.does+' · 현재 ERP '+x.erp+' · '+x.stage+(w?' · ⚠ '+w:''))}"><b>${x.code.slice(3)}</b>${esc(x.name)}${w?'<span class="w">⚠</span>':''}</span>`}).join(''):'모든 모듈에 표가 있습니다.';
+  $('#vnote').appendChild(em);em.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{selId=null;sideMod(c.dataset.mod)});
+  graph(st,columns,[...outE,...inE]);
+}
+
+/* ---------- 다리 ---------- */
+function drawBridge(st){
+  $('#vnote').textContent='사람 번호 둘(레거시 seq / IAM person_id), 조직 둘(레거시 부서 / org.unit)을 잇는 표와, 아직 레거시 번호를 쓰는 새 시스템 표.';
+  const L=['legacy.FNJ_teacher','legacy.FNJ_TEAM_Department','legacy.FNJ_TEAM_TeamProject','legacy.FNJ_PM_Assignment','legacy.FNJ_employee_attendance'].filter(id=>T.has(id));
+  const B=['iam.FNJ_IAM_teacher_link','org.FNJ_ORG_external_key'].filter(id=>T.has(id));
+  const N=['iam.FNJ_IAM_person','org.FNJ_ORG_unit'].filter(id=>T.has(id));
+  const users=[...new Set(D.edges.filter(e=>e.t.startsWith('legacy.')&&!e.f.startsWith('legacy.')&&!B.includes(e.f)).map(e=>e.f))].sort();
+  const set=new Set([...L,...B,...N,...users]);
+  graph(st,[{ids:L,h:'레거시 MariaDB'},{ids:B,h:'다리 표'},{ids:N,h:'새 시스템 기준 표'},{ids:users,ext:1,h:`레거시 번호를 아직 쓰는 새 시스템 표 (${users.length})`}],D.edges.filter(e=>set.has(e.f)&&set.has(e.t)));
+}
+
+/* ---------- 시스템 스키마별(참고) ---------- */
+function drawSchema(st){
+  const own=D.tables.filter(t=>t.s===curS).map(t=>t.id).sort();
+  const ownSet=new Set(own);const es=D.edges.filter(e=>ownSet.has(e.f));
+  const ext=[...new Set(es.map(e=>e.t).filter(id=>!ownSet.has(id)))].sort();
+  const sc=D.schemas.find(x=>x.s===curS);
+  $('#vnote').textContent=(curS==='legacy'?'레거시 MariaDB 엔티티':`${curS} — ${sc?sc.g:''}. ${sc?sc.desc.slice(0,110):''}`)+' (개발 단위가 아니라 지금 시스템이 나뉜 모양, 참고용)';
+  const n=own.length<=4?1:own.length<=10?2:own.length<=16?3:own.length<=40?4:6;
+  graph(st,[...splitCols(own,n).map((ids,i)=>({ids,h:i?'':`${curS} (${own.length})`})),...(ext.length?[{ids:ext,ext:1,w:210,h:`가리키는 다른 스키마 표 (${ext.length})`}]:[])],es);
+}
+
+/* ---------- 상세 패널 ---------- */
+function link(id){return `<a data-go="${esc(id)}">${esc(id)}</a>`}
+function navTo(id){const t=T.get(id);if(view==='major'&&(t.m||'').startsWith(curM+'-')){selId=id;render();return}if(view==='bridge'&&document.querySelector(`.card[data-id="${CSS.escape(id)}"]`)){selId=id;render();return}t.m?go({v:'major',m:t.m.slice(0,2),t:id,f:null}):go({v:'schema',s:t.s,t:id})}
+function sideMod(code){const x=MD.get(code),w=warnOf(code),ids=BYMOD.get(code)||[];
+  $('#side').innerHTML=`<h3>${x.code} ${esc(x.name)}</h3><div class="sub">${esc(MJ.get(x.major).code+' '+MJ.get(x.major).name)} · 현재 상태 ${esc(x.state)} · 현재 ERP ${esc(x.erp)} · ${esc(x.stage)} · 이관 ${esc(x.move)}</div><div class="side-cls">${esc(x.does)}</div>${w?`<div class="sub" style="color:#c2410c">⚠ ${esc(w)}</div>`:''}<h4>배정된 표 (${ids.length})</h4>${ids.length?'<table>'+ids.map(id=>`<tr><td class="m">${link(id)}</td></tr>`).join('')+'</table>':'<div class="sub">없음 — 새로 설계·개발할 모듈</div>'}`;
+  $('#side').querySelectorAll('a[data-go]').forEach(a=>a.onclick=()=>navTo(a.dataset.go))}
+function side(id){
+  const el=$('#side');const t=id&&T.get(id);
+  if(!t){el.innerHTML='<div class="empty">표를 누르면 분류·모든 칸과<br>들어오고 나가는 연결을 봅니다.</div>';return}
+  const o=OUT.get(id)||[],i=IN.get(id)||[];const x=MD.get(t.m);
+  const cls=x?`<div class="side-cls"><b>${x.code} ${esc(x.name)}</b> · ${esc(MJ.get(x.major).name)}<br>배정 근거: ${esc(t.why||'')} <small>(erd-분류배정.csv)</small></div>`:'<div class="side-cls">모듈 미배정</div>';
+  const sub=t.s==='legacy'?`레거시 · ${esc(t.mod)} · class ${esc(t.cls)} · 연결 ${esc(t.conn)}${t.named?'':t.hinted?' · 표 이름은 04 문서 기준':' · <b>표 이름 미확인</b>'}`:`${esc(t.s)} · 추정 ${Number(t.rows).toLocaleString()}행`;
+  const kb=c=>(c[2]?'<span class="bd pk">PK</span>':'')+(c[3]?'<span class="bd fk">FK</span>':'')+(c[4]?'<span class="bd ref">값</span>':'');
+  const li=(arr,dir)=>arr.length?`<table><tr><th>${dir==='out'?'이 표의 칸 → 가리키는 표':'가리키는 표.칸 → 이 표'}</th><th>모듈</th><th>종류</th></tr>${arr.map(e=>{const other=dir==='out'?e.t:e.f;const om=T.get(other).m||'';const cross=om.slice(0,2)!==(t.m||'').slice(0,2);return `<tr><td class="m">${dir==='out'?`${esc(e.l)} → ${link(e.t)}${e.tl?'.'+esc(e.tl):''}`:`${link(e.f)}.${esc(e.l)}`}</td><td class="m"${cross?' style="color:#c2410c"':''}>${esc(om)}</td><td><span class="kind ${e.k}">${KN[e.k]}</span></td></tr>`}).join('')}</table>`:'<div class="sub">없음</div>';
+  el.innerHTML=`<h3>${esc(t.t)}</h3><div class="sub">${sub}</div>${cls}
+  <h4>나가는 연결 (${o.length})</h4>${li(o,'out')}
+  <h4>들어오는 연결 (${i.length})</h4>${li(i,'in')}
+  <div class="sub">모듈 칸이 주황이면 다른 대분류와의 연결(모듈 경계)입니다.</div>
+  <h4>칸 (${t.cols.length})</h4><table><tr><th>이름</th><th>타입</th><th></th></tr>${t.cols.map(c=>`<tr><td class="m">${esc(c[0])}</td><td class="m">${esc(c[1])}</td><td>${kb(c)}</td></tr>`).join('')}</table>
+  ${t.s==='legacy'?'<div class="sub">레거시는 nest 엔티티에 선언된 칸만 보입니다.</div>':''}`;
+  el.querySelectorAll('a[data-go]').forEach(a=>a.onclick=()=>navTo(a.dataset.go));
+}
+
+/* ---------- 찾기 ---------- */
+const q=$('#q'),res=$('#results');let act=0,hits=[];
+q.oninput=()=>{const s=q.value.trim().toLowerCase();if(!s){res.style.display='none';return}
+  hits=[];
+  D.mods.forEach(x=>{if(x.code.toLowerCase().includes(s)||x.name.toLowerCase().includes(s))hits.push({mod:x})});
+  D.tables.forEach(t=>{const nm=t.id.toLowerCase().includes(s);const cs=t.cols.filter(c=>c[0].toLowerCase().includes(s)).map(c=>c[0]);if(nm||cs.length)hits.push({t,nm,cs})});
+  hits.sort((a,b)=>(!!b.mod-!!a.mod)||((b.nm||0)-(a.nm||0)));hits=hits.slice(0,60);act=0;
+  res.innerHTML=hits.length?hits.map((h,i)=>h.mod?`<div data-i="${i}" class="${i===0?'act':''}"><b>${h.mod.code}</b> ${esc(h.mod.name)} <small>모듈 · 표 ${(BYMOD.get(h.mod.code)||[]).length}</small></div>`:`<div data-i="${i}" class="${i===0?'act':''}"><b>${esc(h.t.id)}</b> <small>${esc(h.t.m||'')}${h.cs.length?' · 칸 '+esc(h.cs.slice(0,4).join(', '))+(h.cs.length>4?' …':''):''}</small></div>`).join(''):'<div><small>없음</small></div>';
+  res.style.display='block';res.querySelectorAll('div[data-i]').forEach(d=>d.onclick=()=>pick(+d.dataset.i))};
+q.onkeydown=e=>{if(res.style.display!=='block')return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){act=Math.max(0,Math.min(hits.length-1,act+(e.key==='ArrowDown'?1:-1)));res.querySelectorAll('div[data-i]').forEach((d,i)=>d.classList.toggle('act',i===act));e.preventDefault()}else if(e.key==='Enter'&&hits[act])pick(act);else if(e.key==='Escape')res.style.display='none'};
+document.addEventListener('click',e=>{if(!e.target.closest('#results')&&e.target!==q)res.style.display='none'});
+function pick(i){const h=hits[i];res.style.display='none';if(h.mod){if(BYMOD.get(h.mod.code))go({v:'major',m:h.mod.major,t:null,f:h.mod.code});else{go({v:'major',m:h.mod.major,t:null,f:null});sideMod(h.mod.code)}}else navTo(h.t.id)}
+
+/* 시작: #v=major&m=HR&t=hr.FNJ_HR_attendance&f=HR-04 */
+(()=>{const h=new URLSearchParams(location.hash.slice(1));const v=h.get('v');if(['map','major','bridge','schema'].includes(v))view=v;if(h.get('m')&&MJ.has(h.get('m')))curM=h.get('m');if(h.get('s'))curS=h.get('s');if(h.get('t')&&T.has(h.get('t')))selId=h.get('t');if(h.get('f')&&MD.has(h.get('f')))focusMod=h.get('f');render()})();
+</script>
+</body>
+</html>

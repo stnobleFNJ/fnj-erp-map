@@ -1,0 +1,138 @@
+대상,중분류,근거
+# 표 → 중분류(개발 모듈) 배정. 위에서부터 처음 맞는 줄을 쓴다. 대상은 스키마.표 이름(* 는 아무 글자). 레거시는 legacy.표(또는 클래스) 이름.
+# 초안(2026-12-20): 표 이름·스키마 설명(02 문서)·분류표 중분류 '하는 일'로 판단. 개발 담당이 확인해 고친다.
+# --- 공통 기반·권한 ---
+act.*,SY-03,사용자 행위 기록(명령·사건·관측) 추가 전용
+agent_auth.*,AI-05,에이전트(ERP MCP) 연결 승인
+mcp.*,AI-05,MCP 클라이언트·쓰기 계획
+mst.*,SY-01,마스터 코드 거울
+ntf.*,GW-07,ERP 공용 알림
+iam.FNJ_IAM_compliance_*,SY-04,동의·준수 기록
+iam.*,SY-02,사람·로그인 계정·역할·세션
+# --- 조직·인사 ---
+org.FNJ_ORG_legal_entity,MG-04,법인
+org.FNJ_ORG_employment*,HR-02,고용·고용 변경
+org.FNJ_ORG_role_grant,SY-02,ERP 역할 부여
+org.FNJ_ORG_unit_card_access,SY-02,조직별 카드 접근
+org.FNJ_ORG_kb_person_action_off,SY-02,사내지식 사람별 동작 끄기
+org.FNJ_ORG_external_key,SY-09,레거시 키 다리
+org.FNJ_ORG_site_engagement,PJ-01,사업장 × 수행건
+org.*,HR-01,사업장·조직 단위·소속·직무
+hr.FNJ_HR_vacation*,HR-09,휴가·휴가 종류
+hr.FNJ_HR_holiday,HR-10,공휴일(근태 규칙)
+hr.FNJ_HR_emergency_contact,HR-02,비상연락처
+hr.*,HR-04,근태·야근·월 마감·조정
+# --- 결재·협업 ---
+wf.*,GW-01,결재 문서·판·단계
+weekly.*,GW-05,주간업무보고
+# --- 재무 ---
+fin.FNJ_FIN_account,FI-01,계정과목
+fin.FNJ_FIN_purpose,FI-01,용도
+fin.FNJ_FIN_bank_change,FI-06,환급 계좌 변경
+fin.*,FI-05,법인카드·지출·출장·영수증 수집
+# --- 사업·영업 ---
+registry.FNJ_REG_vocab,SY-01,이름 사전 어휘
+registry.FNJ_REG_external_ref,SY-05,시스템 연결표
+registry.*,PJ-01,사업 원장(사업·수행건·발주처)
+consult.*,CR-03,채널톡 상담
+# --- 교육 운영 ---
+eduops.FNJ_EDU_project,PJ-01,교육 사업
+eduops.FNJ_EDU_course,ED-01,과정
+eduops.FNJ_EDU_form_response,ED-02,신청 양식 응답
+eduops.FNJ_EDU_institution_contact,CR-02,학교·기관 담당자
+eduops.FNJ_EDU_class_logistics,PD-05,수업 물류
+eduops.FNJ_EDU_class_dispatch,ED-14,파견
+eduops.FNJ_EDU_settlement_*,TP-07,정산 추가분·잠금
+eduops.FNJ_EDU_slide_feedback,KM-01,교안 피드백
+eduops.FNJ_EDU_staff,ED-04,운영 인력 배정
+eduops.FNJ_EDU_teacher_directory,TP-01,강사 주소록
+eduops.FNJ_EDU_holiday,SY-01,교육 일정용 공휴일
+eduops.*,ED-03,수업·일차·차시·일정 편성
+staffing.FNJ_STF_import_*,SY-09,레거시 이관
+staffing.FNJ_STF_legacy_*,SY-09,레거시 이관
+staffing.FNJ_STF_subject_sync,SY-09,레거시 리컨실
+staffing.*,ED-04,수업 배정·신청(자리·배정·모집)
+classroom.*,ED-06,수업 실행 원장(교실·회차·제출·산출물)
+survey.*,ED-09,범용 설문(만족도)
+dxcheck.*,ED-11,외부 이벤트 명단·실행
+edu.*,ED-13,교육용 계정 지급
+kioskpass.*,CX-03,과학관 현장등록 키오스크
+# --- 강사 ---
+ins.FNJ_INS_bank_master,SY-01,은행 마스터
+ins.FNJ_INS_school_master,CR-02,학교 마스터
+ins.FNJ_INS_agency_master,CR-01,기관 마스터
+ins.FNJ_INS_bank_account,TP-07,정산 계좌
+ins.FNJ_INS_reveal_log,SY-04,민감정보 열람 기록
+ins.FNJ_INS_instructor_profile,TP-01,강사 속성
+ins.FNJ_INS_program*,TP-02,사업 참여 요건
+ins.FNJ_INS_enrollment,TP-04,사업 참여
+ins.*,TP-03,온보딩·제출 서류
+# --- 레거시: 공통·권한·조직 ---
+legacy.FNJ_MSG_*,CR-06,문자 발송(뿌리오)
+legacy.FNJ_employee_attendance,HR-04,옛 출퇴근
+legacy.FNJ_teacher,HR-02,직원·강사 원본
+legacy.FNJ_TEAM_Department,HR-01,부서
+legacy.Position,HR-01,직위
+legacy.FNJ_TEAM_TeamProject,SY-07,근태 카드(사업장 진입)
+legacy.*Permission*,SY-02,권한
+legacy.TeamMembership,SY-02,팀 소속 권한
+legacy.FNJ_PM_Assignment,SY-02,근태 권한
+legacy.Notice*,GW-06,공지
+legacy.VacationInfo,HR-09,휴가 정보
+legacy.ExpenseItem,FI-05,지출 항목
+legacy.Proposal*,SD-03,제안
+# --- 레거시: 자사 콘텐츠 앱 ---
+legacy.TeacherTest,DV-07,자사 앱 데이터
+legacy.SeniorData,DV-07,자사 앱 데이터
+legacy.ObjectModel,DV-07,자사 앱 데이터
+legacy.ScoreboardModel,DV-07,자사 앱 데이터
+legacy.DrawingDataModel,DV-07,자사 앱 데이터
+legacy.PS_odinol_*,DV-07,오디놀 앱
+legacy.UNITY_*,DV-07,유니티 콘텐츠
+legacy.KI_library_rfid,DV-07,도서관 RFID 콘텐츠
+# --- 레거시: 사업별 게시판(24DB·25DB) ---
+legacy.2?DB_board_certi,ED-07,수료·현장 서류
+legacy.2?DB_board_equip*,ED-08,교구·기자재 신청
+legacy.2?DB_board_return_equip*,ED-08,교구 반납
+legacy.2?DB_board_gallery,KM-03,사진
+legacy.2?DB_board_psd,KM-01,자료실
+legacy.2?DB_board_tc,TP-05,강사 관리 게시판
+legacy.2?DB_board_zone*,ED-03,권역 편성
+legacy.2?DB_qrcheck,ED-05,QR 출결
+legacy.2?DB_report,PJ-04,보고
+legacy.2?DB_upload_file,GW-03,첨부 파일
+legacy.2?DB_board_op_*,GW-06,운영 협조 게시판
+# --- 레거시: 캠프·수업 ---
+legacy.FNJ_camp_student,ED-05,캠프 학습자
+legacy.FNJ_camp_guardian,ED-05,보호자
+legacy.FNJ_camp_attendance,ED-05,캠프 출결
+legacy.FNJ_camp_program_attendance,ED-05,프로그램 출결
+legacy.FNJ_camp_send_*,CR-06,캠프 발송
+legacy.FNJ_camp_robot*,ED-06,캠프 산출물
+legacy.FNJ_camp_gen_artifact,ED-06,캠프 산출물
+legacy.FNJ_camp_artifact_token,ED-06,캠프 산출물
+legacy.FNJ_camp_submission,ED-06,캠프 제출
+legacy.FNJ_camp_print_log,ED-06,캠프 출력
+legacy.FNJ_camp*,ED-14,캠프 운영(캠프·반·기수·프로그램)
+legacy.FNJ_class,ED-03,수업
+legacy.FNJ_teacher_assignment,ED-04,강사 배정
+legacy.FNJ_teacher_monitoring_cache,TP-05,강사 모니터링
+legacy.FNJ_teacher_project,TP-04,강사 참여 사업
+legacy.FNJ_project_info,PJ-01,사업 정보
+legacy.FNJ_institution,CR-01,기관
+legacy.*inquiry,CR-03,문의
+legacy.FNJ_*board_notice,GW-06,공지
+legacy.FNJ_board_project_notice,GW-06,사업 공지
+legacy.FNJ_board_op_coop*,GW-06,운영 협조 게시판
+legacy.FNJ_upload_file,GW-03,첨부 파일
+legacy.temp_gh2026_login_attempt,SY-02,임시 로그인 시도
+legacy.temp_gh2026_otp,SY-02,임시 인증번호
+legacy.temp_gh2026_*,ED-02,2026 신청 접수(임시)
+# --- 레거시: 키오스크 장비 ---
+legacy.Address,PD-08,키오스크 설치 주소
+legacy.Application,PD-08,키오스크 앱
+legacy.Version,PD-08,키오스크 앱 판
+legacy.Deployment*,PD-08,키오스크 배포
+legacy.Device*,PD-08,키오스크 기기
+legacy.QrCode,PD-08,키오스크 QR
+legacy.Installation,PD-08,키오스크 설치
