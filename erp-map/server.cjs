@@ -82,10 +82,12 @@ const server=createServer(async(req,res)=>{
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(file))
  }
  // 코드 반영 분포도: 로그인한 사람에게만 docs/시스템현황/match.html(scripts/build_match.py가 만듦)을 줌. 외부 자원 없음
- if(url.pathname==='/match'&&req.method==='GET'){
+ // 전체 시스템 ERD(/erd)도 같음: docs/시스템현황/erd.html(scripts/build_erd.py가 만듦)
+ const docPage={'/match':['match.html','코드 반영 분포도','build_match.py'],'/erd':['erd.html','전체 시스템 ERD','build_erd.py']}[url.pathname];
+ if(docPage&&req.method==='GET'){
   if(!me){res.writeHead(401,{'Content-Type':'text/plain; charset=utf-8'});return res.end('로그인한 뒤 볼 수 있습니다.')}
-  const file=path.join(__dirname,'..','docs','시스템현황','match.html');
-  if(!fs.existsSync(file)){res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});return res.end('코드 반영 분포도가 없습니다. python scripts/build_match.py 를 먼저 실행하세요.')}
+  const file=path.join(__dirname,'..','docs','시스템현황',docPage[0]);
+  if(!fs.existsSync(file)){res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});return res.end(docPage[1]+'가 없습니다. python scripts/'+docPage[2]+' 를 먼저 실행하세요.')}
   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(file))
  }

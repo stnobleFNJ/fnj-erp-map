@@ -81,7 +81,7 @@ function filters(){
  )}<button class="clear" data-action="clear" aria-label="필터 초기화" title="필터 초기화">${ico('refresh')}</button></div>`
 }
 // 같은 cafe24 서버에 따로 올린 화면 — 로그인한 뒤 머리글 맨 위에 보이고 새 창으로 열림. 로그인이 이어지도록 접속한 주소(fnjdev·fnj.or.kr)를 그대로 씀
-const site=location.protocol==='https:'?location.origin+'/':'https://fnjdev.cafe24.com/',links=[['코드 반영 분포도',offline?site+'erp_map/match':'match'],['근태·급여 목업',site+'erp_map/timekeeping.html'],['ERP 구조도(ERD)',site+'erp_deck/']];   // 코드 반영 분포도는 같은 앱의 /match(웹판 match.php) — 로그인 필요
+const site=location.protocol==='https:'?location.origin+'/':'https://fnjdev.cafe24.com/',links=[['코드 반영 분포도',offline?site+'erp_map/match':'match'],['전체 시스템 ERD',offline?site+'erp_map/erd':'erd'],['근태·급여 목업',site+'erp_map/timekeeping.html'],['ERP 구조도(ERD)',site+'erp_deck/']];   // 코드 반영 분포도는 같은 앱의 /match(웹판 match.php) — 로그인 필요
 const navOk=k=>k!=='members'||(!offline&&admin());
 function draw(){
  if(!navOk(view))view='tree';

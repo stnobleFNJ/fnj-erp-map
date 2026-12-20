@@ -327,8 +327,7 @@ def main():
         r = colref(ref)
         if r:
             r[0][6] = 1
-            if not any(x[0] == cid for x in r[0][5]):
-                r[0][5].insert(0, [cid, 1])
+            r[0][5][:] = [[cid, 1]] + [x for x in r[0][5] if x[0] != cid]
             if cid not in T[r[1]]['mk']:
                 T[r[1]]['mk'].append(cid)
     mst_codes = sorted({c for v in MST_MAP.values() for c in v})
@@ -339,6 +338,17 @@ def main():
     for tid, t in T.items():
         if t['s'] == 'mst' and 'MST' not in t['mk']:
             t['mk'].append('MST')
+    # 마스터 표를 FK·값 참조로 가리키는 칸 = 그 마스터 코드를 키로 쓰는 칸(4: 키 참조)
+    for x in E:
+        tgt = T[x['t']]
+        if x['k'] == 'orm' or not tgt['mk'] or 'MST' in tgt['mk'] or x['f'] == x['t'] or ',' in (x.get('l') or ''):
+            continue
+        col = next((c for c in T[x['f']]['colsx'] if c[0] == x['l']), None)
+        if col is None or col[6]:
+            continue
+        for cid in tgt['mk']:
+            if not any(y[0] == cid for y in col[5]):
+                col[5].append([cid, 4])
     for t in T.values():
         t['colsx'].sort(key=lambda c: (-c[6], -c[2], not c[5]))   # 마스터 키 → PK → 코드 칸 → 나머지(원래 순서)
     code_used = sorted({x[0] for t in T.values() for c in t['colsx'] for x in c[5]} | set(mst_codes))
@@ -422,7 +432,7 @@ def main():
         return re.sub(r'[^A-Za-z0-9_]', '_', f'{code}__{nm}')
 
     def cstr(codes):
-        return ', '.join(f'{c} {code_names.get(c, c)}' + (' 후보' if lv == 3 else '') for c, lv in codes).replace('"', "'")
+        return ', '.join(f'{c} {code_names.get(c, c)}' + (' 후보' if lv == 3 else ' 키 참조' if lv == 4 else '') for c, lv in codes).replace('"', "'")
 
     def label(tid):
         t = T[tid]
@@ -443,7 +453,7 @@ def main():
     w('| 점선 `..` | **값 참조**: FK 없이 같은 값으로 잇는 칸(칸 이름 규칙) | **추정** |')
     w('| `PK` `FK` | 칸은 키와 연결에 쓰는 것만 적었다(사내지식 다이어그램 표준) | |')
     w('| `"★마스터 키 M03 …"` | **마스터 표**의 키: 이 표가 우리 마스터·공통코드의 원장(사전)이고 이 칸이 코드 값이다 | 사람이 판단(code_links.py) |')
-    w('| `"코드 M03 …"` | **마스터·공통코드 칸**: 우리 코드 값을 담는 칸. 키가 아니어도 반드시 적는다. `후보` 는 쪼갬이 달라 확인 필요 | 사람이 판단(code_links.py) |\n')
+    w('| `"코드 M03 …"` | **마스터·공통코드 칸**: 우리 코드 값을 담는 칸. 키가 아니어도 반드시 적는다. `후보` 는 쪼갬이 달라 확인 필요, `키 참조` 는 마스터 표를 FK·값 참조로 가리키는 칸 | 사람이 판단(code_links.py) · 키 참조는 FK 에서 |\n')
 
     w('## 숫자\n')
     c = model['counts']
@@ -490,6 +500,27 @@ def main():
         inn = sum(sum(v) for (a, b), v in medge.items() if b == m['code'])
         w(f'| **{m["code"]}** {m["name"]} | {len(ms)} | {sum(1 for k in ms if by_mod.get(k["code"]))} | '
           f'{sum(1 for t in ids if T[t]["s"] != LEGACY)} | {sum(1 for t in ids if T[t]["s"] == LEGACY)} | {outn or ""} | {inn or ""} |')
+    w('')
+
+    w('### 대분류별 마스터·공통코드\n')
+    w('그 대분류의 표가 담거나 가리키는 우리 코드. ★ 원장 = 그 코드의 마스터 표가 이 대분류에 있음, 값 = 코드 값을 칸에 담음, '
+      '키 참조 = 마스터 표를 FK·값 참조로 가리킴, 후보 = 쪼갬이 달라 확인 필요. 코드별 칸은 4절.\n')
+    w('| 대분류 | ★ 원장 | 값 | 키 참조 | 후보 |')
+    w('|---|---|---|---|---|')
+    for m in majors:
+        g = {1: set(), 2: set(), 3: set(), 4: set()}
+        for t in T.values():
+            if not (t['m'] or '').startswith(m['code'] + '-'):
+                continue
+            for col in t['colsx']:
+                for cid, lv in col[5]:
+                    g[1 if col[6] and lv == 1 else lv].add(cid)
+            if 'MST' in t['mk']:
+                g[1] |= set(mst_codes)
+        g[2] -= g[1]; g[4] -= g[1] | g[2]; g[3] -= g[1] | g[2] | g[4]
+        if any(g.values()):
+            f = lambda k: ', '.join(f'{code_names.get(x, x)} `{x}`' for x in sorted(g[k])) or '—'
+            w(f'| **{m["code"]}** {m["name"]} | {f(1)} | {f(2)} | {f(4)} | {f(3)} |')
     w('')
 
     # 2. 모듈 배정
@@ -579,7 +610,7 @@ def main():
                 if col[6]:
                     keys.append(f'★ {ref} ({T[tid]["m"] or "?"})')
                 else:
-                    uses.append(f'{ref} ({T[tid]["m"] or "?"}){" 후보" if hit[1] == 3 else ""}')
+                    uses.append(f'{ref} ({T[tid]["m"] or "?"}){" 후보" if hit[1] == 3 else " → 키 참조" if hit[1] == 4 else ""}')
         if cid in mst_codes:
             keys.insert(0, '★ `mst.FNJ_MST_value.code` (SY-01)')
         w(f'| `{cid}` | {code_names.get(cid, cid)} | {"<br/>".join(keys) or "—"} | {"<br/>".join(uses) or "—"} |')

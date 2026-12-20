@@ -125,10 +125,45 @@ svg.edges path.e.on.ref{stroke:#f08c4a}
 .empties{font-size:12px;color:var(--text2);padding:10px 18px 0}
 .empties .chip{margin:2px 4px 0 0;display:inline-block}
 .side-cls{background:var(--soft);border-radius:6px;padding:6px 8px;font-size:12px;margin-bottom:8px}
+/* 분류 지도: 마스터 코드 */
+.ccodes{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
+.ccodes .lbl{font-size:10.5px;color:var(--text2);margin-right:2px}
+.cb{font:700 11px/1.15 -apple-system,"Segoe UI","Malgun Gothic",sans-serif;border-radius:4px;padding:3px 6px;cursor:pointer;white-space:nowrap}
+.cb small,.bd small{font:700 10px/1 ui-monospace,Consolas,monospace;margin-right:4px}
+.card .r.cd,.card .r.mk{flex-wrap:wrap;row-gap:2px}
+.card .r .cds{flex-basis:100%;display:flex;flex-wrap:wrap;gap:3px;padding-bottom:2px}
+.card .r .cds .bd{margin-left:0;font-size:10.5px;padding:2px 5px;font-weight:700;white-space:nowrap}
+.cb.k1{background:var(--mk);color:#fff}
+.cb.k2{background:#e9defc;color:#4b1d95}
+.cb.k4{background:#fff;color:#4b1d95;border:1px solid #a78bdb;padding:2px 4px}
+.cb.k3{background:#fff;color:#6d4bb0;border:1px dashed #a78bdb;padding:2px 4px;font-weight:400}
+.cov.csel .covrow:not(.con){opacity:.25}
+.cb.on{outline:2px solid var(--hl);outline-offset:1px}
+#cinfo{display:none;background:#fff;border:1px solid var(--line);border-left:4px solid var(--cd);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:12.5px}
+#cinfo h4{margin:0 0 6px;font-size:14px}
+#cinfo table{border-collapse:collapse;width:100%}
+#cinfo td{padding:2px 8px 2px 0;border-top:1px solid var(--line);vertical-align:top}
+#cinfo a{color:var(--accent);cursor:pointer}
+.cmx{border-collapse:separate;border-spacing:0;font-size:11.5px;margin-top:6px}
+.cmx th,.cmx td{border-bottom:1px solid var(--line);padding:3px 6px;text-align:center;white-space:nowrap}
+.cmx thead th{position:sticky;top:0;background:#f3f6fa;font-size:11px}
+.cmx td.n,.cmx th.n{text-align:left}
+.cmx td.n b{font-family:ui-monospace,Consolas,monospace;margin-right:5px}
+.cmx tr{cursor:pointer}.cmx tbody tr:hover td{background:#faf7ff}
+.cmx tr.on td{background:#f1eaff}
+.cmx .s1{color:var(--mk);font-weight:700}.cmx .s2{color:#6d28d9}.cmx .s4{color:#7c5cc4}.cmx .s3{color:#a38bd6}
+.cmxwrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:8px;display:inline-block;max-width:100%}
+#map .node text.mc{font-size:11px;fill:#4b1d95;cursor:pointer}
+#map .node text.mc .id{font:700 10.5px ui-monospace,Consolas,monospace}
+#map .node text.mc.k1{fill:#9a3f06;font-weight:700}
+#map .node text.mc.k4{fill:#6d4bb0}
+#map .node text.mc.k3{fill:#9b8ac4}
+#map .node text.mc.cc{fill:var(--text2);font-size:10.5px;cursor:default}
+#map .node text.mc.on{text-decoration:underline}
 /* 마스터 표·마스터 키·코드 칸 */
 .card.mst{border:2px solid var(--mk);box-shadow:0 0 0 3px #fbe6b0}
 .card.mst .h{background:#fff3d1}
-.card .h .mtag{display:inline-block;font:700 10px/1 sans-serif;color:#fff;background:var(--mk);border-radius:3px;padding:2px 5px;margin-right:4px;vertical-align:1px}
+.card .h .mtag{display:table;margin-bottom:3px;font:700 10px/1 sans-serif;color:#fff;background:var(--mk);border-radius:3px;padding:2px 5px;margin-right:4px;vertical-align:1px}
 .card .r.mk{background:#fff1c4;font-weight:700;border-left:3px solid var(--mk);padding-left:5px}
 .card .r.mk span{color:#5c3200}
 .card .r.cd{background:#f5f0ff;border-left:3px solid var(--cd);padding-left:5px}
@@ -151,8 +186,8 @@ svg.edges path.e.on.ref{stroke:#f08c4a}
 <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#6f9fd8" stroke-width="2" stroke-dasharray="5 4"/></svg>값 참조 — FK 없이 같은 값으로 이음(<b>추정</b>, 칸 이름 규칙)</span>
 <span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#7a6a55" stroke-width="2"/></svg>레거시 관계 — TypeORM 선언(코드 기준)</span>
 <span><span class="bd pk">PK</span><span class="bd fk">FK</span><span class="bd ref">값</span> 칸 표시 · 화살표는 가리키는 표 쪽</span>
-<span><span class="bd mk">★ M03</span> <b style="color:#b45309">마스터 키</b> — 마스터·공통코드 원장 표의 코드 칸(굵은 주황 테두리 카드)</span>
-<span><span class="bd cd">M03</span><span class="bd cd c3">M03?</span> 마스터·공통코드 칸 — 늘 보임(?는 후보)</span>
+<span><span class="bd mk">★ <small>M03</small>조직·직무·직책</span> <b style="color:#b45309">마스터 키</b> — 마스터·공통코드 원장 표의 코드 칸(굵은 주황 테두리 카드)</span>
+<span><span class="bd cd"><small>M03</small>조직·직무·직책</span><span class="bd cd">→ <small>M02</small>사업장</span><span class="bd cd c3"><small>C05</small>지역·권역 ?</span> 마스터·공통코드 칸(값 · → 키 참조 · ? 후보) — 늘 보임</span>
 </div>
 <div class="tabs" id="tabs">
 <button data-v="map" class="on">분류 지도</button>
@@ -225,37 +260,78 @@ function render(){
 }
 
 /* ---------- 분류 지도 ---------- */
+/* 대분류·모듈별 마스터 코드: 1 ★원장 · 2 값 · 4 키 참조 · 3 후보 */
+const KL={1:'★ 원장',2:'값',4:'키 참조',3:'후보'},KS={1:'★',2:'●',4:'→',3:'?'};
+function codeUse(pred){const g={1:new Set(),2:new Set(),3:new Set(),4:new Set()};
+  D.tables.forEach(t=>{if(!t.m||!pred(t))return;t.cols.forEach(c=>c[5].forEach(([id,lv])=>g[c[6]&&lv===1?1:lv].add(id)));if((t.mk||[]).includes('MST'))D.mst_codes.forEach(x=>g[1].add(x))});
+  [2,4,3].forEach(k=>g[1].forEach(x=>g[k].delete(x)));g[2].forEach(x=>{g[4].delete(x);g[3].delete(x)});g[4].forEach(x=>g[3].delete(x));return g}
+const MCODE=new Map(D.majors.map(m=>[m.code,codeUse(t=>t.m.startsWith(m.code+'-'))]));
+const MODCODE=new Map(D.mods.map(m=>[m.code,codeUse(t=>t.m===m.code)]));
+const levelOf=(g,id)=>[1,2,4,3].find(k=>g[k].has(id))||0;
+function codeWhere(id){const out=[];D.tables.forEach(t=>t.cols.forEach(c=>{const h=c[5].find(x=>x[0]===id);if(h)out.push({t,c:c[0],lv:c[6]&&h[1]===1?1:h[1]})}));
+  if(D.mst_codes.includes(id))out.unshift({t:T.get('mst.FNJ_MST_value'),c:'code',lv:1,mst:1});return out.filter(x=>x.t)}
 function drawMap(st){
   $('#vnote').textContent='대분류를 누르면 그 대분류의 ERD(모듈별 열)로 갑니다. 선 굵기 = 연결 수, 같은 대분류 안 연결은 뺐습니다. 아래 격자는 모듈마다 배정된 표 수입니다.';
   const pair=new Map();
   D.edges.forEach(e=>{const a=mjOf(e.f),b=mjOf(e.t);if(a===b||a==='??'||b==='??')return;const k=a+'|'+b+'|'+(e.k==='ref'?'ref':'fk');pair.set(k,(pair.get(k)||0)+1)});
   const areas=[...new Set(D.majors.map(m=>m.area))];
   const nT=code=>D.mods.filter(x=>x.major===code).reduce((a,x)=>a+(BYMOD.get(x.code)||[]).length,0);
-  const NW=150,NH=46,GX=205,GY=60,X0=24,Y0=40;const pos={};let maxY=0;
-  areas.forEach((a,ai)=>D.majors.filter(m=>m.area===a).forEach((m,i)=>{pos[m.code]={x:X0+ai*GX,y:Y0+i*GY};maxY=Math.max(maxY,Y0+i*GY+NH)}));
+  const NW=196,NH=46,GX=238,GAP=14,X0=24,Y0=40,LH=15;const pos={};let maxY=0;
+  /* 대분류 상자 안에 마스터 코드(M·C·X)를 'M01 법인' 처럼 한 줄씩, 공통코드는 개수만 */
+  const isM=id=>/^[MCX]\d\d$/.test(id);
+  const mlines=code=>{const g=MCODE.get(code);return [1,2,4,3].flatMap(k=>[...g[k]].filter(isM).sort().map(id=>[id,k]))};
+  const ccount=code=>{const g=MCODE.get(code);return [1,2,4,3].reduce((a,k)=>a+[...g[k]].filter(x=>!isM(x)).length,0)};
+  const nodeH=code=>{const L=mlines(code).length,c=ccount(code);return NH+(L||c?12:0)+L*LH+(c?LH:0)};
+  areas.forEach((a,ai)=>{let y=Y0;D.majors.filter(m=>m.area===a).forEach(m=>{const h=nodeH(m.code);pos[m.code]={x:X0+ai*GX,y,h};y+=h+GAP;maxY=Math.max(maxY,y)})});
   const W=X0+areas.length*GX,H=maxY+20;
   let s=`<svg id="map" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   areas.forEach((a,ai)=>s+=`<text class="grp" x="${X0+ai*GX}" y="22">${esc(a)}</text>`);
   [...pair].forEach(([k,c])=>{const [a,b,kind]=k.split('|');const p=pos[a],q=pos[b];if(!p||!q)return;const off=kind==='fk'?-4:4;let d;
-    if(p.x===q.x){const x=p.x+NW,y1=p.y+NH/2+off,y2=q.y+NH/2+off,bx=x+34+Math.abs(y2-y1)*.18;d=`M${x},${y1} C${bx},${y1} ${bx},${y2} ${x},${y2}`}
-    else{const fw=q.x>p.x,x1=fw?p.x+NW:p.x,x2=fw?q.x:q.x+NW,y1=p.y+NH/2+off,y2=q.y+NH/2+off,mx=(x1+x2)/2;d=`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`}
+    if(p.x===q.x){const x=p.x+NW,y1=p.y+23+off,y2=q.y+23+off,bx=x+34+Math.abs(y2-y1)*.18;d=`M${x},${y1} C${bx},${y1} ${bx},${y2} ${x},${y2}`}
+    else{const fw=q.x>p.x,x1=fw?p.x+NW:p.x,x2=fw?q.x:q.x+NW,y1=p.y+23+off,y2=q.y+23+off,mx=(x1+x2)/2;d=`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`}
     s+=`<path class="me ${kind}" data-a="${a}" data-b="${b}" data-k="${kind}" data-c="${c}" d="${d}" stroke-width="${(1.2+Math.log2(c+1)*1.1).toFixed(1)}"/>`});
   D.majors.forEach(m=>{const p=pos[m.code],n=nT(m.code),mods=D.mods.filter(x=>x.major===m.code),used=mods.filter(x=>BYMOD.get(x.code)).length;
-    s+=`<g class="node${n?'':' none'}" data-id="${m.code}" transform="translate(${p.x},${p.y})"><rect width="${NW}" height="${NH}" rx="8"${n?'':' style="fill:#f4f5f7;stroke-dasharray:4 3"'}/><text x="10" y="19" font-weight="700">${m.code} ${esc(m.name)}</text><text class="n" x="10" y="35">표 ${n} · 모듈 ${used}/${mods.length}</text></g>`});
+    s+=`<g class="node${n?'':' none'}" data-id="${m.code}" transform="translate(${p.x},${p.y})"><rect width="${NW}" height="${p.h}" rx="8"${n?'':' style="fill:#f4f5f7;stroke-dasharray:4 3"'}/><text x="10" y="19" font-weight="700">${m.code} ${esc(m.name)}</text><text class="n" x="10" y="35">표 ${n} · 모듈 ${used}/${mods.length}</text>${(()=>{const g=MCODE.get(m.code),k=g[1].size+g[2].size+g[4].size+g[3].size;if(!k)return '';const L=mlines(m.code),c=ccount(m.code);let y=NH+8;
+      let o=`<line x1="8" x2="${NW-8}" y1="${NH}" y2="${NH}" stroke="#e3e6ea"/>`;
+      L.forEach(([id,lv])=>{y+=LH-3;o+=`<text class="mc k${lv}" x="10" y="${y}" data-code="${esc(id)}"><tspan class="id">${lv===1?'★ ':lv===4?'→ ':''}${esc(id)}</tspan> ${esc(CN(id))}${lv===3?' ?':''}</text>`;y+=3});
+      if(c){y+=LH-3;o+=`<text class="mc cc" x="10" y="${y}">공통코드 ${c}개${[...g[1]].filter(x=>!isM(x)).length?' (★ 원장 '+[...g[1]].filter(x=>!isM(x)).length+')':''}</text>`}
+      return o})()}</g>`});
   s+='</svg>';
   const lvl=n=>n===0?'':n<=2?'l1':n<=6?'l2':'l3';
   const cov=D.majors.map(m=>{const mods=D.mods.filter(x=>x.major===m.code);
-    return `<div class="covrow"><div class="mj" data-m="${m.code}"><b>${m.code} ${esc(m.name)}</b><small>${esc(m.area)}</small></div><div class="chips">${mods.map(x=>{const n=(BYMOD.get(x.code)||[]).length,w=warnOf(x.code);return `<span class="chip ${lvl(n)}" data-mod="${x.code}" title="${esc(x.code+' '+x.name+' — '+x.does+' · 현재 ERP '+x.erp+' · '+x.stage+(w?' · ⚠ '+w:''))}"><b>${x.code.slice(3)}</b>${esc(x.name)}${n?' '+n:''}${w?'<span class="w">⚠</span>':''}</span>`}).join('')}</div></div>`}).join('');
-  st.innerHTML=`<div class="canvas">${s}</div><div class="cov"><h3>모듈(중분류)별 표 배정</h3><div class="covkey"><span class="chip">표 없음</span><span class="chip l1">1~2</span><span class="chip l2">3~6</span><span class="chip l3">7 이상</span><span><span class="w" style="color:#c2410c;font-weight:700">⚠</span> 분류표 '현재 ERP' 값과 어긋남(표가 없는데 있음·일부, 표가 있는데 없음)</span></div>${cov}</div>`;
+    return `<div class="covrow" data-m="${m.code}"><div class="mj" data-m="${m.code}"><b>${m.code} ${esc(m.name)}</b><small>${esc(m.area)}</small></div><div><div class="chips">${mods.map(x=>{const n=(BYMOD.get(x.code)||[]).length,w=warnOf(x.code);return `<span class="chip ${lvl(n)}" data-mod="${x.code}" title="${esc(x.code+' '+x.name+' — '+x.does+' · 현재 ERP '+x.erp+' · '+x.stage+(w?' · ⚠ '+w:'')+modCodes(x.code))}"><b>${x.code.slice(3)}</b>${esc(x.name)}${n?' '+n:''}${w?'<span class="w">⚠</span>':''}</span>`}).join('')}</div>${codeLine(MCODE.get(m.code))}</div></div>`}).join('');
+  const cmx=codeMatrix();
+  st.innerHTML=`<div class="canvas">${s}</div><div class="cov"><h3>모듈(중분류)별 표 배정 · 쓰이는 마스터·공통코드</h3><div class="covkey" style="margin-bottom:4px"><span class="cb k1">★ <small>M03</small>조직·직무·직책</span> 원장(그 코드의 마스터 표가 이 대분류에 있음) <span class="cb k2"><small>C12</small>근태·휴가</span> 코드 값을 칸에 담음 <span class="cb k4">→ <small>M02</small>사업장</span> 마스터 표를 FK·값 참조로 가리킴 <span class="cb k3"><small>C05</small>지역·권역 ?</span> 후보 · 코드를 누르면 쓰는 곳만 밝게</div><div id="cinfo"></div><div class="covkey"><span class="chip">표 없음</span><span class="chip l1">1~2</span><span class="chip l2">3~6</span><span class="chip l3">7 이상</span><span><span class="w" style="color:#c2410c;font-weight:700">⚠</span> 분류표 '현재 ERP' 값과 어긋남(표가 없는데 있음·일부, 표가 있는데 없음)</span></div>${cov}
+  <h3>마스터·공통코드 × 대분류</h3><div class="sub" style="font-size:12px;color:var(--text2)">★ 원장 · ● 값 · → 키 참조 · ? 후보. 줄을 누르면 쓰는 표·칸을 위에 보여 줍니다. 대응표: scripts/code_links.py</div>${cmx}</div>`;
+  st.querySelectorAll('[data-code]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();selCode(st,b.dataset.code===curCode?null:b.dataset.code)});
+  if(curCode)selCode(st,curCode);
   const svg=st.querySelector('#map');
   const hl=id=>{svg.classList.toggle('dim',!!id);svg.querySelectorAll('path.me').forEach(p=>p.classList.toggle('on',p.dataset.a===id||p.dataset.b===id));const on=new Set([id]);svg.querySelectorAll('path.me.on').forEach(p=>{on.add(p.dataset.a);on.add(p.dataset.b)});svg.querySelectorAll('.node').forEach(g=>g.classList.toggle('on',!!id&&on.has(g.dataset.id)))};
   svg.querySelectorAll('.node').forEach(g=>{const m=MJ.get(g.dataset.id);
     g.onmouseenter=ev=>{hl(m.code);const o=[...pair].filter(([k])=>k.startsWith(m.code+'|')).reduce((a,[,c])=>a+c,0),i=[...pair].filter(([k])=>k.split('|')[1]===m.code).reduce((a,[,c])=>a+c,0);showTip(ev,`<b>${m.code} ${esc(m.name)}</b><br>${esc(m.does)}<br>다른 대분류로 나가는 연결 ${o} · 들어오는 연결 ${i}`)};
-    g.onmouseleave=()=>{hl(null);hideTip()};g.onclick=()=>{hideTip();if(nT(m.code))go({v:'major',m:m.code,t:null,f:null})}});
+    g.onmouseleave=()=>{hl(null);hideTip();if(curCode)selCode(st,curCode)};g.onclick=()=>{hideTip();if(nT(m.code))go({v:'major',m:m.code,t:null,f:null})}});
   svg.querySelectorAll('path.me').forEach(p=>{p.style.pointerEvents='stroke';p.onmouseenter=ev=>showTip(ev,`${p.dataset.a} ${esc(MJ.get(p.dataset.a).name)} → ${p.dataset.b} ${esc(MJ.get(p.dataset.b).name)}<br>${p.dataset.k==='ref'?'값 참조(추정)':'FK·레거시 관계'} ${p.dataset.c}개`);p.onmouseleave=hideTip});
   st.querySelectorAll('.chip[data-mod]').forEach(c=>c.onclick=()=>{const code=c.dataset.mod;if(BYMOD.get(code))go({v:'major',m:code.slice(0,2),t:null,f:code});else{selId=null;sideMod(code)}});
   st.querySelectorAll('.mj[data-m]').forEach(c=>c.onclick=()=>{if(nT(c.dataset.m))go({v:'major',m:c.dataset.m,t:null,f:null})});
 }
+
+let curCode=null;
+function codeLine(g){const ids=[1,2,4,3].flatMap(k=>[...g[k]].sort().map(id=>[id,k]));if(!ids.length)return '';
+  return `<div class="ccodes"><span class="lbl">코드</span>${ids.map(([id,k])=>`<span class="cb k${k}" data-code="${esc(id)}" title="${esc(id+' '+CN(id)+' — '+KL[k])}">${k===1?'★ ':k===4?'→ ':''}<small>${esc(id)}</small>${esc(CN(id))}${k===3?' ?':''}</span>`).join('')}</div>`}
+function modCodes(code){const g=MODCODE.get(code);const p=[1,2,4,3].filter(k=>g[k].size).map(k=>KL[k]+' '+[...g[k]].sort().join(', '));return p.length?'\n코드: '+p.join(' / '):''}
+function codeMatrix(){const ids=[...new Set(D.majors.flatMap(m=>{const g=MCODE.get(m.code);return [...g[1],...g[2],...g[3],...g[4]]}))];
+  const ord=id=>(/^M\d/.test(id)?0:/^C\d/.test(id)?1:/^X\d/.test(id)?2:3);ids.sort((a,b)=>ord(a)-ord(b)||a.localeCompare(b));
+  const ms=D.majors.filter(m=>{const g=MCODE.get(m.code);return g[1].size+g[2].size+g[3].size+g[4].size});
+  return `<div class="cmxwrap"><table class="cmx"><thead><tr><th class="n">코드</th>${ms.map(m=>`<th title="${esc(m.name)}">${m.code}</th>`).join('')}<th>대분류 수</th></tr></thead><tbody>${ids.map(id=>{let n=0;const tds=ms.map(m=>{const k=levelOf(MCODE.get(m.code),id);if(k&&k!==3)n++;return `<td class="s${k}">${k?KS[k]:''}</td>`}).join('');
+    return `<tr data-code="${esc(id)}"><td class="n"><small style="font:10px ui-monospace,Consolas,monospace;color:var(--text2);margin-right:5px">${esc(id)}</small><b style="font-family:inherit">${esc(CN(id))}</b></td>${tds}<td>${n||''}</td></tr>`}).join('')}</tbody></table></div>`}
+function selCode(st,id){curCode=id;const cov=st.querySelector('.cov'),info=st.querySelector('#cinfo');
+  cov.classList.toggle('csel',!!id);st.querySelectorAll('[data-code]').forEach(b=>b.classList.toggle('on',b.dataset.code===id));
+  st.querySelectorAll('.covrow').forEach(r=>r.classList.toggle('con',!!id&&levelOf(MCODE.get(r.dataset.m),id)>0));
+  const svg=st.querySelector('#map');svg.classList.toggle('dim',!!id);svg.querySelectorAll('.node').forEach(g=>g.classList.toggle('on',!!id&&levelOf(MCODE.get(g.dataset.id),id)>0));
+  if(!id){info.style.display='none';return}
+  const w=codeWhere(id);
+  info.innerHTML=`<h4>${esc(id)} ${esc(CN(id))} <small style="font-weight:400;color:var(--text2)">— 쓰는 칸 ${w.length}개 · <a data-x="1">닫기</a></small></h4><table>${w.map(x=>`<tr><td><span class="cb k${x.lv}" style="cursor:default">${KL[x.lv]}</span></td><td class="m">${esc(x.t.m||'')}</td><td class="m">${esc((MD.get(x.t.m)||{}).name||'')}</td><td class="m"><a data-go="${esc(x.t.id)}">${esc(x.t.id)}</a>.${esc(x.c)}${x.mst?' (mst 거울)':''}</td></tr>`).join('')}</table>`;
+  info.style.display='block';info.querySelector('[data-x]').onclick=()=>selCode(st,null);info.querySelectorAll('a[data-go]').forEach(a=>a.onclick=()=>navTo(a.dataset.go))}
 
 /* ---------- 카드 그래프 공통 ---------- */
 function keyCols(t,es){
@@ -263,20 +339,22 @@ function keyCols(t,es){
   return t.cols.filter(c=>c[2]||c[3]||c[4]||c[5].length||c[6]||used.has(c[0]));
 }
 const CN=id=>(D.codes||{})[id]||id;
-function codeBadges(c,full){
-  if(c[6]&&!c[5].length)return `<em class="bd mk" title="마스터 코드 거울 값 키">★ MST</em>`;
-  return c[5].map(([id,lv],i)=>c[6]&&i===0?`<em class="bd mk" title="마스터 키: ${esc(id)} ${esc(CN(id))}">★ ${esc(id)}${full?' '+esc(CN(id)):''}</em>`
-    :`<em class="bd cd${lv===3?' c3':''}" title="${esc(id)} ${esc(CN(id))}${lv===3?' (후보: 쪼갬이 다름)':''}">${esc(id)}${lv===3?'?':''}${full?' '+esc(CN(id)):''}</em>`).join('');
+/* 코드 배지: 이름을 앞에, 코드 번호는 작게 */
+const LVT={1:'마스터 키(원장)',2:'코드 값을 담는 칸',3:'후보: 쪼갬이 다름',4:'키 참조: 마스터 표를 가리킴'};
+function codeBadges(c){
+  if(c[6]&&!c[5].length)return `<em class="bd mk" title="마스터 코드 거울의 값 키">★ 마스터 코드 거울</em>`;
+  return c[5].map(([id,lv],i)=>{const k=c[6]&&i===0?1:lv;
+    return `<em class="bd ${k===1?'mk':'cd'}${k===3?' c3':''}" title="${esc(id)} ${esc(CN(id))} — ${LVT[k]}">${k===1?'★ ':k===4?'→ ':''}<small>${esc(id)}</small>${esc(CN(id))}${k===3?' ?':''}</em>`}).join('');
 }
 function card(t,ext,es){
   const ks=keyCols(t,es);const MAX=ext?3:9;
   const must=ks.filter(c=>c[6]||c[5].length),rest=ks.filter(c=>!(c[6]||c[5].length));   // 마스터 키·코드 칸은 개수 제한 없이 늘 보임
   const shown=must.concat(rest.slice(0,Math.max(0,MAX-must.length)));
-  const rows=shown.map(c=>`<div class="r${c[6]?' mk':c[5].length?' cd':''}" data-c="${esc(c[0])}"><span>${esc(c[0])}${c[2]?'<em class="bd pk">PK</em>':''}${c[3]?'<em class="bd fk">FK</em>':''}${c[4]?'<em class="bd ref">값</em>':''}${codeBadges(c)}</span><i>${esc(c[1])}</i></div>`).join('');
+  const rows=shown.map(c=>`<div class="r${c[6]?' mk':c[5].length?' cd':''}" data-c="${esc(c[0])}"><span>${esc(c[0])}${c[2]?'<em class="bd pk">PK</em>':''}${c[3]?'<em class="bd fk">FK</em>':''}${c[4]?'<em class="bd ref">값</em>':''}</span><i>${esc(c[1])}</i>${c[6]||c[5].length?`<div class="cds">${codeBadges(c)}</div>`:''}</div>`).join('');
   const more=ks.length>shown.length?`<div class="more">+ 키 칸 ${ks.length-shown.length}개 더</div>`:'';
   const sys=t.s==='legacy'?`레거시 ${esc(t.mod)}${t.named?'':t.hinted?' · 표 이름 04 문서 기준':' · 표 이름 미확인'}`:`${esc(t.s)} · 추정 ${Number(t.rows).toLocaleString()}행`;
   const sub=ext?`<b style="display:inline;font-size:10.5px">${esc(t.m||'미배정')}</b> ${esc((MD.get(t.m)||{}).name||'')} · ${sys}`:sys;
-  const mt=(t.mk||[]).length?`<span class="mtag" title="마스터·공통코드 원장: ${esc(t.mk.map(k=>k+' '+CN(k)).join(', '))}">마스터 ${esc(t.mk.join('·'))}</span>`:'';
+  const mt=(t.mk||[]).length?`<span class="mtag" title="마스터·공통코드 원장: ${esc(t.mk.map(k=>k+' '+CN(k)).join(', '))}">★ 원장 · ${esc(t.mk.map(k=>CN(k)).join(', '))}</span>`:'';
   return `<div class="card${ext?' ext':''}${t.s==='legacy'?' leg':''}${(t.mk||[]).length?' mst':''}" data-id="${esc(t.id)}"><div class="h"><b>${mt}${esc(t.s==='legacy'?t.t:ext?t.id:t.t)}</b><small>${sub}</small></div>${rows}${more}</div>`;
 }
 function graph(st,columns,edges){

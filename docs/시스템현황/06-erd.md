@@ -15,7 +15,7 @@
 | 점선 `..` | **값 참조**: FK 없이 같은 값으로 잇는 칸(칸 이름 규칙) | **추정** |
 | `PK` `FK` | 칸은 키와 연결에 쓰는 것만 적었다(사내지식 다이어그램 표준) | |
 | `"★마스터 키 M03 …"` | **마스터 표**의 키: 이 표가 우리 마스터·공통코드의 원장(사전)이고 이 칸이 코드 값이다 | 사람이 판단(code_links.py) |
-| `"코드 M03 …"` | **마스터·공통코드 칸**: 우리 코드 값을 담는 칸. 키가 아니어도 반드시 적는다. `후보` 는 쪼갬이 달라 확인 필요 | 사람이 판단(code_links.py) |
+| `"코드 M03 …"` | **마스터·공통코드 칸**: 우리 코드 값을 담는 칸. 키가 아니어도 반드시 적는다. `후보` 는 쪼갬이 달라 확인 필요, `키 참조` 는 마스터 표를 FK·값 참조로 가리키는 칸 | 사람이 판단(code_links.py) · 키 참조는 FK 에서 |
 
 ## 숫자
 
@@ -26,7 +26,7 @@
 | 모듈에 배정한 표 / 못 한 표 | 317 / 0 |
 | 표가 있는 모듈 / 분류표 중분류 | 53 / 158 |
 | FK · 값 참조(추정) · 레거시 관계 | 248 · 138 · 32 |
-| 마스터 표 · 마스터·공통코드 칸 · 쓰이는 코드 | 17 · 83 · 63 |
+| 마스터 표 · 마스터·공통코드 칸 · 쓰이는 코드 | 17 · 125 · 63 |
 | 02 문서 3절(스키마 사이 FK)과 대조 | 일치 |
 
 ## 1. 분류 지도 — 대분류 사이 연결
@@ -124,6 +124,24 @@ flowchart LR
 | **KM** 지식·콘텐츠 자산 | 6 | 2 | 1 | 3 | 4 |  |
 | **AI** 데이터·AI | 6 | 1 | 20 | 0 | 12 |  |
 | **SY** 시스템·기준정보 | 9 | 7 | 40 | 8 | 18 | 131 |
+
+### 대분류별 마스터·공통코드
+
+그 대분류의 표가 담거나 가리키는 우리 코드. ★ 원장 = 그 코드의 마스터 표가 이 대분류에 있음, 값 = 코드 값을 칸에 담음, 키 참조 = 마스터 표를 FK·값 참조로 가리킴, 후보 = 쪼갬이 달라 확인 필요. 코드별 칸은 4절.
+
+| 대분류 | ★ 원장 | 값 | 키 참조 | 후보 |
+|---|---|---|---|---|
+| **MG** 경영관리 | 법인 `M01` | — | — | — |
+| **FI** 재무회계 | 계정과목 `M08`, 지출수단 `M12` | 은행 코드 `BANK_CODE`, 지출 증빙 종류 `PROOF_TYPE` | 법인 `M01` | 신청 상태 `REQUEST_STATUS` |
+| **HR** 인사노무 | 근태·휴가 `C12`, 사업장 `M02`, 조직·직무·직책 `M03` | 고용·지급 구분 `C10`, 월 마감 상태 `CLOSE_STATUS`, 가족 관계 `FAMILY_RELATION`, 사업장 날 구분 · 공휴일 여부 `HOLIDAY_YN`, 연장·휴일근로 구분 `OVERTIME_TYPE`, 신청 상태 `REQUEST_STATUS` | 법인 `M01` | 지역·권역 `C05`, 재직 상태 `C11`, 사람 `M04`, 연장근로 사후 확인 `OVERTIME_CHECK`, 퇴사 사유 `RESIGN_REASON`, 시·도 `SIDO`, 개관 여부 `SITE_OPEN_TYPE`, 강사 상태 `TEACHER_STATUS` |
+| **CR** 고객·대외협력 | 상담 유형 `CONSULT_TYPE`, 기관 `M06` | 시·도 `SIDO` | — | 기관 유형 `C04`, 교육 대상 `C06`, 상담 결과 `CONSULT_RESULT`, 발신 채널 `SEND_CHANNEL` |
+| **PJ** 사업관리 | — | 수행건 단계 `C03`, 사업·수행건 `M05`, 매출 계약 `M09`, 영업 단계 `SALES_STAGE` | 사업장 `M02` | 지역·권역 `C05`, 문서 종류 `C14`, 기관 `M06` |
+| **ED** 교육운영 | — | 수업 배정 상태 `ASSIGN_STATUS`, 교육 대상 `C06`, 교육 방식·운영 형태 `C07`, 강사 역할·자격 `C09`, 수업 편성 상태 `CLASS_PLAN_STATUS`, 수업 실행 상태 `CLASS_STATUS`, 기관 `M06` | — | 지역·권역 `C05`, 수업 신청 처리 상태 `CLASS_REQUEST_STATUS`, 가족 관계 `FAMILY_RELATION`, 성별 `GENDER`, 보조사업 비목 `GRANT_EXPENSE_ITEM`, 노무비 구분 `LABOR_COST_TYPE`, 학습자 출결 `LEARNER_ATTENDANCE`, 교육 프로그램 `M10`, 시·도 `SIDO` |
+| **TP** 강사·인력풀 | — | 은행 코드 `BANK_CODE`, 강사 역할·자격 `C09`, 강사 제출서류 검수 `DOC_CHECK_RESULT`, 교육 프로그램 `M10`, 강사 상태 `TEACHER_STATUS` | 기관 `M06` | 기관 유형 `C04`, 정보 등급·보호 속성 `C15`, 사업·수행건 `M05` |
+| **CX** CX·시설운영 | — | 성별 `GENDER` | — | 사업장 `M02` |
+| **DV** 개발·제작 | — | — | — | 성별 `GENDER` |
+| **GW** 전자결재·협업 | — | 결재 상태 `C13`, 문서 종류 `C14`, 서류 보존 기간 `RETENTION_PERIOD`, 발신 채널 `SEND_CHANNEL` | 법인 `M01`, 사업장 `M02`, 조직·직무·직책 `M03` | AI 요청 상태 `AI_REQUEST_STATUS` |
+| **SY** 시스템·기준정보 | 휴직 종류 `ABSENCE_TYPE`, ERP 근태 대상 `ATTEND_SCOPE`, 은행 코드 `BANK_CODE`, 고용·지급 구분 `C10`, 재직 상태 `C11`, 근태·휴가 `C12`, 결재 상태 `C13`, 근태 검증 등급 `CHECK_SEVERITY`, 월 마감 상태 `CLOSE_STATUS`, 보상 방식 `COMPENSATION_TYPE`, 겸직 여부 `DUAL_JOB`, 사업장 날 구분 · 공휴일 여부 `HOLIDAY_YN`, 인사 발령·변동 종류 `HR_CHANGE_TYPE`, 4대보험 적용 판정 `INSURANCE_COVERAGE`, 사업장 `M02`, 조직·직무·직책 `M03`, 사람 `M04`, 연장근로 사후 확인 `OVERTIME_CHECK`, 연장·휴일근로 구분 `OVERTIME_TYPE`, 급여 기준 항목 `PAY_ITEM`, 퇴사 사유 `RESIGN_REASON`, 개관 여부 `SITE_OPEN_TYPE`, 근무 사유 `WORK_REASON`, 화폐박물관 근무조 `WORK_SHIFT`, 역할·권한 범위 `X04` | 로그인 계정 상태 `ACCOUNT_STATUS`, 전자서명 상태 `ESIGN_STATUS`, 시·도 `SIDO` | — | 교육 대상 `C06`, 포털 사용자 상태 `PORTAL_USER_STATUS` |
 
 ## 2. 모듈별 표 배정
 
@@ -414,35 +432,36 @@ erDiagram
   }
   FI_01__fin__FNJ_FIN_purpose {
     varchar purpose_code PK "코드 M08 계정과목 후보"
-    varchar account_code FK
+    varchar account_code FK "코드 M08 계정과목 키 참조"
   }
   FI_05__fin__FNJ_FIN_card_issuer {
     varchar issuer_code PK "★마스터 키 M12 지출수단"
   }
   FI_05__fin__FNJ_FIN_card_txn {
     int txn_id PK
+    varchar issuer_code "코드 M12 지출수단"
     int batch_id FK
     int method_id FK
     int cancel_of_txn_id FK
   }
   FI_05__fin__FNJ_FIN_expense_bundle {
     int bundle_id PK
+    varchar account_code FK "코드 M08 계정과목 키 참조"
     varchar evidence_type "코드 PROOF_TYPE 지출 증빙 종류"
     int method_id FK
     varchar purpose_code FK
-    varchar account_code FK
     varchar engagement_slug "값→registry.FNJ_REG_engagement"
     int used_by_person_id "값→iam.FNJ_IAM_person"
     int created_by_person_id "값→iam.FNJ_IAM_person"
   }
   FI_05__fin__FNJ_FIN_expense_item {
     int item_id PK
+    varchar account_code FK "코드 M08 계정과목 키 참조"
     varchar evidence_type "코드 PROOF_TYPE 지출 증빙 종류"
     int method_id FK
     char period_ym FK
     int txn_id FK
     varchar purpose_code FK
-    varchar account_code FK
     varchar engagement_slug "값→registry.FNJ_REG_engagement"
     int doc_id FK
     int created_by_person_id "값→iam.FNJ_IAM_person"
@@ -451,6 +470,7 @@ erDiagram
   }
   FI_05__fin__FNJ_FIN_import_batch {
     int batch_id PK
+    varchar issuer_code "코드 M12 지출수단"
     int uploaded_by_person_id "값→iam.FNJ_IAM_person"
   }
   FI_05__fin__FNJ_FIN_job_run {
@@ -481,9 +501,9 @@ erDiagram
   FI_05__fin__FNJ_FIN_payment_method {
     int method_id PK
     varchar kind "코드 M12 지출수단"
+    int legal_entity_id FK "코드 M01 법인 키 참조"
+    varchar issuer_code FK "코드 M12 지출수단 키 참조"
     varchar card_kind "코드 M12 지출수단"
-    int legal_entity_id FK
-    varchar issuer_code FK
     varchar engagement_slug "값→registry.FNJ_REG_engagement"
     int owner_person_id "값→iam.FNJ_IAM_person"
     int created_by_person_id "값→iam.FNJ_IAM_person"
@@ -612,10 +632,10 @@ erDiagram
   }
   HR_01__org__FNJ_ORG_assignment {
     int assignment_id PK
+    int org_unit_id FK "코드 M03 조직·직무·직책 키 참조"
     varchar position_code "코드 M03 조직·직무·직책"
     varchar reason "코드 RESIGN_REASON 퇴사 사유 후보"
     int employment_id FK
-    int org_unit_id FK
     int created_by_person_id "값→iam.FNJ_IAM_person"
   }
   HR_01__org__FNJ_ORG_job_code {
@@ -626,19 +646,19 @@ erDiagram
   HR_01__org__FNJ_ORG_site {
     varchar code "★마스터 키 M02 사업장"
     int site_id PK
+    int legal_entity_id FK "코드 M01 법인 키 참조"
     varchar kind "코드 M02 사업장"
-    int legal_entity_id FK
   }
   HR_01__org__FNJ_ORG_unit {
     varchar code "★마스터 키 M03 조직·직무·직책"
     int org_unit_id PK
+    int site_id FK "코드 M02 사업장 키 참조"
     varchar kind "코드 M03 조직·직무·직책"
-    int site_id FK
     int parent_id FK
   }
   HR_01__org__FNJ_ORG_unit_change {
     int org_unit_change_id PK
-    int org_unit_id FK
+    int org_unit_id FK "코드 M03 조직·직무·직책 키 참조"
     int actor_person_id "값→iam.FNJ_IAM_person"
   }
   HR_02__hr__FNJ_HR_emergency_contact {
@@ -657,10 +677,10 @@ erDiagram
   }
   HR_02__org__FNJ_ORG_employment {
     int employment_id PK
+    int legal_entity_id FK "코드 M01 법인 키 참조"
     varchar employment_type "코드 C10 고용·지급 구분"
     varchar grade_code "코드 M03 조직·직무·직책"
     int person_id "값→iam.FNJ_IAM_person"
-    int legal_entity_id FK
   }
   HR_02__org__FNJ_ORG_employment_change {
     int employment_change_id PK
@@ -687,8 +707,8 @@ erDiagram
   }
   HR_04__hr__FNJ_HR_month_close {
     int month_close_id PK
+    int site_id FK "코드 M02 사업장 키 참조"
     varchar state "코드 CLOSE_STATUS 월 마감 상태"
-    int site_id FK
     int confirmed_by_person_id "값→iam.FNJ_IAM_person"
   }
   HR_04__hr__FNJ_HR_month_close_item {
@@ -700,9 +720,9 @@ erDiagram
   }
   HR_04__hr__FNJ_HR_overtime {
     int overtime_id PK
+    int site_id FK "코드 M02 사업장 키 참조"
     varchar day_kind "코드 HOLIDAY_YN 사업장 날 구분 · 공휴일 여부, OVERTIME_TYPE 연장·휴일근로 구분"
     varchar status "코드 OVERTIME_CHECK 연장근로 사후 확인 후보, REQUEST_STATUS 신청 상태"
-    int site_id FK
     int subject_person_id "값→iam.FNJ_IAM_person"
     int subject_employment_id FK
     int pre_doc_id FK
@@ -831,12 +851,15 @@ erDiagram
   }
   CR_01__L_FNJ_institution {
     int id PK
+    varchar category "코드 C04 기관 유형 후보"
+    varchar school_level "코드 C06 교육 대상 후보"
+    varchar sido "코드 SIDO 시·도"
   }
   CR_02__eduops__FNJ_EDU_institution_contact {
     int id PK
   }
   CR_02__ins__FNJ_INS_school_master {
-    varchar code PK "★마스터 키 M06 기관 후보"
+    varchar code PK "★마스터 키 M06 기관"
     varchar office_code "코드 SIDO 시·도 후보"
     varchar level "코드 C04 기관 유형 후보"
   }
@@ -904,10 +927,11 @@ erDiagram
   }
   PJ_01__L_FNJ_project_info {
     int seq PK
+    varchar project_code "코드 M05 사업·수행건 후보"
   }
   PJ_01__org__FNJ_ORG_site_engagement {
     int site_engagement_id PK
-    int site_id FK
+    int site_id FK "코드 M02 사업장 키 참조"
     varchar engagement_slug "값→registry.FNJ_REG_engagement"
   }
   PJ_01__registry__FNJ_REG_contribution {
@@ -919,6 +943,7 @@ erDiagram
     enum kind "코드 M09 매출 계약"
     varchar stage "코드 C03 수행건 단계, SALES_STAGE 영업 단계"
     enum outcome "코드 M09 매출 계약 후보, SALES_STAGE 영업 단계"
+    varchar region "코드 C05 지역·권역 후보"
     varchar business_id FK
     varchar client_id FK
   }
@@ -995,6 +1020,7 @@ erDiagram
   }
   ED_02__L_temp_gh2026_class {
     increment id PK
+    varchar school_grade "코드 C06 교육 대상 후보"
   }
   ED_02__L_temp_gh2026_teacher {
     increment id PK
@@ -1030,6 +1056,7 @@ erDiagram
     varchar main_delivery_mode "코드 C07 교육 방식·운영 형태"
     varchar assist_delivery_mode "코드 C07 교육 방식·운영 형태"
     varchar school_level "코드 C06 교육 대상"
+    varchar region "코드 C05 지역·권역 후보"
     varchar grade "코드 C06 교육 대상"
     varchar class_mode "코드 C07 교육 방식·운영 형태"
     int project_id FK
@@ -1061,15 +1088,20 @@ erDiagram
   }
   ED_03__L_24DB_board_zone_log {
     col seq PK
+    varchar gender "코드 GENDER 성별 후보"
+    varchar sido "코드 SIDO 시·도 후보"
   }
   ED_03__L_25DB_board_zone {
     col seq PK
   }
   ED_03__L_25DB_board_zone_log {
     col seq PK
+    varchar gender "코드 GENDER 성별 후보"
+    varchar sido "코드 SIDO 시·도 후보"
   }
   ED_03__L_FNJ_class {
     int id PK
+    varchar school_grade "코드 C06 교육 대상 후보"
   }
   ED_04__eduops__FNJ_EDU_staff {
     int person_id PK, FK
@@ -1077,6 +1109,7 @@ erDiagram
   }
   ED_04__L_FNJ_teacher_assignment {
     int id PK
+    varchar school_grade "코드 C06 교육 대상 후보"
   }
   ED_04__staffing__FNJ_STF_application {
     int application_id PK
@@ -1131,6 +1164,7 @@ erDiagram
   }
   ED_05__L_FNJ_camp_guardian {
     increment id PK
+    varchar relation "코드 FAMILY_RELATION 가족 관계 후보"
   }
   ED_05__L_FNJ_camp_program_attendance {
     increment id PK
@@ -1328,6 +1362,7 @@ erDiagram
   }
   ED_13__edu__FNJ_EDU_account {
     int id PK
+    varchar school_code "코드 M06 기관"
     int cohort_id FK
   }
   ED_13__edu__FNJ_EDU_cohort {
@@ -1473,7 +1508,7 @@ erDiagram
     int person_id PK, FK
     enum kind "코드 C09 강사 역할·자격 후보"
     enum affiliation_type "코드 C04 기관 유형 후보"
-    varchar school_code FK
+    varchar school_code FK "코드 M06 기관 키 참조"
     int agency_id FK
     int updated_by_person_id "값→iam.FNJ_IAM_person"
   }
@@ -1543,6 +1578,8 @@ erDiagram
   }
   TP_04__L_FNJ_teacher_project {
     int seq PK
+    varchar project_code "코드 M05 사업·수행건 후보"
+    varchar teacher_state "코드 TEACHER_STATUS 강사 상태 후보"
   }
   TP_05__L_24DB_board_tc {
     _ no_key
@@ -1790,15 +1827,15 @@ erDiagram
   GW_01__wf__FNJ_WF_doc {
     int doc_id PK
     varchar doc_type "코드 C14 문서 종류"
+    int site_id FK "코드 M02 사업장 키 참조"
+    int legal_entity_id FK "코드 M01 법인 키 참조"
+    int org_unit_id FK "코드 M03 조직·직무·직책 키 참조"
     varchar status "코드 C13 결재 상태"
     varchar retention_class "코드 RETENTION_PERIOD 서류 보존 기간"
-    int site_id FK
-    int legal_entity_id FK
     int author_person_id "값→iam.FNJ_IAM_person"
     int subject_person_id "값→iam.FNJ_IAM_person"
     int subject_employment_id FK
     int attribution_assignment_id FK
-    int org_unit_id FK
     varchar engagement_slug "값→registry.FNJ_REG_engagement"
   }
   GW_01__wf__FNJ_WF_doc_print {
@@ -1942,7 +1979,7 @@ erDiagram
     bigint device_id FK
   }
   GW_07__ntf__FNJ_NTF_site_preference {
-    int site_id PK, FK
+    int site_id PK, FK "코드 M02 사업장 키 참조"
   }
   SY_02__iam__FNJ_IAM_person {
     _ outside
@@ -2325,13 +2362,13 @@ erDiagram
   SY_02__org__FNJ_ORG_role_grant {
     int role_grant_id PK
     varchar role "코드 X04 역할·권한 범위"
+    int site_id FK "코드 M02 사업장 키 참조"
     int person_id "값→iam.FNJ_IAM_person"
-    int site_id FK
     int granted_by_person_id "값→iam.FNJ_IAM_person"
   }
   SY_02__org__FNJ_ORG_unit_card_access {
     int unit_card_access_id PK
-    int org_unit_id FK
+    int org_unit_id FK "코드 M03 조직·직무·직책 키 참조"
     int granted_by_person_id "값→iam.FNJ_IAM_person"
     int revoked_by_person_id "값→iam.FNJ_IAM_person"
   }
@@ -2383,8 +2420,8 @@ erDiagram
   }
   SY_09__org__FNJ_ORG_external_key {
     int external_key_id PK
+    int target_id "코드 M03 조직·직무·직책 키 참조 · 값→org.FNJ_ORG_unit"
     varchar source_key "값→legacy.FNJ_TEAM_Department"
-    int target_id "값→org.FNJ_ORG_unit"
   }
   SY_09__staffing__FNJ_STF_import_link {
     int assignment_id PK, FK
@@ -2404,6 +2441,8 @@ erDiagram
   }
   SY_09__staffing__FNJ_STF_legacy_subject {
     int legacy_class_id PK
+    varchar school_grade "코드 C06 교육 대상 후보"
+    varchar sido "코드 SIDO 시·도"
     int last_changed_run_id FK
   }
   SY_09__staffing__FNJ_STF_subject_sync {
@@ -2526,9 +2565,9 @@ erDiagram
 | `ATTEND_SCOPE` | ERP 근태 대상 | ★ `mst.FNJ_MST_value.code` (SY-01) | — |
 | `BANK_CODE` | 은행 코드 | ★ `ins.FNJ_INS_bank_master.code` (SY-01) | `fin.FNJ_FIN_bank_change.bank_code` (FI-06)<br/>`ins.FNJ_INS_bank_account.bank_code` (TP-07) |
 | `C03` | 수행건 단계 | — | `registry.FNJ_REG_engagement.stage` (PJ-01) |
-| `C04` | 기관 유형 | — | `ins.FNJ_INS_instructor_profile.affiliation_type` (TP-01) 후보<br/>`ins.FNJ_INS_school_master.level` (CR-02) 후보 |
-| `C05` | 지역·권역 | — | `legacy.FNJ_teacher.desired_sido1` (HR-02) 후보 |
-| `C06` | 교육 대상 | — | `eduops.FNJ_EDU_class.school_level` (ED-03)<br/>`eduops.FNJ_EDU_class.grade` (ED-03)<br/>`eduops.FNJ_EDU_course.target_type` (ED-01) 후보 |
+| `C04` | 기관 유형 | — | `ins.FNJ_INS_instructor_profile.affiliation_type` (TP-01) 후보<br/>`ins.FNJ_INS_school_master.level` (CR-02) 후보<br/>`legacy.FNJ_institution.category` (CR-01) 후보 |
+| `C05` | 지역·권역 | — | `eduops.FNJ_EDU_class.region` (ED-03) 후보<br/>`legacy.FNJ_teacher.desired_sido1` (HR-02) 후보<br/>`registry.FNJ_REG_engagement.region` (PJ-01) 후보 |
+| `C06` | 교육 대상 | — | `eduops.FNJ_EDU_class.school_level` (ED-03)<br/>`eduops.FNJ_EDU_class.grade` (ED-03)<br/>`eduops.FNJ_EDU_course.target_type` (ED-01) 후보<br/>`legacy.FNJ_class.school_grade` (ED-03) 후보<br/>`legacy.FNJ_institution.school_level` (CR-01) 후보<br/>`legacy.FNJ_teacher_assignment.school_grade` (ED-04) 후보<br/>`legacy.temp_gh2026_class.school_grade` (ED-02) 후보<br/>`staffing.FNJ_STF_legacy_subject.school_grade` (SY-09) 후보 |
 | `C07` | 교육 방식·운영 형태 | — | `eduops.FNJ_EDU_class.module_type` (ED-03) 후보<br/>`eduops.FNJ_EDU_class.main_delivery_mode` (ED-03)<br/>`eduops.FNJ_EDU_class.assist_delivery_mode` (ED-03)<br/>`eduops.FNJ_EDU_class.class_mode` (ED-03) |
 | `C09` | 강사 역할·자격 | — | `ins.FNJ_INS_enrollment.role` (TP-04)<br/>`ins.FNJ_INS_instructor_profile.kind` (TP-01) 후보<br/>`staffing.FNJ_STF_role.assignee_kind` (ED-04) |
 | `C10` | 고용·지급 구분 | ★ `mst.FNJ_MST_value.code` (SY-01) | `legacy.FNJ_teacher.work_type_sub` (HR-02) 후보<br/>`org.FNJ_ORG_employment.employment_type` (HR-02) |
@@ -2548,24 +2587,24 @@ erDiagram
 | `DOC_CHECK_RESULT` | 강사 제출서류 검수 | — | `ins.FNJ_INS_compliance_record.status` (TP-03)<br/>`ins.FNJ_INS_doc_submission.status` (TP-03) |
 | `DUAL_JOB` | 겸직 여부 | ★ `mst.FNJ_MST_value.code` (SY-01) | — |
 | `ESIGN_STATUS` | 전자서명 상태 | — | `iam.FNJ_IAM_signature.status` (SY-02) |
-| `FAMILY_RELATION` | 가족 관계 | — | `hr.FNJ_HR_emergency_contact.relation` (HR-02) |
-| `GENDER` | 성별 | — | `kioskpass.FNJ_KP_ticket_detail.gender` (CX-03)<br/>`legacy.PS_odinol_user.gender` (DV-07) 후보 |
+| `FAMILY_RELATION` | 가족 관계 | — | `hr.FNJ_HR_emergency_contact.relation` (HR-02)<br/>`legacy.FNJ_camp_guardian.relation` (ED-05) 후보 |
+| `GENDER` | 성별 | — | `kioskpass.FNJ_KP_ticket_detail.gender` (CX-03)<br/>`legacy.24DB_board_zone_log.gender` (ED-03) 후보<br/>`legacy.25DB_board_zone_log.gender` (ED-03) 후보<br/>`legacy.PS_odinol_user.gender` (DV-07) 후보 |
 | `GRANT_EXPENSE_ITEM` | 보조사업 비목 | — | `eduops.FNJ_EDU_class_session.pay_category` (ED-03) 후보 |
 | `HOLIDAY_YN` | 사업장 날 구분 · 공휴일 여부 | ★ `mst.FNJ_MST_value.code` (SY-01) | `hr.FNJ_HR_holiday.kind` (HR-10)<br/>`hr.FNJ_HR_overtime.day_kind` (HR-04) |
 | `HR_CHANGE_TYPE` | 인사 발령·변동 종류 | ★ `mst.FNJ_MST_value.code` (SY-01) | — |
 | `INSURANCE_COVERAGE` | 4대보험 적용 판정 | ★ `mst.FNJ_MST_value.code` (SY-01) | — |
 | `LABOR_COST_TYPE` | 노무비 구분 | — | `eduops.FNJ_EDU_class_session.pay_category` (ED-03) 후보 |
 | `LEARNER_ATTENDANCE` | 학습자 출결 | — | `classroom.participant.status` (ED-06) 후보 |
-| `M01` | 법인 | ★ `org.FNJ_ORG_legal_entity.code` (MG-04) | — |
-| `M02` | 사업장 | ★ `mst.FNJ_MST_value.code` (SY-01)<br/>★ `org.FNJ_ORG_site.code` (HR-01) | `kioskpass.FNJ_KP_institution.institution_code` (CX-03) 후보<br/>`org.FNJ_ORG_site.kind` (HR-01) |
-| `M03` | 조직·직무·직책 | ★ `mst.FNJ_MST_value.code` (SY-01)<br/>★ `org.FNJ_ORG_job_code.code` (HR-01)<br/>★ `org.FNJ_ORG_unit.code` (HR-01) | `legacy.FNJ_teacher.department_position` (HR-02) 후보<br/>`org.FNJ_ORG_assignment.position_code` (HR-01)<br/>`org.FNJ_ORG_employment.grade_code` (HR-02)<br/>`org.FNJ_ORG_job_code.type` (HR-01)<br/>`org.FNJ_ORG_unit.kind` (HR-01) |
+| `M01` | 법인 | ★ `org.FNJ_ORG_legal_entity.code` (MG-04) | `fin.FNJ_FIN_payment_method.legal_entity_id` (FI-05) → 키 참조<br/>`org.FNJ_ORG_employment.legal_entity_id` (HR-02) → 키 참조<br/>`org.FNJ_ORG_site.legal_entity_id` (HR-01) → 키 참조<br/>`wf.FNJ_WF_doc.legal_entity_id` (GW-01) → 키 참조 |
+| `M02` | 사업장 | ★ `mst.FNJ_MST_value.code` (SY-01)<br/>★ `org.FNJ_ORG_site.code` (HR-01) | `hr.FNJ_HR_month_close.site_id` (HR-04) → 키 참조<br/>`hr.FNJ_HR_overtime.site_id` (HR-04) → 키 참조<br/>`kioskpass.FNJ_KP_institution.institution_code` (CX-03) 후보<br/>`ntf.FNJ_NTF_site_preference.site_id` (GW-07) → 키 참조<br/>`org.FNJ_ORG_role_grant.site_id` (SY-02) → 키 참조<br/>`org.FNJ_ORG_site.kind` (HR-01)<br/>`org.FNJ_ORG_site_engagement.site_id` (PJ-01) → 키 참조<br/>`org.FNJ_ORG_unit.site_id` (HR-01) → 키 참조<br/>`wf.FNJ_WF_doc.site_id` (GW-01) → 키 참조 |
+| `M03` | 조직·직무·직책 | ★ `mst.FNJ_MST_value.code` (SY-01)<br/>★ `org.FNJ_ORG_job_code.code` (HR-01)<br/>★ `org.FNJ_ORG_unit.code` (HR-01) | `legacy.FNJ_teacher.department_position` (HR-02) 후보<br/>`org.FNJ_ORG_assignment.org_unit_id` (HR-01) → 키 참조<br/>`org.FNJ_ORG_assignment.position_code` (HR-01)<br/>`org.FNJ_ORG_employment.grade_code` (HR-02)<br/>`org.FNJ_ORG_external_key.target_id` (SY-09) → 키 참조<br/>`org.FNJ_ORG_job_code.type` (HR-01)<br/>`org.FNJ_ORG_unit.kind` (HR-01)<br/>`org.FNJ_ORG_unit_card_access.org_unit_id` (SY-02) → 키 참조<br/>`org.FNJ_ORG_unit_change.org_unit_id` (HR-01) → 키 참조<br/>`wf.FNJ_WF_doc.org_unit_id` (GW-01) → 키 참조 |
 | `M04` | 사람 | ★ `mst.FNJ_MST_value.code` (SY-01)<br/>★ `iam.FNJ_IAM_person_type.code` (SY-02) | `iam.FNJ_IAM_person.type_code` (SY-02)<br/>`iam.FNJ_IAM_person.status` (SY-02)<br/>`legacy.FNJ_teacher.teacher_type` (HR-02) 후보 |
-| `M05` | 사업·수행건 | — | `eduops.FNJ_EDU_project.code` (PJ-01) 후보<br/>`registry.FNJ_REG_entity.kind` (PJ-01)<br/>`registry.FNJ_REG_entity.status` (PJ-01) |
-| `M06` | 기관 | ★ `ins.FNJ_INS_school_master.code` (CR-02) | `registry.FNJ_REG_entity.kind` (PJ-01) 후보 |
-| `M08` | 계정과목 | ★ `fin.FNJ_FIN_account.account_code` (FI-01) | `fin.FNJ_FIN_account.accounting_code` (FI-01)<br/>`fin.FNJ_FIN_purpose.purpose_code` (FI-01) 후보 |
+| `M05` | 사업·수행건 | — | `eduops.FNJ_EDU_project.code` (PJ-01) 후보<br/>`legacy.FNJ_project_info.project_code` (PJ-01) 후보<br/>`legacy.FNJ_teacher_project.project_code` (TP-04) 후보<br/>`registry.FNJ_REG_entity.kind` (PJ-01)<br/>`registry.FNJ_REG_entity.status` (PJ-01) |
+| `M06` | 기관 | ★ `ins.FNJ_INS_school_master.code` (CR-02) | `edu.FNJ_EDU_account.school_code` (ED-13)<br/>`ins.FNJ_INS_instructor_profile.school_code` (TP-01) → 키 참조<br/>`registry.FNJ_REG_entity.kind` (PJ-01) 후보 |
+| `M08` | 계정과목 | ★ `fin.FNJ_FIN_account.account_code` (FI-01) | `fin.FNJ_FIN_account.accounting_code` (FI-01)<br/>`fin.FNJ_FIN_expense_bundle.account_code` (FI-05) → 키 참조<br/>`fin.FNJ_FIN_expense_item.account_code` (FI-05) → 키 참조<br/>`fin.FNJ_FIN_purpose.purpose_code` (FI-01) 후보<br/>`fin.FNJ_FIN_purpose.account_code` (FI-01) → 키 참조 |
 | `M09` | 매출 계약 | — | `registry.FNJ_REG_engagement.kind` (PJ-01)<br/>`registry.FNJ_REG_engagement.outcome` (PJ-01) 후보 |
 | `M10` | 교육 프로그램 | — | `eduops.FNJ_EDU_course.target_type` (ED-01) 후보<br/>`ins.FNJ_INS_program.state` (TP-02) |
-| `M12` | 지출수단 | ★ `fin.FNJ_FIN_card_issuer.issuer_code` (FI-05) | `fin.FNJ_FIN_payment_method.kind` (FI-05)<br/>`fin.FNJ_FIN_payment_method.card_kind` (FI-05) |
+| `M12` | 지출수단 | ★ `fin.FNJ_FIN_card_issuer.issuer_code` (FI-05) | `fin.FNJ_FIN_card_txn.issuer_code` (FI-05)<br/>`fin.FNJ_FIN_import_batch.issuer_code` (FI-05)<br/>`fin.FNJ_FIN_payment_method.kind` (FI-05)<br/>`fin.FNJ_FIN_payment_method.issuer_code` (FI-05) → 키 참조<br/>`fin.FNJ_FIN_payment_method.card_kind` (FI-05) |
 | `OVERTIME_CHECK` | 연장근로 사후 확인 | ★ `mst.FNJ_MST_value.code` (SY-01) | `hr.FNJ_HR_overtime.status` (HR-04) 후보 |
 | `OVERTIME_TYPE` | 연장·휴일근로 구분 | ★ `mst.FNJ_MST_value.code` (SY-01) | `hr.FNJ_HR_overtime.day_kind` (HR-04) |
 | `PAY_ITEM` | 급여 기준 항목 | ★ `mst.FNJ_MST_value.code` (SY-01) | — |
@@ -2576,9 +2615,9 @@ erDiagram
 | `RETENTION_PERIOD` | 서류 보존 기간 | — | `wf.FNJ_WF_doc.retention_class` (GW-01) |
 | `SALES_STAGE` | 영업 단계 | — | `registry.FNJ_REG_engagement.stage` (PJ-01)<br/>`registry.FNJ_REG_engagement.outcome` (PJ-01) |
 | `SEND_CHANNEL` | 발신 채널 | — | `legacy.FNJ_MSG_Send.message_type` (CR-06) 후보<br/>`ntf.FNJ_NTF_delivery.channel` (GW-07)<br/>`ntf.FNJ_NTF_message.channel` (GW-07)<br/>`wf.FNJ_WF_notification.channel` (GW-01) |
-| `SIDO` | 시·도 | — | `ins.FNJ_INS_school_master.office_code` (CR-02) 후보<br/>`legacy.FNJ_teacher.desired_sido1` (HR-02) 후보 |
+| `SIDO` | 시·도 | — | `ins.FNJ_INS_school_master.office_code` (CR-02) 후보<br/>`legacy.24DB_board_zone_log.sido` (ED-03) 후보<br/>`legacy.25DB_board_zone_log.sido` (ED-03) 후보<br/>`legacy.FNJ_institution.sido` (CR-01)<br/>`legacy.FNJ_teacher.desired_sido1` (HR-02) 후보<br/>`staffing.FNJ_STF_legacy_subject.sido` (SY-09) |
 | `SITE_OPEN_TYPE` | 개관 여부 | ★ `mst.FNJ_MST_value.code` (SY-01) | `hr.FNJ_HR_holiday.kind` (HR-10) 후보 |
-| `TEACHER_STATUS` | 강사 상태 | — | `ins.FNJ_INS_enrollment.state` (TP-04)<br/>`legacy.FNJ_teacher.teacher_state` (HR-02) 후보 |
+| `TEACHER_STATUS` | 강사 상태 | — | `ins.FNJ_INS_enrollment.state` (TP-04)<br/>`legacy.FNJ_teacher.teacher_state` (HR-02) 후보<br/>`legacy.FNJ_teacher_project.teacher_state` (TP-04) 후보 |
 | `WORK_REASON` | 근무 사유 | ★ `mst.FNJ_MST_value.code` (SY-01) | — |
 | `WORK_SHIFT` | 화폐박물관 근무조 | ★ `mst.FNJ_MST_value.code` (SY-01) | — |
 | `X04` | 역할·권한 범위 | ★ `mst.FNJ_MST_value.code` (SY-01) | `iam.FNJ_IAM_role_grant.scope_type` (SY-02)<br/>`iam.FNJ_IAM_role_grant.role` (SY-02)<br/>`org.FNJ_ORG_role_grant.role` (SY-02) |
@@ -2653,8 +2692,8 @@ erDiagram
   }
   SY_09__org__FNJ_ORG_external_key {
     int external_key_id PK
-    varchar source_key
     int target_id
+    varchar source_key
   }
   HR_01__org__FNJ_ORG_unit {
     int org_unit_id PK

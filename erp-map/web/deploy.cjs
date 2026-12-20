@@ -3,6 +3,7 @@
 //   --only=timekeeping : 근태·급여 목업과 이력 저장 API를 올림(먼저 python scripts/build_timekeeping.py). 처음 열 때 ERP_TK_REVIEW 표가 생김
 //   --only=timekeeping-page : 근태·급여 목업의 본문만 올림
 //   --only=match : 코드 반영 분포도(match.php·_lib/match.html)만 올림(먼저 python scripts/build_match.py, 현행화는 scripts/refresh_match.py)
+//   --only=erd   : 전체 시스템 ERD(erd.php·_lib/erd.html)만 올림(먼저 python scripts/build_erd.py)
 //   계정 정보 파일 형식: "* host : …", "* id : …", "* password : …" 세 줄 (Git에 올리지 않는 곳에 둠)
 // 하는 일: _lib/config.php가 없으면 만듦(DB = cafe24 기본값: localhost, DB 이름·아이디 = FTP 아이디, 비밀번호 = FTP 비밀번호)
 //          → 화면(app.html)을 로컬 서버와 같은 내용으로 만듦 → seed.json·version.txt·시각화 사본(viz.html)과 함께 FTP로 올림
@@ -11,7 +12,7 @@ const fs=require('fs'),path=require('path'),os=require('os'),crypto=require('cry
 const {page}=require('../build.cjs');
 const here=__dirname,root=path.join(here,'..');
 const args=process.argv.slice(2),only=(args.find(a=>a.startsWith('--only='))||'').slice(7),[credFile,remoteArg]=args.filter(a=>!a.startsWith('--'));
-if(only&&!['timekeeping','timekeeping-page','match'].includes(only)){console.error('--only에는 timekeeping, timekeeping-page, match 중 하나를 씁니다.');process.exit(1)}
+if(only&&!['timekeeping','timekeeping-page','match','erd'].includes(only)){console.error('--only에는 timekeeping, timekeeping-page, match, erd 중 하나를 씁니다.');process.exit(1)}
 const remote=(remoteArg||'erp_map').replace(/^\/+|\/+$/g,'');
 if(!credFile){console.error('사용법: node erp-map/web/deploy.cjs <계정 정보 파일> [원격 폴더]');process.exit(1)}
 const cred={};
@@ -45,8 +46,9 @@ const tkFiles=fs.existsSync(tk)?[[tk,'_lib/timekeeping.html'],['timekeeping.php'
 const dict=[['_lib/dict.php'],[path.join(root,'..','master-code','common_code.json'),'_lib/common_code.json']];   // 공통코드(Dictionary) — store.php가 읽으므로 먼저 올림
 const tkApi=[...dict,['_lib/store.php'],['api.php']];   // 데이터 차이 이력 저장(ERP_TK_REVIEW)
 const matchFiles=[['match.php'],[path.join(root,'..','docs','시스템현황','match.html'),'_lib/match.html']];   // 코드 반영 분포도
+const erdFiles=[['erd.php'],[path.join(root,'..','docs','시스템현황','erd.html'),'_lib/erd.html']];   // 전체 시스템 ERD
 if(only&&only.startsWith('timekeeping')&&!tkFiles.length){console.error('timekeeping/timekeeping.html이 없습니다. python scripts/build_timekeeping.py를 먼저 돌리세요.');process.exit(1)}
-const files=only==='match'?matchFiles:only==='timekeeping-page'?tkFiles.slice(0,1):only?[...tkApi,...tkFiles]:[
+const files=only==='match'?matchFiles:only==='erd'?erdFiles:only==='timekeeping-page'?tkFiles.slice(0,1):only?[...tkApi,...tkFiles]:[
  ...dict,
  ['.htaccess'],['index.php'],['api.php'],['viz.php'],
  ['_lib/.htaccess'],['_lib/boot.php'],['_lib/model.php'],['_lib/store.php'],['_lib/config.php'],
@@ -54,6 +56,7 @@ const files=only==='match'?matchFiles:only==='timekeeping-page'?tkFiles.slice(0,
  [{text:page('local')},'_lib/app.html'],
  [path.join(root,'..','viz','index_단독.html'),'_lib/viz.html'],   // 시각화 탭(먼저 python scripts/build_viz.py)
  ...matchFiles,   // 코드 반영 분포도(먼저 python scripts/build_match.py)
+ ...erdFiles,     // 전체 시스템 ERD(먼저 python scripts/build_erd.py)
  ...tkFiles,
 ];
 const stage=fs.mkdtempSync(path.join(os.tmpdir(),'erp-map-web-'));

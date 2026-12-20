@@ -91,6 +91,20 @@ L = [
  ('CONSULT_TYPE', 'consult.CST_program.code', 2, '상담 유형'), ('CONSULT_TYPE', 'consult.CST_session.program_code', 2, ''),
  ('CONSULT_RESULT', 'consult.CST_session.status', 3, ''),
  ('ACCOUNT_STATUS', 'iam.IAM_account.status', 2, 'account_status enum'),
+ # 2026-12-20 ERD 검토로 더함: 이름·뜻으로 분명히 우리 코드를 담는데 빠졌던 칸
+ ('M12', 'fin.FIN_card_txn.issuer_code', 2, '카드 거래의 카드사'), ('M12', 'fin.FIN_import_batch.issuer_code', 2, '카드 내역 올린 카드사'),
+ ('M06', 'edu.EDU_account.school_code', 2, '학교 계정의 학교'),
+ ('C05', 'registry.REG_engagement.region', 3, '수행건 지역'), ('C05', 'eduops.EDU_class.region', 3, '수업 지역'),
+ ('C04', 'legacy.FNJ_institution.category', 3, '레거시 기관 구분'),
+ ('C06', 'legacy.FNJ_institution.school_level', 3, '레거시 기관 학교급'),
+ ('C06', 'legacy.FNJ_class.school_grade', 3, '레거시 수업 학교급'), ('C06', 'legacy.FNJ_teacher_assignment.school_grade', 3, ''),
+ ('C06', 'legacy.temp_gh2026_class.school_grade', 3, ''), ('C06', 'staffing.STF_legacy_subject.school_grade', 3, '레거시 이관 학교급'),
+ ('SIDO', 'legacy.FNJ_institution.sido', 2, '레거시 기관 시·도'), ('SIDO', 'staffing.STF_legacy_subject.sido', 2, ''),
+ ('SIDO', 'legacy.24DB_board_zone_log.sido', 3, ''), ('SIDO', 'legacy.25DB_board_zone_log.sido', 3, ''),
+ ('GENDER', 'legacy.24DB_board_zone_log.gender', 3, ''), ('GENDER', 'legacy.25DB_board_zone_log.gender', 3, ''),
+ ('FAMILY_RELATION', 'legacy.FNJ_camp_guardian.relation', 3, '캠프 보호자 관계'),
+ ('TEACHER_STATUS', 'legacy.FNJ_teacher_project.teacher_state', 3, '사업별 강사 상태'),
+ ('M05', 'legacy.FNJ_project_info.project_code', 3, '레거시 사업 코드'), ('M05', 'legacy.FNJ_teacher_project.project_code', 3, ''),
 ]
 
 # 마스터 키: 그 표가 우리 마스터·공통코드의 원장(사전)이고, 이 칸이 코드 값을 담는 키다.

@@ -105,7 +105,10 @@ async function req(url,body,cookie='',status=200){
  // 코드 반영 분포도(/match): 로그인 없으면 401, 조회자도 열림
  assert.equal((await fetch(base+'match')).status,401);
  {const r=await fetch(base+'match',{headers:{Cookie:v}});assert.equal(r.status,200);assert.match(await r.text(),/운영 시스템 매칭/)}
- console.log('PASS: code match page needs login, viewer can open');
+ // 전체 시스템 ERD(/erd)도 로그인 필요, 조회자도 열림
+ assert.equal((await fetch(base+'erd')).status,401);
+ {const r=await fetch(base+'erd',{headers:{Cookie:v}});assert.equal(r.status,200);assert.match(await r.text(),/전체 시스템 ERD/)}
+ console.log('PASS: code match and ERD pages needs login, viewer can open');
  // 현행화 요청: 조회자도 남김, 대기 중이면 하나만, 사내 PC는 동기화 키로 받아 완료 처리
  await req('matchreq',{},'',401);
  let R=(await req('matchreq',{},v)).requests;assert.equal(R.length,1);assert.equal(R[0].status,'대기');
