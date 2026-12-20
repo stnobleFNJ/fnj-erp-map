@@ -8,6 +8,8 @@
   docs/시스템현황/03-schema-legacy.md 레거시 TypeORM 엔티티(코드 기준)
   data/01_대분류.csv · 02_중분류.csv  분류표 v7.x 에서 뽑은 것
   docs/시스템현황/erd-분류배정.csv     표 → 중분류 배정(사람이 고침)
+  scripts/code_links.py               마스터·공통코드 ↔ 칸 대응표(build_match.py 와 같이 씀)
+                                      코드 칸은 카드에 늘 보이고, 마스터 키(코드 원장 표의 키)는 강조한다
 결과
   docs/시스템현황/06-erd.md   (Mermaid)
   docs/시스템현황/erd.html    (단독 화면, scripts/erd_template.html)
@@ -22,6 +24,8 @@ python scripts/build_erd.py
 import csv, fnmatch, json, os, re, sys, time
 from collections import Counter, defaultdict
 
+from code_links import L as CODE_LINKS, MASTER_KEYS, MST_KEY, MST_MAP
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOC = os.path.join(ROOT, 'docs', '시스템현황')
 PG_MD = os.path.join(DOC, '02-schema-pg.md')
@@ -32,6 +36,7 @@ MINOR_CSV = os.path.join(ROOT, 'data', '02_중분류.csv')
 OUT = os.path.join(DOC, '06-erd.md')
 HTML_OUT = os.path.join(DOC, 'erd.html')
 TEMPLATE = os.path.join(ROOT, 'scripts', 'erd_template.html')
+CODE_JSON = os.path.join(ROOT, 'master-code', 'common_code.json')
 
 LEGACY = 'legacy'
 TEACHER = 'legacy.FNJ_teacher'
@@ -215,6 +220,30 @@ def load_map():
     return rules
 
 
+def load_code_names():
+    with open(CODE_JSON, encoding='utf-8') as f:
+        cc = json.load(f)
+    names = {}
+    for r in cc['reserved']:
+        names.setdefault(r['no'], r['name'])
+    for g in cc['groups']:
+        names[g['code']] = g['name']
+    names['MST'] = '마스터 코드 거울(mst)'
+    return names
+
+
+def resolve_col(ref, T):
+    """'스키마.표.칸' → (표 id, 칸). 표 이름은 FNJ_ 접두어·끝부분만 적어도 된다(그 스키마에서 하나일 때)"""
+    sch, tbl, col = ref.split('.')
+    for pred in (lambda t: t['t'] == tbl, lambda t: t['t'] == 'FNJ_' + tbl, lambda t: t['t'].endswith('_' + tbl)):
+        c = [tid for tid, t in T.items() if t['s'] == sch and pred(t)]
+        if len(c) == 1:
+            return (c[0], col) if col in dict(T[c[0]]['cols']) else None
+        if c:
+            return None
+    return None
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     pg, sec3, groups, sdesc, meta = parse_pg(read(PG_MD))
@@ -276,7 +305,43 @@ def main():
     for tid, t in T.items():
         fkc = {c for x in E if x['f'] == tid and x['k'] == 'fk' for c in x['l'].split(',')}
         rfc = {x['l'] for x in E if x['f'] == tid and x['k'] == 'ref'}
-        t['colsx'] = [[c, ty, int(c in t['pk']), int(c in fkc), int(c in rfc)] for c, ty in t['cols']]
+        t['colsx'] = [[c, ty, int(c in t['pk']), int(c in fkc), int(c in rfc), [], 0] for c, ty in t['cols']]
+
+    # 마스터·공통코드 칸 (scripts/code_links.py) — 카드에 반드시 보이고 코드 번호를 단다
+    code_names = load_code_names()
+    code_miss = []
+    def colref(ref):
+        hit = resolve_col(ref, T)
+        if not hit:
+            code_miss.append(ref)
+            return None
+        tid, col = hit
+        return next(c for c in T[tid]['colsx'] if c[0] == col), tid
+    for cid, ref, lv, note in CODE_LINKS:
+        r = colref(ref)
+        if r and not any(x[0] == cid for x in r[0][5]):
+            r[0][5].append([cid, lv])
+    for tid in T:
+        T[tid]['mk'] = []
+    for cid, ref in MASTER_KEYS:
+        r = colref(ref)
+        if r:
+            r[0][6] = 1
+            if not any(x[0] == cid for x in r[0][5]):
+                r[0][5].insert(0, [cid, 1])
+            if cid not in T[r[1]]['mk']:
+                T[r[1]]['mk'].append(cid)
+    mst_codes = sorted({c for v in MST_MAP.values() for c in v})
+    r = colref(MST_KEY)
+    if r:
+        r[0][6] = 1
+        T[r[1]]['mk'].append('MST')
+    for tid, t in T.items():
+        if t['s'] == 'mst' and 'MST' not in t['mk']:
+            t['mk'].append('MST')
+    for t in T.values():
+        t['colsx'].sort(key=lambda c: (-c[6], -c[2], not c[5]))   # 마스터 키 → PK → 코드 칸 → 나머지(원래 순서)
+    code_used = sorted({x[0] for t in T.values() for c in t['colsx'] for x in c[5]} | set(mst_codes))
 
     # 배정
     unassigned = []
@@ -327,12 +392,17 @@ def main():
                    'fk': fk_all, 'ref': sum(1 for x in E if x['k'] == 'ref'),
                    'orm': sum(1 for x in E if x['k'] == 'orm'),
                    'assigned': sum(1 for t in T.values() if t['m']), 'unassigned': len(unassigned),
-                   'mods': len(mods), 'mods_used': len(by_mod), 'sec3_ok': int(not mism)},
+                   'mods': len(mods), 'mods_used': len(by_mod), 'sec3_ok': int(not mism),
+                   'master_tables': sum(1 for t in T.values() if t['mk']),
+                   'code_cols': sum(1 for t in T.values() for c in t['colsx'] if c[5] and not c[6]),
+                   'codes_used': len(code_used)},
+        'codes': {k: code_names.get(k, k) for k in code_used + ['MST']},
+        'mst_codes': mst_codes,
         'majors': majors, 'mods': mods,
         'schemas': [{'s': s, 'g': groups.get(s, ''), 'desc': sdesc.get(s, ''),
                      'n': sum(1 for t in T.values() if t['s'] == s)} for s in sorted({t['s'] for t in T.values()} - {LEGACY})],
         'tables': [{'id': t['id'], 's': t['s'], 't': t['t'], 'rows': t['rows'], 'm': t['m'], 'why': t['why'],
-                    'cols': t['colsx'], **({'cls': t['cls'], 'mod': t['mod'], 'conn': t['conn'], 'named': t['named'],
+                    'cols': t['colsx'], 'mk': t['mk'], **({'cls': t['cls'], 'mod': t['mod'], 'conn': t['conn'], 'named': t['named'],
                                             'hinted': t['hinted']} if t['s'] == LEGACY else {})}
                    for t in sorted(T.values(), key=lambda x: ((x['m'] or 'ZZ'), x['s'] == LEGACY, x['id']))],
         'edges': E,
@@ -351,6 +421,9 @@ def main():
         nm = ('L_' if t['s'] == LEGACY else t['s'] + '__') + t['t']
         return re.sub(r'[^A-Za-z0-9_]', '_', f'{code}__{nm}')
 
+    def cstr(codes):
+        return ', '.join(f'{c} {code_names.get(c, c)}' + (' 후보' if lv == 3 else '') for c, lv in codes).replace('"', "'")
+
     def label(tid):
         t = T[tid]
         return f'레거시 `{t["t"]}`' if t['s'] == LEGACY else f'`{tid}`'
@@ -368,7 +441,9 @@ def main():
     w('| 엔티티 이름 `HR_04__hr__FNJ_HR_attendance` | `중분류 코드__스키마__표`. 레거시는 `중분류__L_표` | 배정은 초안 |')
     w('| 실선 `--` | **FK** (DB 제약) · 레거시는 TypeORM 관계 선언 | 실측 · 코드 기준 |')
     w('| 점선 `..` | **값 참조**: FK 없이 같은 값으로 잇는 칸(칸 이름 규칙) | **추정** |')
-    w('| `PK` `FK` | 칸은 키와 연결에 쓰는 것만 적었다(사내지식 다이어그램 표준) | |\n')
+    w('| `PK` `FK` | 칸은 키와 연결에 쓰는 것만 적었다(사내지식 다이어그램 표준) | |')
+    w('| `"★마스터 키 M03 …"` | **마스터 표**의 키: 이 표가 우리 마스터·공통코드의 원장(사전)이고 이 칸이 코드 값이다 | 사람이 판단(code_links.py) |')
+    w('| `"코드 M03 …"` | **마스터·공통코드 칸**: 우리 코드 값을 담는 칸. 키가 아니어도 반드시 적는다. `후보` 는 쪼갬이 달라 확인 필요 | 사람이 판단(code_links.py) |\n')
 
     w('## 숫자\n')
     c = model['counts']
@@ -379,6 +454,7 @@ def main():
     w(f'| 모듈에 배정한 표 / 못 한 표 | {c["assigned"]} / {c["unassigned"]} |')
     w(f'| 표가 있는 모듈 / 분류표 중분류 | {c["mods_used"]} / {c["mods"]} |')
     w(f'| FK · 값 참조(추정) · 레거시 관계 | {c["fk"]} · {c["ref"]} · {c["orm"]} |')
+    w(f'| 마스터 표 · 마스터·공통코드 칸 · 쓰이는 코드 | {c["master_tables"]} · {c["code_cols"]} · {c["codes_used"]} |')
     w(f'| 02 문서 3절(스키마 사이 FK)과 대조 | {"일치" if not mism else "다름"} |\n')
 
     # 1. 분류 지도
@@ -457,13 +533,18 @@ def main():
         for tid in sorted(own, key=lambda x: (T[x]['m'], x)):
             t = T[tid]
             attrs = []
-            for cname, ty, pk, fk, rf in t['colsx']:
-                if pk or fk or rf:
+            for cname, ty, pk, fk, rf, codes, mk in t['colsx']:
+                if pk or fk or rf or codes or mk:
                     keys = ', '.join(k for k, v in (('PK', pk), ('FK', fk)) if v)
-                    note = ''
+                    notes = []
+                    if mk:
+                        notes.append('★마스터 키 ' + (cstr(codes) if codes else '마스터 코드 거울'))
+                    elif codes:
+                        notes.append('코드 ' + cstr(codes))
                     if rf and not fk:
                         r = next(x for x in E if x['f'] == tid and x['k'] == 'ref' and x['l'] == cname)
-                        note = f' "값→{r["t"]}"'
+                        notes.append(f'값→{r["t"]}')
+                    note = f' "{" · ".join(notes)}"' if notes else ''
                     attrs.append(f'    {ty} {cname}' + (' ' + keys if keys else '') + note)
             w(f'  {mname(tid)} {{')
             for a in attrs or ['    _ no_key']:
@@ -480,8 +561,32 @@ def main():
                 w(f'  {mname(x["t"])} {"||--o|" if x.get("one") else "||--o{"} {mname(x["f"])} : "{x["l"]}"')
         w('```\n')
 
-    # 4. 다리
-    w('## 4. 레거시 ↔ 새 시스템 다리\n')
+    # 4. 마스터·공통코드
+    w('## 4. 마스터·공통코드 칸\n')
+    w('우리 마스터·공통코드(`master-code/common_code.json`)가 어느 모듈의 어느 칸에 들어가는지. ★ 는 그 코드의 원장인 **마스터 표의 키**. '
+      '도메인 표는 `mst` 에 FK 를 걸지 않으므로 이 칸들은 ERD 선으로는 안 보인다 — 개발할 때 코드 값을 이 사전에 맞춘다. '
+      '대응표는 [code_links.py](../../scripts/code_links.py)(코드 반영 분포도 [05-코드매칭.md](05-코드매칭.md)와 같은 표).\n')
+    w('| 코드 | 이름 | 마스터 키(원장) | 쓰는 칸 (모듈) |')
+    w('|---|---|---|---|')
+    for cid in code_used:
+        keys, uses = [], []
+        for tid in sorted(T):
+            for col in T[tid]['colsx']:
+                hit = next((x for x in col[5] if x[0] == cid), None)
+                if not hit:
+                    continue
+                ref = f'`{tid}.{col[0]}`'
+                if col[6]:
+                    keys.append(f'★ {ref} ({T[tid]["m"] or "?"})')
+                else:
+                    uses.append(f'{ref} ({T[tid]["m"] or "?"}){" 후보" if hit[1] == 3 else ""}')
+        if cid in mst_codes:
+            keys.insert(0, '★ `mst.FNJ_MST_value.code` (SY-01)')
+        w(f'| `{cid}` | {code_names.get(cid, cid)} | {"<br/>".join(keys) or "—"} | {"<br/>".join(uses) or "—"} |')
+    w('')
+
+    # 5. 다리
+    w('## 5. 레거시 ↔ 새 시스템 다리\n')
     w('사람 번호가 둘(레거시 `FNJ_teacher.seq` / IAM `person_id`), 조직이 둘(레거시 부서 / `org.unit`)이라 다리 표로 잇는다. '
       '레거시 번호를 아직 쓰는 새 시스템 표도 함께 그렸다.\n')
     bridge = {'iam.FNJ_IAM_teacher_link', 'org.FNJ_ORG_external_key', 'iam.FNJ_IAM_person', 'org.FNJ_ORG_unit',
@@ -494,7 +599,7 @@ def main():
     w('  direction LR')
     for tid in sorted(bridge):
         t = T[tid]
-        attrs = [f'    {ty} {cn}' + (' PK' if pk else ' FK' if fk else '') for cn, ty, pk, fk, rf in t['colsx']
+        attrs = [f'    {ty} {cn}' + (' PK' if pk else ' FK' if fk else '') for cn, ty, pk, fk, rf, _, _ in t['colsx']
                  if pk or (fk and any(x['f'] == tid and x['t'] in bridge and cn in x['l'].split(',') for x in E))
                  or (rf and any(x['f'] == tid and x['t'] in bridge and x['l'] == cn for x in E))]
         w(f'  {mname(tid)} {{')
@@ -535,6 +640,8 @@ def main():
         print(f'· 배정 CSV {r["line"]}줄 {r["pat"]}: 맞는 표 없음')
     if unassigned:
         print('⚠ 배정 못 한 표:', ', '.join(sorted(unassigned)))
+    for r in code_miss:
+        print('⚠ code_links.py 칸을 ERD 표에서 못 찾음:', r)
     if missing_targets:
         print('FK 대상 없음:', missing_targets)
     print('→', os.path.relpath(OUT, ROOT), '+', os.path.relpath(HTML_OUT, ROOT))
