@@ -1,6 +1,6 @@
 'use strict';
 const {createServer}=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const Model=require('./core.js'),seed=require('./seed.json'),{page}=require('./build.cjs'),Store=require('./db.cjs'),Dict=require('./dict.cjs');
+const Model=require('./core.js'),seed=require('./seed.json'),{page}=require('./build.cjs'),Design=require('./design.cjs'),Store=require('./db.cjs'),Dict=require('./dict.cjs');
 const port=Number(process.env.FNJ_PORT||47821);
 const folder=process.env.FNJ_DATA||path.join(__dirname,'data');
 const origin=process.env.FNJ_ORIGIN||'';
@@ -34,6 +34,15 @@ function decisionInput(d){
  if(!/^\d{3}$/.test(no))throw Error('결정을 고르세요.');if(choice&&!DCHOICE.includes(choice))throw Error('의견 구분을 다시 고르세요.');if(!opinion)throw Error('검토 의견을 적으세요.');
  return [no,choice,org,opinion]
 }
+// 업무 책임자·개발 담당 배정 — 편집자 이상. 고칠 때마다 한 줄씩 쌓고 지금 값은 ref마다 마지막 줄. web/api.php와 같게 맞춤
+function dutyInput(d){
+ const t=(k,max,label)=>{const v=String(d[k]??'').trim();if(v.length>max)throw Error(label+'은(는) '+max+'자까지 입력하세요.');return v};
+ const ref=t('ref',5,'배정할 곳'),due=t('due',10,'기한'),row=[ref,t('owner',40,'업무 책임자'),t('deputy',40,'대체자'),t('dev',40,'개발 담당'),due,t('note',500,'메모')];
+ if(!/^(\d{3}|[A-Z]{2}(-\d{2})?)$/.test(ref)||(/^[A-Z]/.test(ref)&&!get(`SELECT code FROM ${ref.length===2?'ERP_LARGE':'ERP_MIDDLE'} WHERE code=?`,ref)))throw Error('배정할 결정이나 분류를 고르세요.');
+ if(due&&!(/^\d{4}-\d{2}-\d{2}$/.test(due)&&new Date(due+'T00:00:00Z').toJSON()?.startsWith(due)))throw Error('기한을 날짜로 입력하세요.');
+ return row
+}
+const dutyList=()=>db.prepare('SELECT id,ref,owner,deputy,dev,due,note,by_name AS byName,created FROM ERP_DUTY ORDER BY id DESC').all();
 const reviewList=()=>db.prepare('SELECT id,dno AS "no",choice,org,opinion,by_id AS byId,by_name AS byName,by_role AS byRole,created FROM ERP_DECISION_REVIEW ORDER BY id DESC').all();
 const answerList=()=>db.prepare('SELECT id,qkey AS "key",choice,answer,by_name AS byName,created FROM ERP_MASTER_ANSWER ORDER BY id DESC').all();
 const masterList=()=>db.prepare('SELECT id,kind,grp AS "group",value,area,codes,reason,by_name AS byName,created,status,decision,decided FROM ERP_MASTER_INPUT ORDER BY id DESC').all();
@@ -91,6 +100,12 @@ const server=createServer(async(req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(fs.readFileSync(file))
  }
+ // 설계 산출물(/design): 요청마다 docs/설계·docs/결정을 다시 읽어 만듦(design.cjs). 웹판은 deploy.cjs가 만든 사본을 web/design.php가 줌
+ if(url.pathname==='/design'&&req.method==='GET'){
+  if(!me){res.writeHead(401,{'Content-Type':'text/plain; charset=utf-8'});return res.end('로그인한 뒤 볼 수 있습니다.')}
+  let body;try{body=Design.page()}catch(e){console.error('design:',e.message);res.writeHead(500,{'Content-Type':'text/plain; charset=utf-8'});return res.end('설계 문서를 읽지 못했습니다. '+e.message)}
+  res.setHeader('Content-Security-Policy',Design.csp);res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(body)
+ }
  if(!url.pathname.startsWith('/api/'))return fail('찾을 수 없습니다.',404);
  if(req.headers['x-fnj-app']!=='erp-map'||(req.headers.origin&&req.headers.origin!==(local?'http://'+host:origin)))return fail('사이트에서 다시 요청하세요.',403);
  try{
@@ -101,6 +116,7 @@ const server=createServer(async(req,res)=>{
   if(!me)return fail('세션이 만료됐습니다.',401);
   if(action==='master')return json({inputs:masterList(),answers:answerList()});
   if(action==='decision')return json({reviews:reviewList()});
+  if(action==='duty')return json({duties:dutyList()});
   if(action==='matchreq')return json({requests:matchList(true)});
   if(action==='dict')return json(url.searchParams.has('log')?{log:Dict.history(db,url.searchParams.get('log'))}:Dict.list(db));
   if(action==='state'){
@@ -152,6 +168,13 @@ const server=createServer(async(req,res)=>{
  if(action==='decision'){
    run('INSERT INTO ERP_DECISION_REVIEW(dno,choice,org,opinion,by_id,by_name,by_role,created) VALUES(?,?,?,?,?,?,?,?)',...decisionInput(data),me.id,me.name,me.role,new Date().toISOString());
    return json({reviews:reviewList()})
+ }
+ if(action==='duty'){
+   if(me.role==='viewer')return fail('편집자 이상만 배정할 수 있습니다.',403);
+   const row=dutyInput(data),last=get('SELECT MAX(id) AS id FROM ERP_DUTY WHERE ref=?',row[0]);
+   if((last?.id||0)!==(Number(data.base)||0))return fail('다른 사용자가 먼저 배정을 바꿨습니다. 창을 닫고 바뀐 값을 확인한 뒤 다시 저장하세요.',409);
+   run('INSERT INTO ERP_DUTY(ref,owner,deputy,dev,due,note,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',...row,me.id,me.name,new Date().toISOString());
+   return json({duties:dutyList()})
  }
  if(action==='masteranswer'){
    run('INSERT INTO ERP_MASTER_ANSWER(qkey,choice,answer,by_id,by_name,created) VALUES(?,?,?,?,?,?)',...masterAnswer(data),me.id,me.name,new Date().toISOString());

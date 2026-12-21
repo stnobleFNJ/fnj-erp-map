@@ -7,5 +7,6 @@ RewriteRule ^api/([a-z]+)$ api.php?a=$1 [QSA,L]
 RewriteRule ^viz$ viz.php [QSA,L]
 RewriteRule ^match$ match.php [QSA,L]
 RewriteRule ^erd$ erd.php [QSA,L]
+RewriteRule ^design$ design.php [QSA,L]
 RewriteRule ^_lib(/|$) - [F,L]
 </IfModule>

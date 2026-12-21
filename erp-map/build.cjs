@@ -53,4 +53,4 @@ if(require.main===module){
  fs.writeFileSync(out,page('offline'));
  console.log(ver+' → '+out);
 }
-module.exports={page};
+module.exports={page,csv};

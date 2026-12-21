@@ -53,6 +53,18 @@ function decision_input($d){
   if($opinion==='')throw new UserError('검토 의견을 적으세요.');
   return [$no,$choice,$org,$opinion];
 }
+// 업무 책임자·개발 담당 배정 — 편집자 이상. server.cjs와 같게 맞춤
+function duty_input($db,$d){
+  $t=function($k,$max,$label)use($d){$v=trim((string)(isset($d[$k])&&!is_array($d[$k])?$d[$k]:''));if(mb_strlen($v,'UTF-8')>$max)throw new UserError($label.'은(는) '.$max.'자까지 입력하세요.');return $v;};
+  $ref=$t('ref',5,'배정할 곳');$due=$t('due',10,'기한');$row=[$ref,$t('owner',40,'업무 책임자'),$t('deputy',40,'대체자'),$t('dev',40,'개발 담당'),$due,$t('note',500,'메모')];
+  if(!preg_match('/^(\d{3}|[A-Z]{2}(-\d{2})?)$/D',$ref)||(!ctype_digit($ref)&&!q($db,'SELECT code FROM '.(strlen($ref)===2?'ERP_LARGE':'ERP_MIDDLE').' WHERE code=?',[$ref])->fetch()))throw new UserError('배정할 결정이나 분류를 고르세요.');
+  if($due!==''&&!(preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D',$due,$m)&&checkdate((int)$m[2],(int)$m[3],(int)$m[1])))throw new UserError('기한을 날짜로 입력하세요.');
+  return $row;
+}
+function duty_list($db){
+  $rows=q($db,'SELECT id,ref,owner,deputy,dev,due,note,by_name AS byName,created FROM ERP_DUTY ORDER BY id DESC')->fetchAll();
+  foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
+}
 function review_list($db){
   $rows=q($db,'SELECT id,dno AS `no`,choice,org,opinion,by_id AS byId,by_name AS byName,by_role AS byRole,created FROM ERP_DECISION_REVIEW ORDER BY id DESC')->fetchAll();
   foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
@@ -111,6 +123,7 @@ try{
     if(!$me)fail('세션이 만료됐습니다.',401);
     if($action==='master')json_out(['inputs'=>master_list($db),'answers'=>answer_list($db)]);
     if($action==='decision')json_out(['reviews'=>review_list($db)]);
+    if($action==='duty')json_out(['duties'=>duty_list($db)]);
     if($action==='matchreq')json_out(['requests'=>match_list($db,true)]);
     if($action==='dict')json_out(isset($_GET['log'])&&is_string($_GET['log'])?['log'=>Dict::history($db,$_GET['log'])]:Dict::rows($db));
     if($action==='tkreview')json_out(['me'=>$me['name'],'log'=>tk_list($db)]);
@@ -180,6 +193,13 @@ try{
   if($action==='decision'){
     q($db,'INSERT INTO ERP_DECISION_REVIEW(dno,choice,org,opinion,by_id,by_name,by_role,created) VALUES(?,?,?,?,?,?,?,?)',array_merge(decision_input($data),[$me['id'],$me['name'],$me['role'],gmdate('c')]));
     json_out(['reviews'=>review_list($db)]);
+  }
+  if($action==='duty'){
+    if($me['role']==='viewer')fail('편집자 이상만 배정할 수 있습니다.',403);
+    $row=duty_input($db,$data);
+    if((int)q($db,'SELECT MAX(id) FROM ERP_DUTY WHERE ref=?',[$row[0]])->fetchColumn()!==(int)(isset($data['base'])?$data['base']:0))fail('다른 사용자가 먼저 배정을 바꿨습니다. 창을 닫고 바뀐 값을 확인한 뒤 다시 저장하세요.',409);
+    q($db,'INSERT INTO ERP_DUTY(ref,owner,deputy,dev,due,note,by_id,by_name,created) VALUES(?,?,?,?,?,?,?,?,?)',array_merge($row,[$me['id'],$me['name'],gmdate('c')]));
+    json_out(['duties'=>duty_list($db)]);
   }
   if($action==='tkreview'){
     $list=isset($data['list'])&&is_array($data['list'])?$data['list']:[];

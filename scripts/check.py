@@ -2,12 +2,17 @@
 """분류표 검사 — 오류가 있으면 끝 코드 1
 
 검사: 코드 중복 · 상위 없는 코드 · 코드 형식 · 목록 밖 값 · 메뉴 코드 없음 · 개수 요약
+      · 결정 문서와 ERP Map 결정 목록(결정_목록.json)이 같은지, 결정마다 적용과 개발 칸이 채워졌는지
 사용법: python scripts/check.py [엑셀 경로]
 """
-import re, sys
+import csv, json, os, re, sys
 from collections import Counter
 import openpyxl
 from common import current_xlsx, sheet_rows
+from make_decision_list import DEC, OUT, build, master_links, read_decisions, section
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+APPLY = ['적용 대상', '예외', '시행일', '소급', '막는 기능', '멈출 개발', '먼저 할 개발', '확인할 시험', '묶인 질문']
 
 ALLOWED = {
     '현재 상태': {'운영 중', '일부', '신규'},
@@ -46,6 +51,29 @@ def main():
         if not r.get('사업별 메뉴'): warn.append(f'{c} 대표 메뉴 비어 있음')
     empty = [c for c in l2 if not any(r['코드'].startswith(c + '-') for r in l3)]
     for c in empty: warn.append(f'세분류 없는 중분류: {c}')
+
+    # 결정 문서를 고치고 목록을 다시 만들지 않으면 ERP Map이 옛 내용을 보임
+    with open(OUT, encoding='utf-8') as f:
+        if json.load(f) != json.loads(json.dumps(build(read_decisions(), master_links()))):
+            err.append('결정 문서와 결정_목록.json이 다름 → python scripts/sync_map.py')
+
+    # 결정마다 정책 결정대장(A5)에 쓰는 칸이 있고 코드·질문이 실제로 있는지
+    codes = {r['코드'] for r in l3}
+    asks = {r['키'] for r in csv.DictReader(open(os.path.join(ROOT, 'master-code', 'check_questions.csv'), encoding='utf-8-sig'))}
+    with open(os.path.join(ROOT, 'module-dev', 'attendance.json'), encoding='utf-8') as f:
+        asks |= {'근태 모듈 ' + o['id'] for o in json.load(f)['open']}
+    linked = Counter()
+    for d in read_decisions():
+        with open(os.path.join(DEC, d['file']), encoding='utf-8-sig') as f:
+            a = dict(re.findall(r'^- ([^:\n]+): *(.*)$', section(f.read(), '적용과 개발'), re.M))
+        for k in APPLY:
+            if not a.get(k, '').strip(): err.append(f"결정 {d['no']}: '적용과 개발'의 {k} 칸이 비었음")
+        for c in a.get('막는 기능', '').split():
+            if c != '없음' and c not in codes: err.append(f"결정 {d['no']}: 없는 기능 코드 {c}")
+        for q in a.get('묶인 질문', '').split(' · '):
+            linked[q.strip()] += 1
+            if q.strip() not in asks | {'없음', ''}: err.append(f"결정 {d['no']}: 없는 질문 {q}")
+    err += [f'질문 {q}이(가) 결정 {n}건에 묶임' for q, n in linked.items() if n > 1 and q not in ('없음', '')]
 
     print(f'엑셀: {xlsx.split("/")[-1].split(chr(92))[-1]}')
     print(f'대분류 {len(l1)} · 중분류 {len(l2)} · 세분류 {len(l3)} · 메뉴 {len(menus)}')

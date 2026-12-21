@@ -76,6 +76,14 @@ async function req(url,body,cookie='',status=200){
  const {reviews}=await req('decision',{no:'001',opinion:'더 볼 것'},e);
  assert.equal(reviews.length,2);assert.equal(reviews[1].choice,'다른 안');assert.equal(reviews[1].byRole,'viewer');assert.equal(reviews[0].byRole,'editor');
  assert.equal((await req('decision',null,a)).reviews.length,2);await req('decision',null,'',401);
+ // 책임자·개발 담당 배정: 조회자는 보기만, 없는 분류·틀린 날짜·늦은 저장을 막고 이력은 쌓임
+ await req('duty',{ref:'003',owner:'직원 A'},v,403);await req('duty',null,'',401);
+ for(const b of [{ref:'3'},{ref:'ZZ'},{ref:'HR-99'},{ref:'HR-04-01'},{ref:'003',due:'2027-02-30'},{ref:'003',due:'내일'},{ref:'003',owner:'x'.repeat(41)}])await req('duty',b,e,400);
+ let duty=(await req('duty',{ref:'003',owner:'직원 A',due:'2027-01-15'},e)).duties;assert.equal(duty.length,1);
+ await req('duty',{ref:'003',owner:'직원 B'},e,409);
+ await req('duty',{ref:'003',owner:'직원 B',base:duty[0].id},e);await req('duty',{ref:'HR-04',dev:'직원 C'},e);await req('duty',{ref:'HR',owner:'직원 D'},a);
+ duty=(await req('duty',null,v)).duties;assert.equal(duty.length,4);assert.equal(duty.find(x=>x.ref==='003').owner,'직원 B');
+ console.log('PASS: duty assignment (viewer read only, bad ref and date, stale save, history)');
  // 공통코드(Dictionary): 조회자·편집자 모두 그룹·값을 더하고 고침(로그인은 필요). 마스터와 겹치는 그룹·중복·늦은 저장을 막고 이력을 남김
  const seedD=require('../master-code/common_code.json'),D0=await req('dict',null,v);
  await req('dict',null,'',401);
@@ -108,7 +116,12 @@ async function req(url,body,cookie='',status=200){
  // 전체 시스템 ERD(/erd)도 로그인 필요, 조회자도 열림
  assert.equal((await fetch(base+'erd')).status,401);
  {const r=await fetch(base+'erd',{headers:{Cookie:v}});assert.equal(r.status,200);assert.match(await r.text(),/전체 시스템 ERD/)}
- console.log('PASS: code match and ERD pages needs login, viewer can open');
+ // 설계 산출물(/design)도 로그인 필요, 조회자도 열림. 문서 안 링크는 모두 화면 안 문서로 이어짐
+ assert.equal((await fetch(base+'design')).status,401);
+ {const r=await fetch(base+'design',{headers:{Cookie:v}});assert.equal(r.status,200);const t=await r.text();assert.match(t,/설계 산출물/);assert(!t.includes('/*DATA*/'));
+  const D=require('./design.cjs').load(),ids=new Set(D.map(x=>x.id));assert.equal(ids.size,D.length);assert(!ids.has('016'));
+  for(const d of D)for(const m of d.html.matchAll(/href="([^"]+)"/g))assert(/^https?:/.test(m[1])||['erd','match','#policy'].includes(m[1])||ids.has(decodeURIComponent(m[1].slice(1))),d.id+' 링크 '+m[1])}
+ console.log('PASS: code match, ERD and design pages needs login, viewer can open');
  // 현행화 요청: 조회자도 남김, 대기 중이면 하나만, 사내 PC는 동기화 키로 받아 완료 처리
  await req('matchreq',{},'',401);
  let R=(await req('matchreq',{},v)).requests;assert.equal(R.length,1);assert.equal(R[0].status,'대기');

@@ -37,6 +37,10 @@ class Store {
       // 사내 결정 검토 의견. 지우거나 고치지 않고 쌓음
       "CREATE TABLE IF NOT EXISTS ERP_DECISION_REVIEW(`id` INT AUTO_INCREMENT PRIMARY KEY, `dno` CHAR(3) NOT NULL, `choice` VARCHAR(20) NOT NULL DEFAULT '', `org` VARCHAR(40) NOT NULL DEFAULT '',
         `opinion` TEXT NOT NULL, `by_id` VARCHAR(70) NOT NULL, `by_name` VARCHAR(40) NOT NULL, `by_role` VARCHAR(10) NOT NULL DEFAULT '', `created` VARCHAR(30) NOT NULL, KEY ERP_DECISION_REVIEW_NO(`dno`))$t",
+      // 업무 책임자·개발 담당 배정(설계 산출물 화면). ref = 결정 번호·대분류·중분류 코드. 고치지 않고 쌓으며 지금 값은 ref마다 마지막 줄
+      "CREATE TABLE IF NOT EXISTS ERP_DUTY(`id` INT AUTO_INCREMENT PRIMARY KEY, `ref` VARCHAR(5) NOT NULL, `owner` VARCHAR(40) NOT NULL DEFAULT '', `deputy` VARCHAR(40) NOT NULL DEFAULT '',
+        `dev` VARCHAR(40) NOT NULL DEFAULT '', `due` VARCHAR(10) NOT NULL DEFAULT '', `note` VARCHAR(500) NOT NULL DEFAULT '', `by_id` VARCHAR(70) NOT NULL, `by_name` VARCHAR(40) NOT NULL,
+        `created` VARCHAR(30) NOT NULL, KEY ERP_DUTY_REF(`ref`))$t",
       // 근태 화면(timekeeping.php) 데이터 차이의 확인·처리 방법·메모. 지우거나 고치지 않고 쌓음. 지금 값 = 항목·종류별 마지막 줄
       "CREATE TABLE IF NOT EXISTS ERP_TK_REVIEW(`id` INT AUTO_INCREMENT PRIMARY KEY, `item_key` VARCHAR(120) NOT NULL, `kind` VARCHAR(10) NOT NULL, `value` TEXT NOT NULL,
         `grp` VARCHAR(10) NOT NULL, `item` VARCHAR(200) NOT NULL, `val_a` TEXT NOT NULL, `val_b` TEXT NOT NULL,
@@ -63,8 +67,8 @@ class Store {
       PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>true]);
     $db->exec("SET time_zone='+00:00'");
     // 표·보기가 하나라도 없으면 schema 전체를 다시 실행(IF NOT EXISTS·OR REPLACE라 있는 것은 그대로)
-    $have=$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN('ERP_META','ERP_USERS','ERP_LARGE','ERP_MIDDLE','ERP_SMALL','ERP_LOG','ERP_PENDING','ERP_SESSIONS','ERP_ATTEMPTS','ERP_V_SMALL','ERP_MASTER_INPUT','ERP_MASTER_ANSWER','ERP_DECISION_REVIEW','ERP_TK_REVIEW','ERP_CODE_GROUP','ERP_CODE','ERP_CODE_LOG','ERP_MATCH_REQUEST')")->fetchColumn();
-    if((int)$have<18)foreach(self::schema() as $q)$db->exec($q);
+    $have=$db->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME IN('ERP_META','ERP_USERS','ERP_LARGE','ERP_MIDDLE','ERP_SMALL','ERP_LOG','ERP_PENDING','ERP_SESSIONS','ERP_ATTEMPTS','ERP_V_SMALL','ERP_MASTER_INPUT','ERP_MASTER_ANSWER','ERP_DECISION_REVIEW','ERP_TK_REVIEW','ERP_CODE_GROUP','ERP_CODE','ERP_CODE_LOG','ERP_MATCH_REQUEST','ERP_DUTY')")->fetchColumn();
+    if((int)$have<19)foreach(self::schema() as $q)$db->exec($q);
     return $db;
   }
 
