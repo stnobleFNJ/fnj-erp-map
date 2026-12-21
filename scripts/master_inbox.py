@@ -8,6 +8,7 @@ ERP Map의 '마스터코드 설정' 탭에서 편집자 이상이 넣은 입력(
   python scripts/master_inbox.py list [--all] [--src web|local]
   python scripts/master_inbox.py decide <번호> 반영|반려 [--note 메모] [--no-apply] [--src web|local]
   python scripts/master_inbox.py answers [--save] [--src web|local]
+  python scripts/master_inbox.py reviews [--all] [--src web|local]
 
   --src web   cafe24 웹판(기본). 주소·키는 erp-map/web/_lib/config.php(Git에 안 올림)에서 읽음
   --src local 로컬 서버(Start-FNJ.cmd). 키는 erp-map/data/sync.key(서버가 처음 켤 때 만듦)
@@ -18,6 +19,9 @@ ERP Map의 '마스터코드 설정' 탭에서 편집자 이상이 넣은 입력(
   answers     '확인할 것' 질문(master-code/check_questions.csv)에 받은 응답을 질문별로 보여 줌
               --save면 master-code/check_answers.csv(응답자 이름은 빼고 날짜·선택·응답만)로 저장하고
               master_questions.py로 05_확인할_것.md에 응답을 채움
+
+  reviews     '검토의견 입력'에 쌓인 의견 가운데 결정 문서에 아직 안 담은 것을 보여 줌(--all이면 모두)
+              문서에 담은 뒤 '검토 의견 반영'의 '여기까지 담음'에 출력된 시각을 적음
 
 반영한 뒤에는 python scripts/build_erp_map.py → node erp-map/web/deploy.cjs <계정 정보 파일> 로 다시 올려야 웹 목록에 보입니다.
 """
@@ -150,6 +154,24 @@ def answers(o):
         print('\n저장: master-code/check_answers.csv · 05_확인할_것.md에 응답을 채웠습니다.')
 
 
+def reviews(o):
+    from datetime import datetime
+    from make_decision_list import DEC, read_decisions, section
+    when = lambda s: datetime.fromisoformat(s.replace('Z', '+00:00'))
+    got, n = call(o.src, 'masterinbox').get('reviews', []), 0
+    for d in read_decisions():
+        with open(os.path.join(DEC, d['file']), encoding='utf-8-sig') as f:
+            m = re.search(r'^- 여기까지 담음: *(\S+)', section(f.read(), '검토 의견 반영'), re.M)
+        new = [r for r in sorted(got, key=lambda r: r['id'])
+               if r['no'] == d['no'] and (o.all or not m or when(r['created']) > when(m.group(1)))]
+        if new:
+            print(f"\n{d['no']} {d['title']}  docs/결정/{d['file']}")
+        for r in new:
+            n += 1
+            print(f"   - {r['created']} [{r['choice'] or '-'}] {r['opinion']}")
+    print(f"\n의견 {len(got)}건 가운데 {'보인 것' if o.all else '문서에 아직 안 담은 것'} {n}건")
+
+
 def main():
     ap = argparse.ArgumentParser(description='마스터코드 웹 입력 받아 보기와 반영 여부 정하기')
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -157,7 +179,10 @@ def main():
     d = sub.add_parser('decide'); d.add_argument('id', type=int); d.add_argument('status', choices=['반영', '반려'])
     d.add_argument('--note', default=''); d.add_argument('--no-apply', action='store_true'); d.add_argument('--src', default='web', choices=['web', 'local'])
     s = sub.add_parser('answers'); s.add_argument('--save', action='store_true'); s.add_argument('--src', default='web', choices=['web', 'local'])
+    r = sub.add_parser('reviews'); r.add_argument('--all', action='store_true'); r.add_argument('--src', default='web', choices=['web', 'local'])
     o = ap.parse_args()
+    if o.cmd == 'reviews':
+        return reviews(o)
     if o.cmd == 'answers':
         return answers(o)
     inputs = call(o.src, 'masterinbox')['inputs']

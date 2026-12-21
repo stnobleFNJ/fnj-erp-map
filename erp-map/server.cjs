@@ -43,6 +43,8 @@ function dutyInput(d){
  return row
 }
 const dutyList=()=>db.prepare('SELECT id,ref,owner,deputy,dev,due,note,by_name AS byName,created FROM ERP_DUTY ORDER BY id DESC').all();
+const markList=()=>db.prepare('SELECT id,dno AS "no",state,last,note,by_name AS byName,created FROM ERP_DECISION_MARK ORDER BY id DESC').all();
+const decisionData=()=>({reviews:reviewList(),marks:markList()});
 const reviewList=()=>db.prepare('SELECT id,dno AS "no",choice,org,opinion,by_id AS byId,by_name AS byName,by_role AS byRole,created FROM ERP_DECISION_REVIEW ORDER BY id DESC').all();
 const answerList=()=>db.prepare('SELECT id,qkey AS "key",choice,answer,by_name AS byName,created FROM ERP_MASTER_ANSWER ORDER BY id DESC').all();
 const masterList=()=>db.prepare('SELECT id,kind,grp AS "group",value,area,codes,reason,by_name AS byName,created,status,decision,decided FROM ERP_MASTER_INPUT ORDER BY id DESC').all();
@@ -112,10 +114,10 @@ const server=createServer(async(req,res)=>{
  if(req.method==='GET'){
   if(action==='session')return json({me:me||null,first:local&&first()});
   if(action==='matchinbox'&&keyOk(req))return json({requests:matchList(false)});
-  if(action==='masterinbox'&&keyOk(req))return json({inputs:masterList(),answers:answerList(),reviews:reviewList()});
+  if(action==='masterinbox'&&keyOk(req))return json({inputs:masterList(),answers:answerList(),...decisionData()});
   if(!me)return fail('세션이 만료됐습니다.',401);
   if(action==='master')return json({inputs:masterList(),answers:answerList()});
-  if(action==='decision')return json({reviews:reviewList()});
+  if(action==='decision')return json(decisionData());
   if(action==='duty')return json({duties:dutyList()});
   if(action==='matchreq')return json({requests:matchList(true)});
   if(action==='dict')return json(url.searchParams.has('log')?{log:Dict.history(db,url.searchParams.get('log'))}:Dict.list(db));
@@ -167,7 +169,17 @@ const server=createServer(async(req,res)=>{
  }
  if(action==='decision'){
    run('INSERT INTO ERP_DECISION_REVIEW(dno,choice,org,opinion,by_id,by_name,by_role,created) VALUES(?,?,?,?,?,?,?,?)',...decisionInput(data),me.id,me.name,me.role,new Date().toISOString());
-   return json({reviews:reviewList()})
+   return json(decisionData())
+ }
+ // 검토가 끝났는지 사람이 바꿈(편집자 이상). 완료로 바꿀 때는 이유를 남김. state가 비면 자동 판단으로 돌아감
+ if(action==='decisionmark'){
+   if(me.role==='viewer')return fail('편집자 이상만 검토 상태를 바꿀 수 있습니다.',403);
+   const no=String(data.no??''),state=String(data.state??''),note=String(data.note??'').trim(),last=get('SELECT MAX(id) AS id FROM ERP_DECISION_REVIEW WHERE dno=?',no)?.id;
+   if(!['완료','진행',''].includes(state)||note.length>500)throw Error('검토 상태와 500자 이하 이유를 보내세요.');
+   if(!last)throw Error('의견이 있는 결정만 바꿀 수 있습니다.');if(state==='완료'&&!note)throw Error('검토가 끝났다고 본 이유를 적으세요.');
+   if(last!==Number(data.last))return fail('그사이 새 의견이 들어왔습니다. 의견을 확인한 뒤 다시 바꾸세요.',409);
+   run('INSERT INTO ERP_DECISION_MARK(dno,state,last,note,by_id,by_name,created) VALUES(?,?,?,?,?,?,?)',no,state,last,note,me.id,me.name,new Date().toISOString());
+   return json(decisionData())
  }
  if(action==='duty'){
    if(me.role==='viewer')return fail('편집자 이상만 배정할 수 있습니다.',403);

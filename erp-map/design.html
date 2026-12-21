@@ -16,7 +16,7 @@ code{background:#eef2f6;padding:1px 5px;border-radius:4px}blockquote{margin:16px
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}button,input{font:inherit;padding:6px 14px;border:1px solid #c4d0dc;border-radius:8px;background:#fff;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#1f4e79;color:#fff}input{width:290px;max-width:100%}
 .g td{background:#f2f6fa;font-weight:700}.f{display:block;font-size:13.5px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}.tiles div{border:1px solid #dde4ea;border-radius:8px;padding:8px 14px}.tiles b{display:block;font-size:24px;line-height:1.3}.none{color:#8a4b00}select,textarea{font:inherit;padding:6px 10px;border:1px solid #c4d0dc;border-radius:8px;background:#fff;color:inherit;max-width:100%}
-.sm{padding:1px 10px;font-size:13px;margin-top:4px}dialog{border:1px solid #c4d0dc;border-radius:12px;padding:22px 26px;width:480px;max-width:94vw;color:inherit}dialog h2{margin:0 0 6px;font-size:19px}dialog label{display:block;margin-top:10px;font-size:14px}dialog input,dialog textarea{width:100%;display:block}
+.op{white-space:pre-line;font-size:13.5px;border-left:3px solid #c4d0dc;padding-left:8px;margin:0 0 7px}.op.new{border-color:#d98200}.sm{padding:1px 10px;font-size:13px;margin-top:4px}dialog{border:1px solid #c4d0dc;border-radius:12px;padding:22px 26px;width:480px;max-width:94vw;color:inherit}dialog h2{margin:0 0 6px;font-size:19px}dialog label{display:block;margin-top:10px;font-size:14px}dialog input,dialog textarea{width:100%;display:block}
 @media(max-width:950px){.wrap{display:block;padding:10px}nav{position:static;width:auto;max-height:230px;margin-bottom:12px;border:1px solid #dde4ea;border-radius:8px}main{padding:16px}}@media print{header,nav,.bar{display:none}main{border:0}}
 </style></head><body>
 <header><b>설계 산출물</b><a href="./" id="back">ERP Map으로</a><span id="live" role="status"></span></header>
@@ -28,8 +28,8 @@ code{background:#eef2f6;padding:1px 5px;border-radius:4px}blockquote{margin:16px
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LV=['large','middle','small'],LABEL={name:'이름',parent:'상위 분류',desc:'설명',state:'현재 상태',phase:'권장 단계',usage:'사업 구분',way:'교육 방식'};
 const index=s=>new Map(LV.flatMap(l=>s[l].map(r=>[r.code,r]))),base=index(BASE),menu=new Map(MENUS.map(r=>[r[0],r])),doc=new Map(DOCS.map(d=>[d.id,d]));
-let live=base,rev=null,reviews=[],duties=[],answers=[],me=null,baseDict=new Map(DICT.map(g=>[g.code,g])),dict=baseDict,sig='',on=false,mk='',mq='';
-const pill=s=>s?`<span class="pill ${s==='확정'?'ok':/미결|검토|보류/.test(s)?'wait':''}">${esc(s)}</span>`:'';
+let live=base,rev=null,reviews=[],marks=[],duties=[],answers=[],me=null,baseDict=new Map(DICT.map(g=>[g.code,g])),dict=baseDict,sig='',on=false,mk='',mq='';
+const pill=s=>s?`<span class="pill ${/^(확정|검토 완료)$/.test(s)?'ok':/미결|검토|보류/.test(s)?'wait':''}">${esc(s)}</span>`:'';
 const usage=u=>['국가사업','CX','일반사업'].map((n,i)=>n+' '+({2:'●',1:'○'}[u[i]]||'없음')).join(' · ');
 // 기준판(엑셀)과 ERP Map 지금 값의 차이
 function diff(c){
@@ -92,21 +92,42 @@ function dutyCell(ref){
  if(!on)return '로그인하면 보입니다';const d=duty(ref)||{},x=k=>/^\d/.test(ref)?{v:d[k]||''}:inherit(ref,k),late=d.due&&d.due<today();
  return who('업무 책임자',x('owner'))+(x('deputy').v?who('대체자',x('deputy')):'')+who('개발 담당',x('dev'))+(d.due||/^\d/.test(ref)?`<span class="f">기한: ${d.due?esc(d.due)+(late?' <span class="pill wait">지남</span>':''):'<span class="none">미정</span>'}</span>`:'')+(d.note?`<span class="f">${esc(d.note)}</span>`:'')+edit(ref)
 }
+// 검토의견(ERP Map '검토의견 입력')을 바로 보임. 결정 문서의 '여기까지 담음' 뒤에 온 것은 새 의견
+const opin=d=>reviews.filter(r=>r.no===d.id),isNew=(d,r)=>!(new Date(r.created)<=new Date(d.taken?.['여기까지 담음'])),fresh=d=>opin(d).filter(r=>isNew(d,r));
+const judge=d=>Review.judge(opin(d),marks.filter(m=>m.no===d.id)),state=d=>Review.state(d.state,judge(d)),kinds=d=>state(d)==='검토 중'?judge(d).kinds:[],link=(id,t)=>MODE==='offline'?'':`<a href="./#decision/${id}">${t}</a>`;
+// 검토가 끝났는지의 판단과 바꾸기 단추. ERP Map '검토의견 입력'과 같은 판단(review.js)·같은 표(ERP_DECISION_MARK)
+function judged(d){
+ const j=judge(d);if(!j.s||/^(확정|보류|바뀜)/.test(d.state))return '';
+ return `<span class="f meta">${j.mark?`${esc(j.mark.byName)} 판단 · ${esc(j.mark.note||'이유 없음')}`:'의견을 읽어 판단: '+(j.s==='완료'?'남은 것 없음':esc(j.kinds.join(' · ')))}</span>`+(me&&me.role!=='viewer'?`<button type="button" class="sm" data-mark="${d.id}" data-st="${j.s==='완료'?'진행':'완료'}">${j.s==='완료'?'검토 중으로':'검토 완료로'}</button> ${j.mark?`<button type="button" class="sm" data-mark="${d.id}" data-st="">자동 판단으로</button>`:''}`:'')
+}
+function remark(no,st){
+ const d=doc.get(no),j=judge(d),g=$('dlg');
+ g.innerHTML=`<h2 id="dt">${esc(no+' '+d.title)}</h2><p>${st==='완료'?'검토 완료로':st?'검토 중으로':'자동 판단으로'} 바꿉니다. ERP Map의 검토의견 입력에도 똑같이 바뀝니다. 새 의견이 들어오면 이 판단은 풀리고 의견을 다시 읽습니다.</p>${st?`<label>${st==='완료'?'검토가 끝났다고 본 이유':'남은 일'}<textarea id="f-note" rows="3" maxlength="500"></textarea></label>`:''}<p id="err" role="alert" class="none"></p><div class="bar"><button type="button" id="ok">바꾸기</button><button type="button" id="no">닫기</button></div>`;
+ $('no').onclick=()=>g.close();$('ok').onclick=async()=>{$('ok').disabled=true;try{const r=await api('decisionmark',{no,state:st,last:j.last,note:$('f-note')?.value||''});reviews=r.reviews;marks=r.marks;g.close();const y=scrollY;draw();scrollTo(0,y)}catch(e){$('err').textContent=e.message;$('ok').disabled=false}};g.showModal()
+}
+function opinions(d){
+ if(!on)return '로그인하면 보입니다';const l=opin(d),n=fresh(d).length;
+ return (n?`<span class="pill wait">새 의견 ${n} · 문서에 아직 안 담김</span>`:'')+(l.length?l.slice(0,3).map(r=>`<div class="op${isNew(d,r)?' new':''}">${r.choice?pill(r.choice)+' ':''}${esc(r.opinion)}<span class="f meta">${esc(r.byName)} · ${esc(new Date(r.created).toLocaleDateString('ko-KR'))}</span></div>`).join('')+(l.length>3?`<a class="f" href="#${d.id}">의견 ${l.length}건 모두 보기</a>`:''):'<span class="f meta">의견 없음</span>')
+  +(n||d.taken?.['다음 할 일']?`<span class="f"><b>다음</b> ${n?'새 의견을 결정 기록에 담기':esc(d.taken['다음 할 일'])}</span>`:'')+judged(d)+asks(d).map(k=>[k,latest(k)]).filter(x=>x[1]).map(([k,a])=>`<span class="f"><b>${esc(k)}</b> ${esc([a.choice,a.answer].filter(Boolean).join(' · '))}</span>`).join('')+`<span class="f">${link(d.id,'의견 남기기')}</span>`
+}
 const asks=d=>words(d.apply['묶인 질문'],' · '),latest=k=>answers.find(a=>a.key===k);
 let pt='list',pf='all',pp='',pq='';
 function policy(){
  const m=$('main'),un=DEC.filter(open),parts=BASE.large.map(r=>live.get(r.code)||r),sm=[...live.values()].filter(r=>r.code.length===8),nm=c=>(live.get(c)||base.get(c)||{name:''}).name;
- const F={all:['전체',()=>true],open:['미결',open],owner:['책임자 미정',d=>open(d)&&!duty(d.id)?.owner],due:['기한 미정',d=>open(d)&&!duty(d.id)?.due],late:['기한 지남',d=>open(d)&&duty(d.id)?.due&&duty(d.id).due<today()]};
+ const F={all:['전체',()=>true],done:['검토 완료',d=>state(d)==='검토 완료'],rest:['검토 중',d=>state(d)==='검토 중'],fresh:['새 의견',d=>fresh(d).length],no:['의견 없음',d=>state(d)==='미결'],owner:['책임자 미정',d=>open(d)&&!duty(d.id)?.owner],due:['기한 미정',d=>open(d)&&!duty(d.id)?.due],late:['기한 지남',d=>open(d)&&duty(d.id)?.due&&duty(d.id).due<today()]};
  const pick=d=>!pp||d.meta['관련 파트']==='전체'||words(d.meta['관련 파트'],' ').includes(pp)||words(d.apply['막는 기능'],' ').some(c=>c.startsWith(pp+'-')),hit=s=>s.toLowerCase().includes(pq.trim().toLowerCase());
- let h=`<h1>정책 결정대장</h1><p>정해지지 않은 정책과 그 정책을 기다리는 개발을 한곳에서 봅니다. 결정 내용은 <code>docs/결정</code> 문서에서, 책임자·담당·기한은 이 화면에서 정합니다. 쓰는 법은 <a href="#A5">A5 문서</a>에 있습니다.</p>${on?'':'<p class="box">ERP Map에 연결되지 않아 배정·의견·응답은 보이지 않습니다.</p>'}
- <div class="tiles">${[['미결 정책',un.length+' / '+DEC.length],['책임자 미정',on?un.filter(F.owner[1]).length:'–'],['기한 지남',on?un.filter(F.late[1]).length:'–'],['정책을 기다리는 기능',blocks.size+' / '+sm.length],['책임자 있는 파트',on?parts.filter(p=>duty(p.code)?.owner).length+' / '+parts.length:'–']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>
- <div class="bar" role="group" aria-label="보기">${[['list','결정'],['who','파트·모듈 담당'],['block','막힌 기능'],['ask','묶인 질문']].map(([k,t])=>`<button type="button" data-pt="${k}" aria-pressed="${pt===k}">${t}</button>`).join('')}<select id="pp" aria-label="파트"><option value="">모든 파트</option>${parts.map(p=>`<option value="${p.code}"${pp===p.code?' selected':''}>${p.code} ${esc(p.name)}</option>`).join('')}</select><input id="pq" type="search" aria-label="찾기" placeholder="찾기" value="${esc(pq)}"></div>`;
+ let h=`<h1>정책 결정대장</h1><p>정해지지 않은 정책과 그 정책을 기다리는 개발을 한곳에서 봅니다. 검토의견은 ERP Map의 <b>검토의견 입력</b>에 저장되는 대로 여기에 나옵니다(25초마다 확인). 의견 내용을 읽어 답이 나온 것은 <b>검토 완료</b>, 노무사 확인처럼 할 일이 남은 것은 <b>검토 중</b>으로 두 화면에 똑같이 보입니다. 확정은 정할 사람이 정한 뒤 결정 기록에 적습니다. 책임자·담당·기한은 이 화면에서 정합니다. 쓰는 법은 <a href="#A5">A5 문서</a>에 있습니다.</p>${on?'':'<p class="box">ERP Map에 연결되지 않아 배정·의견·응답은 보이지 않습니다.</p>'}
+ <div class="tiles">${[['확정 전 정책',un.length+' / '+DEC.length],['검토 완료',DEC.filter(F.done[1]).length],['검토 남음',DEC.filter(F.rest[1]).length],['의견 없음',DEC.filter(F.no[1]).length],['문서에 담을 새 의견',on?DEC.reduce((n,d)=>n+fresh(d).length,0):'–'],['책임자 미정',on?un.filter(F.owner[1]).length:'–'],['기한 지남',on?un.filter(F.late[1]).length:'–'],['정책을 기다리는 기능',blocks.size+' / '+sm.length],['책임자 있는 파트',on?parts.filter(p=>duty(p.code)?.owner).length+' / '+parts.length:'–']].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>
+ <div class="bar" role="group" aria-label="보기">${[['list','결정'],['rest','남은 검토'],['who','파트·모듈 담당'],['block','막힌 기능'],['ask','묶인 질문']].map(([k,t])=>`<button type="button" data-pt="${k}" aria-pressed="${pt===k}">${t}</button>`).join('')}<select id="pp" aria-label="파트"><option value="">모든 파트</option>${parts.map(p=>`<option value="${p.code}"${pp===p.code?' selected':''}>${p.code} ${esc(p.name)}</option>`).join('')}</select><input id="pq" type="search" aria-label="찾기" placeholder="찾기" value="${esc(pq)}"></div>`;
  const table=(head,rows,none)=>`<p class="meta">${rows.length}줄</p><div class="t"><table><thead><tr>${head.map(x=>`<th${x[1]?` style="width:${x[1]}"`:''}>${x[0]}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${head.length}">${none}</td></tr>`}</tbody></table></div>`;
  const fn=c=>`<span class="f">${chip(c,true)||esc(c)} ${esc(nm(c))}</span>`,line=(a,b)=>`<span class="f"><b>${a}</b> ${esc(b||'–')}</span>`;
  if(pt==='list'){
   h+=`<div class="bar">${Object.entries(F).map(([k,[t,f]])=>`<button type="button" class="sm" data-pf="${k}" aria-pressed="${pf===k}">${t} ${DEC.filter(d=>pick(d)&&f(d)).length}</button>`).join('')}</div>`;
-  h+=table([['결정','19%'],['적용'],['개발','29%'],['담당 · 기한','17%'],['의견·응답','10%']],DEC.filter(d=>pick(d)&&F[pf][1](d)&&hit(d.id+d.title+JSON.stringify(d.apply)+JSON.stringify(d.meta)+JSON.stringify(duty(d.id)||{}))).map(d=>{const a=d.apply,rv=reviews.filter(r=>r.no===d.id).length,an=asks(d).filter(latest).length;
-   return `<tr><td><a href="#${d.id}"><b>${d.id}</b> ${esc(d.title)}</a><br>${pill(d.state)}<span class="f">정할 사람: ${esc(d.meta['정할 사람'])}</span></td><td>${line('대상',a['적용 대상'])}${line('예외',a['예외'])}${line('시행',a['시행일'])}${line('소급',a['소급'])}</td><td>${line('멈춤',a['멈출 개발'])}${line('먼저',a['먼저 할 개발'])}</td><td>${dutyCell(d.id)}</td><td>${on?`의견 ${rv}<br>응답 ${an} / ${asks(d).length}`:'–'}</td></tr>`}),'조건에 맞는 결정이 없습니다.')
+  h+=table([['결정','15%'],['검토의견','29%'],['적용'],['개발','20%'],['담당 · 기한','15%']],DEC.filter(d=>pick(d)&&F[pf][1](d)&&hit(d.id+d.title+JSON.stringify(d.apply)+JSON.stringify(d.meta)+JSON.stringify(duty(d.id)||{})+opin(d).map(r=>r.choice+r.opinion+r.byName).join(' '))).map(d=>{const a=d.apply;
+   return `<tr><td><a href="#${d.id}"><b>${d.id}</b> ${esc(d.title)}</a><br>${pill(state(d))} ${kinds(d).map(pill).join(' ')}<span class="f">정할 사람: ${esc(d.meta['정할 사람'])}</span></td><td>${opinions(d)}</td><td>${line('대상',a['적용 대상'])}${line('예외',a['예외'])}${line('시행',a['시행일'])}${line('소급',a['소급'])}</td><td>${line('멈춤',a['멈출 개발'])}${line('먼저',a['먼저 할 개발'])}</td><td>${dutyCell(d.id)}</td></tr>`}),'조건에 맞는 결정이 없습니다.')
+ }else if(pt==='rest'){
+  h+='<p>의견은 받았지만 노무사 확인, 내부 검토, 답할 질문처럼 <b>할 일이 남은 결정</b>만 모았습니다. 답을 받으면 ERP Map의 검토의견 입력에 결과와 함께 "검토 완료"라고 적거나, 여기서 [검토 완료로]를 누릅니다. 두 화면이 함께 바뀝니다.</p>';
+  h+=table([['남은 일','13%'],['결정','20%'],['남긴 의견'],['다음 할 일','24%'],['담당 · 기한','16%']],DEC.filter(d=>state(d)==='검토 중'&&pick(d)&&hit(d.id+d.title+kinds(d).join(' ')+opin(d).map(r=>r.opinion).join(' '))).sort((a,b)=>(kinds(a)[0]||'').localeCompare(kinds(b)[0]||'')||a.id.localeCompare(b.id)).map(d=>{const j=judge(d);return `<tr><td>${kinds(d).map(pill).join('<br>')||'–'}</td><td><a href="#${d.id}"><b>${d.id}</b> ${esc(d.title)}</a><span class="f">정할 사람: ${esc(d.meta['정할 사람'])}</span></td><td>${j.left.map(x=>`<div class="op">${esc(x.r.opinion)}<span class="f meta">${esc(x.r.byName)} · ${esc(new Date(x.r.created).toLocaleDateString('ko-KR'))}</span></div>`).join('')||(on?'':'로그인하면 보입니다')}<span class="f">${link(d.id,'의견 남기기')}</span></td><td>${esc(d.taken?.['다음 할 일']||'–')}${judged(d)}</td><td>${dutyCell(d.id)}</td></tr>`}),'검토가 남은 결정이 없습니다.')
  }else if(pt==='who'){
   h+='<p>대분류에 정한 사람은 그 아래 중분류로 내려갑니다. 중분류에 따로 정하면 그 값이 앞섭니다. 기능 하나하나의 담당자는 ERP Map의 개발 관리에서 정하고, 여기에는 그 수만 보입니다.</p>';const rows=[];
   for(const p of parts.filter(p=>!pp||p.code===pp))for(const r of [p,...(pp||pq.trim()?[...live.values()].filter(x=>x.code.length===5&&x.parent===p.code):[])]){const s=sm.filter(x=>x.code.startsWith(r.code+'-'));if(!hit(r.code+r.name+JSON.stringify(duty(r.code)||{})))continue;
@@ -123,7 +144,7 @@ function policy(){
  const at=document.activeElement?.id==='pq'&&$('pq').selectionStart;m.innerHTML=h;document.title='정책 결정대장 · 설계 산출물';if(at!==false){$('pq').focus();$('pq').setSelectionRange(at,at)}
  m.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{pt=b.dataset.pt;policy()});m.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{pf=b.dataset.pf;policy()});$('pp').onchange=e=>{pp=e.target.value;policy()};$('pq').oninput=e=>{pq=e.target.value;if(!e.isComposing)policy()};$('pq').addEventListener('compositionend',e=>{pq=e.target.value;policy()});wire(m)
 }
-const wire=m=>m.querySelectorAll('[data-duty]').forEach(b=>b.onclick=()=>assign(b.dataset.duty));
+const wire=m=>{m.querySelectorAll('[data-mark]').forEach(b=>b.onclick=()=>remark(b.dataset.mark,b.dataset.st));m.querySelectorAll('[data-duty]').forEach(b=>b.onclick=()=>assign(b.dataset.duty))};
 function assign(ref){
  const d=duty(ref)||{},g=$('dlg'),t=doc.get(ref),name=/^\d/.test(ref)?ref+' '+t.title:ref+' '+(live.get(ref)||{}).name,old=duties.filter(x=>x.ref===ref);
  $('names').innerHTML=[...new Set([...duties.flatMap(x=>[x.owner,x.deputy,x.dev]),...[...live.values()].map(x=>x.assignee)].filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');
@@ -132,8 +153,8 @@ function assign(ref){
  $('no').onclick=()=>g.close();$('ok').onclick=async()=>{$('ok').disabled=true;try{const b={ref,base:d.id||0};for(const k of ['owner','deputy','dev','due','note'])b[k]=$('f-'+k).value;duties=(await api('duty',b)).duties;g.close();const y=scrollY;draw();scrollTo(0,y)}catch(e){$('err').textContent=e.message;$('ok').disabled=false}};g.showModal()
 }
 function nav(){
- const id=now();let h=`<h2>메뉴</h2><a href="#menu"${id==='menu'?' aria-current="page"':''}>사업별 메뉴 <span class="pill">${MENUS.length}</span></a><a href="#codes"${id==='codes'?' aria-current="page"':''}>코드 판 대조 ${on?`<span class="pill ${ndiff()?'wait':'ok'}">${ndiff()?'차이 '+ndiff():'같음'}</span>`:''}</a><a href="#policy"${id==='policy'?' aria-current="page"':''}>정책 결정대장 <span class="pill wait">미결 ${DEC.filter(open).length}</span></a>`,k='';
- for(const d of DOCS){if(d.kind!==k){k=d.kind;h+=`<h2>${k}</h2>`}const n=changed(d).length;h+=`<a href="#${d.id}"${id===d.id?' aria-current="page"':''}><span>${esc((d.kind==='결정 기록'?d.id+' ':'')+d.title)}</span><span>${n?`<span class="pill wait" title="ERP Map에서 바뀐 코드">바뀜 ${n}</span> `:''}${pill(d.state)}</span></a>`}
+ const id=now();let h=`<h2>메뉴</h2><a href="#menu"${id==='menu'?' aria-current="page"':''}>사업별 메뉴 <span class="pill">${MENUS.length}</span></a><a href="#codes"${id==='codes'?' aria-current="page"':''}>코드 판 대조 ${on?`<span class="pill ${ndiff()?'wait':'ok'}">${ndiff()?'차이 '+ndiff():'같음'}</span>`:''}</a><a href="#policy"${id==='policy'?' aria-current="page"':''}>정책 결정대장 <span class="pill wait">${on&&DEC.some(d=>fresh(d).length)?'새 의견 '+DEC.reduce((n,d)=>n+fresh(d).length,0):'확정 전 '+DEC.filter(open).length}</span></a>`,k='';
+ for(const d of DOCS){if(d.kind!==k){k=d.kind;h+=`<h2>${k}</h2>`}const n=changed(d).length;h+=`<a href="#${d.id}"${id===d.id?' aria-current="page"':''}><span>${esc((d.kind==='결정 기록'?d.id+' ':'')+d.title)}</span><span>${n?`<span class="pill wait" title="ERP Map에서 바뀐 코드">바뀜 ${n}</span> `:''}${pill(d.apply?state(d):d.state)}</span></a>`}
  $('nav').innerHTML=h
 }
 const now=()=>{const h=decodeURIComponent(location.hash.slice(1));return h==='menu'||h==='codes'||h==='policy'||doc.has(h)?h:'home'};
@@ -148,12 +169,12 @@ function draw(){
  const d=doc.get(id),c=changed(d),rv=reviews.filter(r=>r.no===id);document.title=d.title+' · 설계 산출물';
  m.innerHTML=`<p class="meta">${Object.entries(d.meta).filter(([k,v])=>v&&!['산출물','제목'].includes(k)).map(([k,v])=>esc(k+': '+v)).join(' · ')}</p>`
   +(c.length?`<details class="box" open><summary>ERP Map에서 바뀐 코드 ${c.length}개가 이 문서에 나옵니다</summary><ul>${c.map(([k,x])=>`<li><b>${esc(k)}</b> ${x.text.map(esc).join(' · ')}</li>`).join('')}</ul><p class="meta">이름은 지금 값으로 함께 보입니다. 본문 설명이 여전히 맞는지는 문서를 고치는 사람이 확인합니다.</p></details>`:'')
-  +(d.apply||d.kind==='파트 설계'?`<div class="box">${dutyCell(id)}</div>`:'')
+  +(d.apply||d.kind==='파트 설계'?`<div class="box">${d.apply?pill(state(d))+' '+kinds(d).map(pill).join(' ')+judged(d):''}${dutyCell(id)}</div>`:'')
   +`<article>${d.html}</article>`
-  +(d.kind==='결정 기록'?`<h2>ERP Map 검토 의견 ${on?rv.length+'건':''}</h2>`+(on?(rv.length?`<div class="t"><table><thead><tr><th>언제</th><th>누가</th><th>구분</th><th>의견</th></tr></thead><tbody>${rv.map(r=>`<tr><td>${esc(new Date(r.created).toLocaleString('ko-KR'))}</td><td>${esc(r.byName)}${r.org?'<br>'+esc(r.org):''}</td><td>${esc(r.choice)}</td><td style="white-space:pre-wrap">${esc(r.opinion)}</td></tr>`).join('')}</tbody></table></div>`:'<p>아직 의견이 없습니다. ERP Map의 마스터코드 검토 › 근거등록 › 사내 결정에서 남깁니다.</p>'):'<p>ERP Map에 로그인하면 보입니다.</p>'):'');
+  +(d.kind==='결정 기록'?`<h2>ERP Map 검토 의견 ${on?rv.length+'건':''}</h2>`+(on?(rv.length?`<div class="t"><table><thead><tr><th>언제</th><th>누가</th><th>구분</th><th>의견</th></tr></thead><tbody>${rv.map(r=>`<tr><td>${esc(new Date(r.created).toLocaleString('ko-KR'))}</td><td>${esc(r.byName)}${r.org?'<br>'+esc(r.org):''}</td><td>${isNew(d,r)?'<span class="pill wait">새 의견</span> ':''}${esc(r.choice)}</td><td style="white-space:pre-wrap">${esc(r.opinion)}</td></tr>`).join('')}</tbody></table></div>`:'<p>아직 의견이 없습니다.</p>')+`<p>${link(id,'의견 남기기')}</p>`:'<p>ERP Map에 로그인하면 보입니다.</p>'):'');
  m.querySelectorAll('article table').forEach(t=>{const x=document.createElement('div');x.className='t';t.replaceWith(x);x.append(t)});
  m.querySelectorAll('code.language-mermaid').forEach(x=>{const y=document.createElement('div');y.className='mermaid';y.textContent=x.textContent;x.parentNode.replaceWith(y)});
- m.querySelectorAll('article a[href^="#"]').forEach(a=>{const t=doc.get(decodeURIComponent(a.hash.slice(1)));if(t&&t.kind==='결정 기록')a.insertAdjacentHTML('afterend',' '+pill(t.state))});
+ m.querySelectorAll('article a[href^="#"]').forEach(a=>{const t=doc.get(decodeURIComponent(a.hash.slice(1)));if(t&&t.kind==='결정 기록')a.insertAdjacentHTML('afterend',' '+pill(state(t)))});
  wire(m);chips(m.querySelector('article'));figures(m,++no)
 }
 let tool=null;
@@ -170,8 +191,8 @@ async function sync(){
  try{
   const [s,d,v,u,a]=await Promise.all([api('state'+(rev===null?'':'?rev='+rev)),api('dict'),api('decision'),api('duty'),api('master')]);me=s.me;duties=u.duties;answers=a.answers;
   if(s.state){live=index(s.state);rev=s.state.rev}
-  const g=new Map(d.groups.map(x=>[x.group,{code:x.group,name:x.name,codes:[],owner:x.owner,ref:x.ref,use:x.use}]));for(const c of d.codes)g.get(c.group)?.codes.push([c.code,c.name,c.use]);dict=g;reviews=v.reviews;
-  const next=rev+JSON.stringify([...g.values()])+[reviews.length,duties[0]?.id,answers[0]?.id,me.role];if(next!==sig||!on){sig=next;on=true;const y=scrollY;if(now()==='menu'&&$('list')){nav();menus()}else draw();scrollTo(0,y)}
+  const g=new Map(d.groups.map(x=>[x.group,{code:x.group,name:x.name,codes:[],owner:x.owner,ref:x.ref,use:x.use}]));for(const c of d.codes)g.get(c.group)?.codes.push([c.code,c.name,c.use]);dict=g;reviews=v.reviews;marks=v.marks;
+  const next=rev+JSON.stringify([...g.values()])+[reviews.length,marks[0]?.id,duties[0]?.id,answers[0]?.id,me.role];if(next!==sig||!on){sig=next;on=true;const y=scrollY;if(now()==='menu'&&$('list')){nav();menus()}else draw();scrollTo(0,y)}
   const n=[...new Set([...base.keys(),...live.keys()])].filter(diff).length;
   $('live').textContent=`ERP Map과 연결됨 · 기준판 ${VER}과 다른 분류 ${n}개 · ${new Date().toLocaleTimeString('ko-KR')} 확인`
  }catch(e){$('live').textContent=e.message+' 마지막으로 받은 내용을 보입니다.'}

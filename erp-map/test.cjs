@@ -76,6 +76,19 @@ async function req(url,body,cookie='',status=200){
  const {reviews}=await req('decision',{no:'001',opinion:'더 볼 것'},e);
  assert.equal(reviews.length,2);assert.equal(reviews[1].choice,'다른 안');assert.equal(reviews[1].byRole,'viewer');assert.equal(reviews[0].byRole,'editor');
  assert.equal((await req('decision',null,a)).reviews.length,2);await req('decision',null,'',401);
+ // 검토가 끝났는지 판단(review.js): 두 화면이 같은 함수를 씀
+ {const R=require('./review.js');let n=0;const L=(...a)=>a.map(([opinion,byId='a',choice=''])=>({id:++n,opinion,byId,choice})),J=(...a)=>R.judge(L(...a)),is=(j,s,k='')=>{assert.equal(j.s,s,JSON.stringify(j));assert.equal(j.kinds.join(),k)};
+  is(J(),'');is(J(['제안에 동의합니다.']),'완료');is(J(['노무사 검토 필요']),'진행','노무사 확인');is(J(['모든 사업장이 같은 규칙을 적용해야하는지 노무사님께 검토 필요']),'진행','노무사 확인');
+  is(J(['구간은 30km 이상\n유류비는 내부 검토 필요']),'진행','내부 검토');is(J(['이건 무슨 의미일까요?']),'진행','질문에 답하기');is(J(['포함되어있으면 포함. 그렇지 않으면 불포함']),'진행','조건 정하기');is(J(['좋습니다','a','추가 확인 필요']),'진행','추가 확인');
+  is(J(['노무사 검토 필요'],['노무사 검토 완료. 1.5배로 적립','b']),'완료');is(J(['노무사 검토 완료되면 정함']),'진행','노무사 확인');is(J(['추가 검토 필요 없음']),'완료');is(J(['무슨 의미일까요?'],['본사는 회계연도 기준']),'완료');is(J(['무슨 의미일까요?'],['이런 뜻입니다','b']),'진행','질문에 답하기');
+  is(J(['동의','a','제안 동의'],['이 안이 낫다','b','다른 안']),'진행','의견이 갈림');
+  const l=L(['노무사 검토 필요']),m=[{id:1,state:'완료',last:l[0].id,note:'답 받음'}];is(R.judge(l,m),'완료');is(R.judge([...l,...L(['다시 확인 필요','b'])],m),'진행','노무사 확인,추가 확인');is(R.judge(l,[...m,{id:2,state:'',last:l[0].id}]),'진행','노무사 확인');
+  assert.equal(R.state('미결',R.judge(l)),'검토 중');assert.equal(R.state('확정',R.judge(l)),'확정');assert.equal(R.state('미결',R.judge([])),'미결')}
+ // 사람이 바꾼 판단: 조회자는 못 바꿈, 완료에는 이유, 의견 없는 결정·그사이 새 의견은 막음
+ {const last=reviews[0].id;await req('decisionmark',{no:'001',state:'완료',last,note:'답 받음'},v,403);
+  for(const b of [{no:'001',state:'완료',last},{no:'001',state:'끝',last,note:'x'},{no:'099',state:'완료',last,note:'x'}])await req('decisionmark',b,e,400);
+  await req('decisionmark',{no:'001',state:'완료',last:last-1,note:'x'},e,409);const r=await req('decisionmark',{no:'001',state:'완료',last,note:'답 받음'},e);assert.equal(r.marks[0].state,'완료');assert.equal(r.reviews.length,2);assert.equal((await req('decision',null,v)).marks.length,1)}
+ console.log('PASS: review judgement rules and manual mark (viewer blocked, reason needed, stale opinion blocked)');
  // 책임자·개발 담당 배정: 조회자는 보기만, 없는 분류·틀린 날짜·늦은 저장을 막고 이력은 쌓임
  await req('duty',{ref:'003',owner:'직원 A'},v,403);await req('duty',null,'',401);
  for(const b of [{ref:'3'},{ref:'ZZ'},{ref:'HR-99'},{ref:'HR-04-01'},{ref:'003',due:'2027-02-30'},{ref:'003',due:'내일'},{ref:'003',owner:'x'.repeat(41)}])await req('duty',b,e,400);

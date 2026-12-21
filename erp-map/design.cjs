@@ -34,8 +34,8 @@ function load(){
    return pages[path.basename(p)]?`[${t}](${pages[path.basename(p)]})`:t
   });
   // 결정 기록의 '적용과 개발' 칸 → 정책 결정대장
-  const sec=kind==='결정 기록'&&body.match(/^## 적용과 개발\n([\s\S]*?)(?=^## )/m),apply=sec?Object.fromEntries([...sec[1].matchAll(/^- ([^:\n]+): *(.*)$/gm)].map(m=>[m[1],m[2].trim()])):undefined;
-  return {id,kind,apply,title:meta['제목']||meta['산출물']||(meta['파트']?meta['코드']+' '+meta['파트']:'산출물 진행표'),state:meta['상태']||'',meta,html:marked.parse(src)}
+  const part=h=>{const sec=kind==='결정 기록'&&body.match(new RegExp('^## '+h+'\\n([\\s\\S]*?)(?=^## )','m'));return sec?Object.fromEntries([...sec[1].matchAll(/^- ([^:\n]+): *(.*)$/gm)].map(m=>[m[1],m[2].trim()])):undefined},apply=part('적용과 개발'),taken=part('검토 의견 반영');
+  return {id,kind,apply,taken,title:meta['제목']||meta['산출물']||(meta['파트']?meta['코드']+' '+meta['파트']:'산출물 진행표'),state:meta['상태']||'',meta,html:marked.parse(src)}
  })
 }
 const json=v=>JSON.stringify(v).replaceAll('<','\\u003c');
@@ -50,7 +50,8 @@ function page(mode='local'){
  // 확인 질문(답은 ERP Map DB)과 근태 모듈의 미결정 D1~D9
  const ask=[...csv(read(path.join(root,'master-code','check_questions.csv'))).map(r=>[r['키'],r['질문'],r['지금 안']]),...JSON.parse(read(path.join(root,'module-dev','attendance.json'))).open.map(o=>['근태 모듈 '+o.id,o.item,o.default])];
  const ver=read(path.join(__dirname,'version.txt')).trim();
- return read(path.join(__dirname,'design.html')).replace('/*DATA*/',()=>`const MODE=${json(mode)},VER=${json(ver)},BASE=${json(seed)},DOCS=${json(load())},MENUS=${json(menus)},DICT=${json(dict)},LINK=${json(link)},MASTER=${json(master)},ASK=${json(ask)};`)
+ return read(path.join(__dirname,'design.html')).replace('/*DATA*/',()=>`${read(path.join(__dirname,'review.js'))}
+const MODE=${json(mode)},VER=${json(ver)},BASE=${json(seed)},DOCS=${json(load())},MENUS=${json(menus)},DICT=${json(dict)},LINK=${json(link)},MASTER=${json(master)},ASK=${json(ask)};`)
 }
 // 그림 도구(Mermaid)만 CDN에서 받음. web/design.php와 같게 맞춤
 const csp="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";

@@ -65,9 +65,12 @@ def main():
     linked = Counter()
     for d in read_decisions():
         with open(os.path.join(DEC, d['file']), encoding='utf-8-sig') as f:
-            a = dict(re.findall(r'^- ([^:\n]+): *(.*)$', section(f.read(), '적용과 개발'), re.M))
+            a = dict(re.findall(r'^- ([^:\n]+): *(.*)$', section(text := f.read(), '적용과 개발'), re.M))
         for k in APPLY:
             if not a.get(k, '').strip(): err.append(f"결정 {d['no']}: '적용과 개발'의 {k} 칸이 비었음")
+        got = section(text, '검토 의견 반영')
+        if got and not re.search(r'^- 여기까지 담음: *\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\S*(Z|[+-]\d\d:\d\d)$', got, re.M):
+            err.append(f"결정 {d['no']}: '검토 의견 반영'의 여기까지 담음에 시각이 없음")
         for c in a.get('막는 기능', '').split():
             if c != '없음' and c not in codes: err.append(f"결정 {d['no']}: 없는 기능 코드 {c}")
         for q in a.get('묶인 질문', '').split(' · '):

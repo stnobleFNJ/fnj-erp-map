@@ -45,7 +45,7 @@ function common(){
  try{const {patches,...c}=JSON.parse(fs.readFileSync(path.join(__dirname,'..','master-code','common_code.json'),'utf8'));return JSON.stringify(c).replaceAll('<','\\u003c')}catch{return '{"categories":[],"groups":[],"reserved":[]}'}   // 일괄 수정 목록(patches)은 서버만 씀
 }
 function page(mode){
- const parts={THEME:read('style.css'),MODEL:read('core.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv'),MODULES:modules(),REVIEW:review(),DECISIONS:decisions(),COMMON:common()};
+ const parts={THEME:read('style.css'),MODEL:read('core.js')+'\n'+read('review.js'),EXCEL:read('excel.js'),MODE:JSON.stringify(mode),APP:app(),SEED:mode==='offline'?read('seed.json').replaceAll('<','\\u003c'):'null',MASTER:master(),MASTERQ:master('check_questions.csv'),MODULES:modules(),REVIEW:review(),DECISIONS:decisions(),COMMON:common()};
  return read('index.html').replace(/\/\*([A-Z]+)\*\//g,(_,k)=>parts[k]);
 }
 if(require.main===module){

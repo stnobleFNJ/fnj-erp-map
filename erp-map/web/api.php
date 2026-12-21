@@ -69,6 +69,11 @@ function review_list($db){
   $rows=q($db,'SELECT id,dno AS `no`,choice,org,opinion,by_id AS byId,by_name AS byName,by_role AS byRole,created FROM ERP_DECISION_REVIEW ORDER BY id DESC')->fetchAll();
   foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
 }
+function decision_data($db){
+  $marks=q($db,'SELECT id,dno AS `no`,state,`last`,note,by_name AS byName,created FROM ERP_DECISION_MARK ORDER BY id DESC')->fetchAll();
+  foreach($marks as &$m){$m['id']=(int)$m['id'];$m['last']=(int)$m['last'];}
+  return ['reviews'=>review_list($db),'marks'=>$marks];
+}
 // ---- 근태 화면 데이터 차이(웹에만 있음) — 확인(ok)·처리 방법(plan)·메모(memo)를 바꿀 때마다 한 줄씩 쌓음
 function tk_input($d){
   if(!is_array($d))throw new UserError('요청 내용을 확인하세요.');
@@ -119,10 +124,10 @@ try{
   if($method==='GET'){
     if($action==='session')json_out(['me'=>$me,'first'=>$setupOk()]);
     if($action==='matchinbox'&&key_ok())json_out(['requests'=>match_list($db,false)]);
-    if($action==='masterinbox'&&key_ok())json_out(['inputs'=>master_list($db),'answers'=>answer_list($db),'reviews'=>review_list($db)]);
+    if($action==='masterinbox'&&key_ok())json_out(['inputs'=>master_list($db),'answers'=>answer_list($db)]+decision_data($db));
     if(!$me)fail('세션이 만료됐습니다.',401);
     if($action==='master')json_out(['inputs'=>master_list($db),'answers'=>answer_list($db)]);
-    if($action==='decision')json_out(['reviews'=>review_list($db)]);
+    if($action==='decision')json_out(decision_data($db));
     if($action==='duty')json_out(['duties'=>duty_list($db)]);
     if($action==='matchreq')json_out(['requests'=>match_list($db,true)]);
     if($action==='dict')json_out(isset($_GET['log'])&&is_string($_GET['log'])?['log'=>Dict::history($db,$_GET['log'])]:Dict::rows($db));
@@ -192,7 +197,18 @@ try{
   }
   if($action==='decision'){
     q($db,'INSERT INTO ERP_DECISION_REVIEW(dno,choice,org,opinion,by_id,by_name,by_role,created) VALUES(?,?,?,?,?,?,?,?)',array_merge(decision_input($data),[$me['id'],$me['name'],$me['role'],gmdate('c')]));
-    json_out(['reviews'=>review_list($db)]);
+    json_out(decision_data($db));
+  }
+  // 검토가 끝났는지 사람이 바꿈(편집자 이상). 완료로 바꿀 때는 이유를 남김. state가 비면 자동 판단으로 돌아감
+  if($action==='decisionmark'){
+    if($me['role']==='viewer')fail('편집자 이상만 검토 상태를 바꿀 수 있습니다.',403);
+    $s=function($k)use($data){return isset($data[$k])&&is_scalar($data[$k])?trim((string)$data[$k]):'';};$no=$s('no');$state=$s('state');$note=$s('note');
+    if(!in_array($state,['완료','진행',''],true)||mb_strlen($note,'UTF-8')>500)throw new UserError('검토 상태와 500자 이하 이유를 보내세요.');
+    $last=(int)q($db,'SELECT MAX(id) FROM ERP_DECISION_REVIEW WHERE dno=?',[$no])->fetchColumn();
+    if(!$last)throw new UserError('의견이 있는 결정만 바꿀 수 있습니다.');if($state==='완료'&&$note==='')throw new UserError('검토가 끝났다고 본 이유를 적으세요.');
+    if($last!==(int)$s('last'))fail('그사이 새 의견이 들어왔습니다. 의견을 확인한 뒤 다시 바꾸세요.',409);
+    q($db,'INSERT INTO ERP_DECISION_MARK(dno,state,`last`,note,by_id,by_name,created) VALUES(?,?,?,?,?,?,?)',[$no,$state,$last,$note,$me['id'],$me['name'],gmdate('c')]);
+    json_out(decision_data($db));
   }
   if($action==='duty'){
     if($me['role']==='viewer')fail('편집자 이상만 배정할 수 있습니다.',403);
