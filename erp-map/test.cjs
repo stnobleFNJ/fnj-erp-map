@@ -133,7 +133,7 @@ async function req(url,body,cookie='',status=200){
  assert.equal((await fetch(base+'design')).status,401);
  {const r=await fetch(base+'design',{headers:{Cookie:v}});assert.equal(r.status,200);const t=await r.text();assert.match(t,/설계 산출물/);assert(!t.includes('/*DATA*/'));
   const D=require('./design.cjs').load(),ids=new Set(D.map(x=>x.id));assert.equal(ids.size,D.length);assert(!ids.has('016'));
-  for(const d of D)for(const m of d.html.matchAll(/href="([^"]+)"/g))assert(/^https?:/.test(m[1])||['erd','match','#policy'].includes(m[1])||ids.has(decodeURIComponent(m[1].slice(1))),d.id+' 링크 '+m[1])}
+  for(const d of D)for(const m of d.html.matchAll(/href="([^"]+)"/g))assert(/^https?:/.test(m[1])||['erd','match','#policy','#flow','#menu','#codes'].includes(m[1])||ids.has(decodeURIComponent(m[1].slice(1))),d.id+' 링크 '+m[1])}
  console.log('PASS: code match, ERD and design pages needs login, viewer can open');
  // 현행화 요청: 조회자도 남김, 대기 중이면 하나만, 사내 PC는 동기화 키로 받아 완료 처리
  await req('matchreq',{},'',401);

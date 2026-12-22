@@ -13,6 +13,7 @@ code{background:#eef2f6;padding:1px 5px;border-radius:4px}blockquote{margin:16px
 .meta{color:#5a6a7a;font-size:14px}.pill{font-size:12px;padding:0 7px;border-radius:9px;background:#e6ebf0;color:#3d4f60;white-space:nowrap;font-weight:400}.pill.ok{background:#d8efe0;color:#155c33}.pill.wait{background:#fdebd0;color:#7a4a00}
 .k{border-bottom:1px dotted #6b8199;cursor:help}.k.ch{background:#fff0d6;border-bottom:2px solid #d98200}.k.no{background:#fde2e0;border-bottom:2px solid #c0392b}.k small{color:#7a4a00;margin-left:4px}.k.no small{color:#96281b}
 .box{border:1px solid #e3c284;background:#fffaf0;border-radius:8px;padding:10px 16px;margin:14px 0}.box summary{cursor:pointer;font-weight:700}.mermaid{overflow-x:auto;text-align:center;margin:18px 0}
+.swim{margin:14px 0 6px}.swim figcaption{font-size:13.5px;color:#5a6a7a;margin-bottom:6px}.sw{overflow-x:auto;border:1px solid #dde4ea;border-radius:8px;background:#fff}.sw svg{display:block;font-family:inherit}.sw .l0{fill:#fff}.sw .l1{fill:#f6f8fb}.sw .lh{fill:#eaf0f6;stroke:#d5dde5}.sw .ln{font-size:12.5px;font-weight:700;fill:#2d4256;text-anchor:middle}.sw .bx rect{fill:#fff;stroke:#4a7fb5;stroke-width:1.4}.sw .bx.sy rect{fill:#f3f5f7;stroke:#7d8b99;stroke-dasharray:4 3}.sw .bx.hd rect{fill:#fff7ea;stroke:#d98200}.sw .bx:hover rect{stroke-width:2.6}.sw .bh{font-size:11.5px;font-weight:700;fill:#1f4e79}.sw .hd .bh{fill:#7a4a00}.sw .bj{font-size:13px;fill:#1d2b38}.sw .bg{font-size:11.5px;fill:#5a6a7a}.sw .ar{fill:none;stroke:#4d6378;stroke-width:1.5;marker-end:url(#ah)}.sw .ar.d{stroke-dasharray:4 3}.sw .pt rect{fill:#1f4e79}.sw .pc{fill:#fff;font-size:12.5px;font-weight:700;text-anchor:middle}h2.pt{font-size:25px;border-bottom:3px solid #1f4e79;margin-top:54px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;align-items:center}button,input{font:inherit;padding:6px 14px;border:1px solid #c4d0dc;border-radius:8px;background:#fff;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#1f4e79;color:#fff}input{width:290px;max-width:100%}
 .g td{background:#f2f6fa;font-weight:700}.f{display:block;font-size:13.5px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}.tiles div{border:1px solid #dde4ea;border-radius:8px;padding:8px 14px}.tiles b{display:block;font-size:24px;line-height:1.3}.none{color:#8a4b00}select,textarea{font:inherit;padding:6px 10px;border:1px solid #c4d0dc;border-radius:8px;background:#fff;color:inherit;max-width:100%}
@@ -152,15 +153,82 @@ function assign(ref){
  g.innerHTML=`<h2 id="dt">${esc(name)}</h2><p class="meta">이름은 ERP Map에만 저장되고 저장소 문서에는 적지 않습니다.${/^\d/.test(ref)?'':' 비워 두면 위 분류의 값을 따릅니다.'}</p>${f('owner','업무 책임자 — 끝까지 챙기는 한 명')}${f('deputy','대체자 — 자리를 비울 때')}${f('dev','개발 담당')}${f('due','기한','type="date"')}<label>메모<textarea id="f-note" rows="2" maxlength="500">${esc(d.note)}</textarea></label><p id="err" role="alert" class="none"></p><div class="bar"><button type="button" id="ok">저장</button><button type="button" id="no">닫기</button></div>${old.length?`<details><summary>바뀐 기록 ${old.length}건</summary>${old.map(x=>`<span class="f">${esc(new Date(x.created).toLocaleString('ko-KR'))} · ${esc(x.byName)} — 책임 ${esc(x.owner||'미정')} · 개발 ${esc(x.dev||'미정')} · 기한 ${esc(x.due||'미정')}</span>`).join('')}</details>`:''}`;
  $('no').onclick=()=>g.close();$('ok').onclick=async()=>{$('ok').disabled=true;try{const b={ref,base:d.id||0};for(const k of ['owner','deputy','dev','due','note'])b[k]=$('f-'+k).value;duties=(await api('duty',b)).duties;g.close();const y=scrollY;draw();scrollTo(0,y)}catch(e){$('err').textContent=e.message;$('ok').disabled=false}};g.showModal()
 }
+// 업무 흐름(B1): 단계·지금 상태는 분류표 '사업 운영 흐름', 주고받는 것·사업 구분 표시는 B1 문서, 코드 이름·사업 구분 표시(L~N)는 ERP Map 지금 값
+const TYPES=['국가사업','CX','일반사업'],KIND=['씀','바꿔 씀','경우에 따라','생략'];
+let ft='',fo=false,fq='',fm='step',fp='',fmod='';
+const PARTS=DOCS.filter(d=>d.kind==='파트 설계'),MODS=PARTS.flatMap(d=>(d.mods||[]).map(x=>({...x,part:d.id})));
+const kindOf=v=>{const k=KIND.slice().sort((a,b)=>b.length-a.length).find(k=>(v||'').startsWith(k));return {k:k||'',rest:(v||'').slice((k||'').length).trim().replace(/^\((.*)\)$/,'$1')}};
+// SD-01~05 · PJ-02 · PJ-01-04 → 세분류 목록(ERP Map 지금 분류)
+function expand(s){
+ const all=[...live.keys()].filter(c=>c.length===8),out=new Set();
+ for(const t of (s||'').split(/[·\s]+/).filter(Boolean)){const m=t.match(/^([A-Z]{2})-(\d\d)~(\d\d)$/);
+  if(m){for(const c of all)if(c.startsWith(m[1]+'-')&&+c.slice(3,5)>=+m[2]&&+c.slice(3,5)<=+m[3])out.add(c)}else if(/^[A-Z]{2}-\d\d$/.test(t)){for(const c of all)if(c.startsWith(t+'-'))out.add(c)}else if(live.has(t))out.add(t)}
+ return [...out]
+}
+// 문서의 표시와 분류표 표시(L~N, ERP Map 지금 값)가 다르게 말하면 확인 필요
+function check(cs,i,k){
+ const u=cs.map(c=>(live.get(c)?.usage||'000')[i]),n2=u.filter(x=>x==='2').length,n=u.filter(x=>x!=='0').length;
+ const mark=`분류표 ● ${n2} · ○ ${n-n2} · 없음 ${u.length-n}`;
+ if(k==='생략'&&n2)return {warn:'생략인데 분류표는 ● '+n2+'개',mark};
+ if((k==='씀'||k==='바꿔 씀')&&u.length&&!n)return {warn:'쓰는데 분류표 표시가 없음',mark};
+ return {warn:'',mark}
+}
+function flow(){
+ if(fm==='mod')return modFlow();
+ const m=$('main'),B=doc.get('B1'),S=B?.steps||{},rows=FLOW.filter(r=>/^\d+$/.test(r[0])),common=FLOW.filter(r=>r[0]==='공통'),q=fq.trim().toLowerCase();
+ const info=rows.map(r=>{const s=S[r[0]]||{},cs=expand(r[6]),mids=new Set(cs.map(c=>c.slice(0,5)));
+  const ty=TYPES.map((t,i)=>{const v=kindOf(s[t]);return {t,...v,...check(cs,i,v.k)}});
+  const req=FIELD.filter(f=>f[4].split(/[·\s]+/).some(c=>cs.includes(c))),lk=LINKS.filter(l=>l[5].split(/[·\s]+/).some(c=>mids.has(c.slice(0,5))));
+  const dec=[...new Set([...words(s['기다리는 결정'],' · '),...DEC.filter(d=>words(d.apply['막는 기능'],' ').some(c=>cs.includes(c)||mids.has(c))).map(d=>d.id)])].sort().map(id=>doc.get(id)).filter(Boolean);
+  return {r,s,cs,ty,req,lk,dec}});
+ const sel=ft?TYPES.indexOf(ft):-1,shown=info.filter(x=>(sel<0||fo||x.ty[sel].k!=='생략')&&(!q||(x.r.join(' ')+JSON.stringify(x.s)+x.cs.map(c=>live.get(c)?.name).join(' ')).toLowerCase().includes(q)));
+ const cnt=k=>sel<0?'–':info.filter(x=>x.ty[sel].k===k).length,warn=info.reduce((n,x)=>n+x.ty.filter((y,i)=>(sel<0||i===sel)&&y.warn).length,0);
+ let h=`<h1>업무 흐름</h1><p>사업 한 건이 지나는 17단계에서 누가 입력하고 누구에게 넘기는지, 다음 단계로 가는 조건과 취소·반려를 봅니다. 사업 구분을 고르면 그 구분에서 쓰는 단계만 남습니다. 단계와 지금 상태는 분류표 '사업 운영 흐름' 시트에서, 주고받는 것과 사업 구분 표시는 <a href="#B1">B1 업무 흐름도</a> 문서에서, 코드 이름과 분류표의 사업 구분 표시(●○)는 ERP Map 지금 값에서 가져옵니다. 문서의 표시와 분류표 표시가 다르면 <span class="pill wait">확인 필요</span>로 보입니다.</p>${B?'':'<p class="box">B1 문서를 찾지 못해 분류표 자료만 보입니다.</p>'}${modeBar()}
+ <div class="bar" role="group" aria-label="사업 구분">${['',...TYPES].map(t=>`<button type="button" data-ft="${t}" aria-pressed="${ft===t}">${t||'모든 구분'}</button>`).join('')}${sel<0?'':`<label class="meta"><input type="checkbox" id="fo" style="width:auto"${fo?' checked':''}> 생략 단계도 보기</label>`}<input id="fq" type="search" aria-label="단계 찾기" placeholder="단계·사람·자료·코드로 찾기" value="${esc(fq)}"></div>
+ <div class="tiles">${[['씀',cnt('씀')],['바꿔 씀',cnt('바꿔 씀')],['경우에 따라',cnt('경우에 따라')],['생략',cnt('생략')],['확인 필요',warn],['ERP에 없는 단계',rows.filter(r=>r[7]==='없음').length+' / '+rows.length],['현장 요청 높음',info.reduce((n,x)=>n+x.req.filter(f=>/^높음/.test(f[3])).length,0)],['기다리는 결정(확정 전)',new Set(info.flatMap(x=>x.dec.filter(open).map(d=>d.id))).size]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>`;
+ const tyCell=x=>x.ty.filter((y,i)=>sel<0||i===sel).map(y=>`<span class="f">${sel<0?`<b>${y.t}</b> `:''}${pill(y.k||'표시 없음')}${y.rest?' '+esc(y.rest):''}${y.warn?` <span class="pill wait" title="${esc(y.mark)}">확인 필요</span><span class="f meta">${esc(y.warn)}</span>`:`<span class="f meta">${esc(y.mark)}</span>`}</span>`).join('');
+ const line=(a,b)=>b?`<span class="f"><b>${a}</b> ${esc(b)}</span>`:'';
+ h+=`<p class="meta">${shown.length}단계${sel>=0&&!fo?` · 생략 ${cnt('생략')}단계는 숨김`:''}</p><div class="t"><table id="ft"><thead><tr><th style="width:15%">단계</th><th>주고받는 것</th><th style="width:19%">취소·반려 · 담당 변경</th><th style="width:17%">${sel<0?'사업 구분':esc(ft)}</th><th style="width:20%">연결</th></tr></thead><tbody>${shown.map(({r,s,cs,req,lk,dec,ty})=>`<tr${sel>=0&&ty[sel].k==='생략'?' style="opacity:.55"':''}><td><b>${esc(r[0]+' '+r[1])}</b><span class="f">${esc(r[2])}</span><span class="f">${pill('ERP '+r[7])} ${pill(r[8])}${r[9]?' '+pill('우선 '+r[9]):''}</span><span class="f meta">지금: ${esc(r[3])}</span></td>
+  <td>${line('시작',s['시작하는 일'])}${line('입력',s['입력하는 사람'])}${line('넘겨받음',s['넘겨받는 사람'])}${line('남는 자료',s['남는 자료'])}${line('다음 조건',s['다음 단계로 가는 조건'])}${B?'':line('막히는 점',r[4])}</td>
+  <td>${line('취소·반려',s['취소·반려되면'])}${line('넘길 것',s['담당이 바뀌면 넘길 것'])}</td><td>${tyCell({ty})}</td>
+  <td><span class="f">${r[6].split(/\s*·\s*/).map(c=>{const k=c.slice(0,5);return MODS.some(x=>x.code===k)?`<a href="#flow" data-mod="${k}">${esc(c)}</a>`:esc(c)}).join(' · ')}</span>${dec.map(d=>`<span class="f"><a href="#${d.id}">${d.id} ${esc(d.title)}</a> ${pill(state(d))}</span>`).join('')}${req.length?`<details><summary>현장 요청 ${req.length}</summary>${req.map(f=>`<span class="f">${pill(f[3])} ${esc(f[1])}</span>`).join('')}</details>`:''}${lk.length?`<details><summary>연동 ${lk.length}</summary>${lk.map(l=>`<span class="f">${esc(l[1])} (${esc(l[2])}) — ${esc(l[4])}</span>`).join('')}</details>`:''}<span class="f meta">세분류 ${cs.length}개</span></td></tr>`).join('')||'<tr><td colspan="5">찾는 단계가 없습니다.</td></tr>'}</tbody></table></div>`;
+ h+=`<h2>모든 단계에 걸친 일</h2><div class="t"><table><thead><tr><th style="width:15%">일</th><th>지금</th><th>ERP에 필요한 것</th><th style="width:20%">분류 코드</th></tr></thead><tbody>${common.map(r=>`<tr><td><b>${esc(r[1])}</b><span class="f">${pill('ERP '+r[7])} ${pill(r[8])}</span></td><td>${esc(r[3])}<span class="f meta">${esc(r[4])}</span></td><td>${esc(r[5])}</td><td>${esc(r[6])}</td></tr>`).join('')}</tbody></table></div><p class="meta">사례로 따라가 보기와 정할 것은 <a href="#B1">B1 문서</a> 6·7장에 있습니다. 담당 팀과 기한은 <a href="#policy">정책 결정대장</a>에서 정합니다.</p>`;
+ const at=document.activeElement?.id==='fq'&&$('fq').selectionStart;m.innerHTML=h;document.title='업무 흐름 · 설계 산출물';if(at!==false){$('fq').focus();$('fq').setSelectionRange(at,at)}
+ m.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{ft=b.dataset.ft;flow()});if($('fo'))$('fo').onchange=e=>{fo=e.target.checked;flow()};$('fq').oninput=e=>{fq=e.target.value;if(!e.isComposing)flow()};$('fq').addEventListener('compositionend',e=>{fq=e.target.value;flow()});
+ m.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{fm=b.dataset.fm;flow()});goMod(m);
+ chips($('ft'))
+}
+// 모듈별 흐름: 파트 설계 문서 3장(모듈마다 한 소절)을 그대로 보이고, 코드 이름은 ERP Map 지금 값으로
+const modeBar=()=>`<div class="bar" role="group" aria-label="흐름 보기">${[['step','사업 17단계'],['mod','모듈별 '+MODS.length+' / '+[...live.values()].filter(r=>r.code.length===5).length]].map(([k,t])=>`<button type="button" data-fm="${k}" aria-pressed="${fm===k}">${t}</button>`).join('')}</div>`;
+const goMod=m=>m.querySelectorAll('[data-mod]').forEach(a=>a.onclick=e=>{e.preventDefault();fm='mod';fmod=a.dataset.mod;fp=fmod.slice(0,2);flow();scrollTo(0,0)});
+function modFlow(){
+ const m=$('main'),all=[...live.values()].filter(r=>r.code.length===5),q=fq.trim().toLowerCase(),nm=c=>(live.get(c)||base.get(c)||{name:''}).name;
+ if(!fp)fp=(PARTS.find(d=>d.mods)||PARTS[0]||{}).id||'';
+ const P=doc.get(fp),mine=fp==='*'?all:all.filter(r=>r.parent===fp),done=fp==='*'?MODS:MODS.filter(x=>x.part===fp),list=done.filter(x=>(!fmod||x.code===fmod)&&(!q||(x.code+x.name+x.html.replace(/<[^>]+>/g,' ')).toLowerCase().includes(q)));
+ const wait=d=>[...new Set((d.html.match(/기다리는 결정:([\s\S]*?)<\/li>/)?.[1].replace(/<[^>]+>/g,' ').match(/\b0\d\d\b/g))||[])].map(id=>doc.get(id)).filter(Boolean);
+ let h=`<h1>업무 흐름 · 모듈별</h1><p>모듈(중분류)마다 일이 어디서 시작해 누구를 거쳐 무엇을 남기고 어디로 넘어가는지 봅니다. 내용은 각 파트 설계 문서의 <b>3장 업무 흐름</b>에서, 코드 이름은 ERP Map 지금 값에서 가져옵니다. 문서를 고치면 새로고침만 하면 됩니다. 사업 한 건 전체는 '사업 17단계'에서 봅니다.</p>${modeBar()}
+ <div class="bar"><select id="fp" aria-label="파트"><option value="*"${fp==='*'?' selected':''}>모든 파트 — ${MODS.length} / ${all.length}</option>${PARTS.map(d=>`<option value="${d.id}"${d.id===fp?' selected':''}>${esc(d.title)} — ${(d.mods||[]).length} / ${all.filter(r=>r.parent===d.id).length}</option>`).join('')}</select><select id="fmod" aria-label="모듈"><option value="">모든 모듈</option>${mine.map(r=>`<option value="${r.code}"${r.code===fmod?' selected':''}${done.some(x=>x.code===r.code)?'':' disabled'}>${r.code} ${esc(r.name)}${done.some(x=>x.code===r.code)?'':' (흐름 없음)'}</option>`).join('')}</select><input id="fq" type="search" aria-label="모듈 흐름 찾기" placeholder="사람·자료·코드로 찾기" value="${esc(fq)}"></div>
+ <div class="tiles">${[['흐름을 쓴 모듈(전체)',MODS.length+' / '+all.length],[fp==='*'?'모든 파트':'이 파트',done.length+' / '+mine.length],[fp==='*'?'표 줄(단계)':'이 파트 표 줄',done.reduce((n,x)=>n+(x.html.match(/<tr>/g)||[]).length-1,0)],['기다리는 결정(확정 전)',new Set(done.flatMap(x=>wait(x).filter(open).map(d=>d.id))).size]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}</div>`;
+ if(!done.length)h+=`<p class="box">${esc(P?.title||fp)} 문서의 3장에 아직 모듈 흐름이 없습니다.</p>`;
+ if(P?.link3&&!fmod&&!q)h+=`<h2>${esc(P.title)} — 모듈 사이 흐름</h2><div class="flowdoc">${P.link3}</div>`;
+ let pp='';for(const x of list){if(fp==='*'&&x.part!==pp){pp=x.part;const D=doc.get(pp);h+=`<h2 class="pt">${esc(D.title)}</h2>`+(D.link3&&!fmod&&!q?`<h3>모듈 사이 흐름</h3><div class="flowdoc">${D.link3}</div>`:'')}h+=`<h2 id="m-${x.code}">${x.code} ${esc(nm(x.code)||x.name)}${nm(x.code)&&nm(x.code)!==x.name?` <span class="pill wait" title="문서에는 '${esc(x.name)}'">이름 바뀜</span>`:''} ${wait(x).map(d=>`<a href="#${d.id}" class="pill${open(d)?' wait':' ok'}">${d.id} ${esc(state(d))}</a>`).join(' ')}</h2>${swim(x)}<div class="flowdoc">${x.html}</div>`}
+ if(done.length&&!list.length)h+='<p>찾는 모듈이 없습니다.</p>';
+ h+=`<p class="meta">고칠 곳: ${fp==='*'?'각 파트 설계 문서':`<a href="#${fp}">${esc(P?.title||fp)} 설계 문서</a>`} 3장. 담당·기한은 <a href="#policy">정책 결정대장</a>에서 정합니다.</p>`;
+ const at=document.activeElement?.id==='fq'&&$('fq').selectionStart;m.innerHTML=h;document.title='모듈별 업무 흐름 · 설계 산출물';if(at!==false){$('fq').focus();$('fq').setSelectionRange(at,at)}
+ m.querySelectorAll('.flowdoc table').forEach(t=>{const x=document.createElement('div');x.className='t';t.replaceWith(x);x.append(t)});
+ m.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{fm=b.dataset.fm;flow()});$('fp').onchange=e=>{fp=e.target.value;fmod='';flow()};$('fmod').onchange=e=>{fmod=e.target.value;flow()};$('fq').oninput=e=>{fq=e.target.value;if(!e.isComposing)flow()};$('fq').addEventListener('compositionend',e=>{fq=e.target.value;flow()});
+ diagrams(m);m.querySelectorAll('.flowdoc').forEach(chips);figures(m,++no)
+}
+
 function nav(){
- const id=now();let h=`<h2>메뉴</h2><a href="#menu"${id==='menu'?' aria-current="page"':''}>사업별 메뉴 <span class="pill">${MENUS.length}</span></a><a href="#codes"${id==='codes'?' aria-current="page"':''}>코드 판 대조 ${on?`<span class="pill ${ndiff()?'wait':'ok'}">${ndiff()?'차이 '+ndiff():'같음'}</span>`:''}</a><a href="#policy"${id==='policy'?' aria-current="page"':''}>정책 결정대장 <span class="pill wait">${on&&DEC.some(d=>fresh(d).length)?'새 의견 '+DEC.reduce((n,d)=>n+fresh(d).length,0):'확정 전 '+DEC.filter(open).length}</span></a>`,k='';
+ const id=now();let h=`<h2>메뉴</h2><a href="#menu"${id==='menu'?' aria-current="page"':''}>사업별 메뉴 <span class="pill">${MENUS.length}</span></a><a href="#flow"${id==='flow'?' aria-current="page"':''}>업무 흐름 <span class="pill">17단계 · 모듈 ${MODS.length}</span></a><a href="#codes"${id==='codes'?' aria-current="page"':''}>코드 판 대조 ${on?`<span class="pill ${ndiff()?'wait':'ok'}">${ndiff()?'차이 '+ndiff():'같음'}</span>`:''}</a><a href="#policy"${id==='policy'?' aria-current="page"':''}>정책 결정대장 <span class="pill wait">${on&&DEC.some(d=>fresh(d).length)?'새 의견 '+DEC.reduce((n,d)=>n+fresh(d).length,0):'확정 전 '+DEC.filter(open).length}</span></a>`,k='';
  for(const d of DOCS){if(d.kind!==k){k=d.kind;h+=`<h2>${k}</h2>`}const n=changed(d).length;h+=`<a href="#${d.id}"${id===d.id?' aria-current="page"':''}><span>${esc((d.kind==='결정 기록'?d.id+' ':'')+d.title)}</span><span>${n?`<span class="pill wait" title="ERP Map에서 바뀐 코드">바뀜 ${n}</span> `:''}${pill(d.apply?state(d):d.state)}</span></a>`}
  $('nav').innerHTML=h
 }
-const now=()=>{const h=decodeURIComponent(location.hash.slice(1));return h==='menu'||h==='codes'||h==='policy'||doc.has(h)?h:'home'};
+const now=()=>{const h=decodeURIComponent(location.hash.slice(1));return h==='menu'||h==='codes'||h==='policy'||h==='flow'||doc.has(h)?h:'home'};
 let no=0;
 function draw(){
- const id=now(),m=$('main');nav();if(id==='codes')return codes();if(id==='policy')return policy();
+ const id=now(),m=$('main');nav();if(id==='codes')return codes();if(id==='policy')return policy();if(id==='flow')return flow();
  if(id==='menu'){
   document.title='사업별 메뉴 · 설계 산출물';
   m.innerHTML=`<h1>사업별 메뉴</h1><p class="meta">기준 분류표 ${esc(VER)} · 메뉴는 분류표 엑셀의 '사업별 메뉴' 시트에서, 연결 기능 이름은 ERP Map에서 가져옵니다.</p><div class="bar">${['',...new Set(MENUS.map(r=>r[1]))].map(k=>`<button type="button" data-k="${esc(k)}">${esc(k||'전체')} ${MENUS.filter(r=>!k||r[1]===k).length}</button>`).join('')}<input id="q" type="search" aria-label="메뉴 찾기" placeholder="메뉴·입력 항목·산출물·코드로 찾기" value="${esc(mq)}"></div><div id="list"></div>`;
@@ -173,10 +241,36 @@ function draw(){
   +`<article>${d.html}</article>`
   +(d.kind==='결정 기록'?`<h2>ERP Map 검토 의견 ${on?rv.length+'건':''}</h2>`+(on?(rv.length?`<div class="t"><table><thead><tr><th>언제</th><th>누가</th><th>구분</th><th>의견</th></tr></thead><tbody>${rv.map(r=>`<tr><td>${esc(new Date(r.created).toLocaleString('ko-KR'))}</td><td>${esc(r.byName)}${r.org?'<br>'+esc(r.org):''}</td><td>${isNew(d,r)?'<span class="pill wait">새 의견</span> ':''}${esc(r.choice)}</td><td style="white-space:pre-wrap">${esc(r.opinion)}</td></tr>`).join('')}</tbody></table></div>`:'<p>아직 의견이 없습니다.</p>')+`<p>${link(id,'의견 남기기')}</p>`:'<p>ERP Map에 로그인하면 보입니다.</p>'):'');
  m.querySelectorAll('article table').forEach(t=>{const x=document.createElement('div');x.className='t';t.replaceWith(x);x.append(t)});
- m.querySelectorAll('code.language-mermaid').forEach(x=>{const y=document.createElement('div');y.className='mermaid';y.textContent=x.textContent;x.parentNode.replaceWith(y)});
+ diagrams(m);
  m.querySelectorAll('article a[href^="#"]').forEach(a=>{const t=doc.get(decodeURIComponent(a.hash.slice(1)));if(t&&t.kind==='결정 기록')a.insertAdjacentHTML('afterend',' '+pill(state(t)))});
  wire(m);chips(m.querySelector('article'));figures(m,++no)
 }
+// 모듈 단계 표 → 역할별 업무흐름도(스윔레인). 가로줄 = 하는 사람, 칸 = 순서. 표가 원본이라 문서를 고치면 그림도 바뀜
+const SYS='시스템(자동)',swim=x=>{
+ const R=x.rows||[];if(!R.length)return'';
+ const lane=n=>/^(시스템|ERP 자동|자동|AI 도구|AI 초안)$/.test(n)?SYS:n,
+  who=s=>s.replace(/\([^)]*\)?/g,' ').split(/\s*(?:→|↔)\s*/).map(p=>p.split(/\s*(?:,|·|\s또는\s)\s*/).map(v=>v.trim()).filter(Boolean)).filter(p=>p.length),
+  wrap=(t,n,max)=>{const o=[];let c='';for(const w of String(t||'').split(/\s+/).filter(Boolean)){if(!c)c=w;else if((c+' '+w).length<=n)c+=' '+w;else{o.push(c);c=w}while(c.length>n){o.push(c.slice(0,n));c=c.slice(n)}}if(c)o.push(c);if(o.length>max){o.length=max;o[max-1]=o[max-1].slice(0,n-1)+'…'}return o};
+ const S=R.map(r=>{const g=who(r.who);const p=g.length?g:[['담당']],l=lane(p[0][0]),hand=[];for(const q of p.slice(1)){const h=lane(q[0]);if(h!==l&&!hand.includes(h))hand.push(h)}return{r,l,also:p[0].slice(1),hand}});
+ const order=[];S.forEach(s=>[s.l,...s.hand].forEach(n=>order.includes(n)||order.push(n)));if(order.includes(SYS))order.push(order.splice(order.indexOf(SYS),1)[0]);
+ const LW=104,X0=LW+66,CW=198,BW=166,box=[];
+ S.forEach((s,i)=>{const cs=s.r.codes.match(/[A-Z]{2}-\d\d(?:-\d\d)?/g)||[],job=wrap(s.r.job,12,4),also=s.also.length?wrap('함께: '+s.also.join(', '),14,1):[],go=s.hand.length?[]:wrap('▸ '+s.r.go,14,2);
+  const tip=`${s.r.no}. ${s.r.job}\n세분류: ${s.r.codes}\n하는 사람: ${s.r.who}\n화면·도구: ${s.r.tool}\n남는 기록: ${s.r.rec}\n다음으로 가는 조건: ${s.r.go}`;
+  box.push({i,l:s.l,main:1,head:`${s.r.no}  ${cs[0]||''}${cs.length>1?' 외 '+(cs.length-1):''}`,job,also,go,tip,h:24+job.length*16+(also.length+go.length)*15+8});
+  s.hand.forEach((h,k)=>{const t=wrap(k===s.hand.length-1?'▸ '+s.r.go:'받아 처리',13,3);box.push({i,l:h,head:'넘겨받음',job:[],also:[],go:t,tip,h:24+t.length*15+8})})});
+ let y=0;const top={},hl={};for(const n of order){const hs=box.filter(b=>b.l===n).map(b=>b.h);hl[n]=Math.max(66,Math.max(...hs,0)+26);top[n]=y;y+=hl[n]}
+ const H=y,W=X0+S.length*CW+70;box.forEach(b=>{b.x=X0+b.i*CW+(CW-BW)/2;b.y=top[b.l]+(hl[b.l]-b.h)/2;b.cy=b.y+b.h/2});
+ const tx=(x,y,lines,cls)=>lines.length?`<text x="${x}" y="${y}" class="${cls}">${lines.map((t,k)=>`<tspan x="${x}" dy="${k?15:0}">${esc(t)}</tspan>`).join('')}</text>`:'';
+ let g=order.map((n,k)=>`<rect x="0" y="${top[n]}" width="${W}" height="${hl[n]}" class="${k%2?'l1':'l0'}"/><rect x="0" y="${top[n]}" width="${LW}" height="${hl[n]}" class="lh"/>${tx(LW/2,top[n]+hl[n]/2-(wrap(n,7,3).length-1)*7.5+4,wrap(n,7,3),'ln')}`).join('');
+ const line=(a,b,dash)=>{const sx=a.x+(a.w||BW),ex=b.x,mx=(sx+ex)/2;return`<path d="${Math.abs(a.cy-b.cy)<1?`M${sx} ${a.cy}H${ex-2}`:`M${sx} ${a.cy}H${mx}V${b.cy}H${ex-2}`}" class="ar${dash?' d':''}"/>`};
+ const start={x:LW+10,w:46,cy:box[0].cy},ends=[];let prev=start;
+ for(let i=0;i<S.length;i++){const bs=box.filter(b=>b.i===i),m=bs[0];g+=line(prev,m);for(let k=1;k<bs.length;k++){const a=bs[k-1],b=bs[k],dn=b.y>a.y;g+=`<path d="M${b.x+BW/2} ${dn?a.y+a.h:a.y}V${dn?b.y-2:b.y+b.h+2}" class="ar d"/>`}prev=bs[bs.length-1]}
+ const end={x:X0+S.length*CW+12,w:46,cy:prev.cy};g+=line(prev,end);
+ g+=`<g class="pt"><title>시작: ${esc(x.start)}</title><rect x="${start.x}" y="${start.cy-14}" width="46" height="28" rx="14"/>${tx(start.x+23,start.cy+4,['시작'],'pc')}</g><g class="pt"><title>끝: ${esc(x.end)}</title><rect x="${end.x}" y="${end.cy-14}" width="46" height="28" rx="14"/>${tx(end.x+23,end.cy+4,['끝'],'pc')}</g>`;
+ g+=box.map(b=>`<g class="${b.main?(b.l===SYS?'bx sy':'bx'):'bx hd'}"><title>${esc(b.tip)}</title><rect x="${b.x}" y="${b.y}" width="${BW}" height="${b.h}" rx="7"/>${tx(b.x+9,b.y+16,[b.head],'bh')}${tx(b.x+9,b.y+34,b.job,'bj')}${tx(b.x+9,b.y+34+b.job.length*16,[...b.also,...b.go],'bg')}</g>`).join('');
+ return`<figure class="swim"><figcaption>업무흐름도 — 가로줄은 하는 사람, 왼쪽에서 오른쪽이 순서입니다. 상자에 마우스를 올리면 화면·남는 기록·조건이 보입니다. 주황 상자는 넘겨받아 확인·승인하는 곳입니다.</figcaption><div class="sw"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(x.code)} 업무흐름도: ${esc(S.map(s=>s.r.no+' '+s.l+' '+s.r.job).join(' → '))}"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4d6378"/></marker></defs>${g}</svg></div></figure>`
+};
+const diagrams=m=>m.querySelectorAll('code.language-mermaid').forEach(x=>{const y=document.createElement('div');y.className='mermaid';y.textContent=x.textContent;x.parentNode.replaceWith(y)});
 let tool=null;
 function figures(m,n){
  const list=[...m.querySelectorAll('.mermaid')];if(!list.length)return;

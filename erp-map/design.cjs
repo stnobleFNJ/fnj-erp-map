@@ -1,4 +1,4 @@
-// 설계 산출물 화면(/design) — docs/설계·docs/결정·사업별 메뉴를 읽어 한 페이지로 만듦
+// 설계 산출물 화면(/design) — docs/설계·docs/결정·사업별 메뉴·사업 운영 흐름을 읽어 한 페이지로 만듦
 // 서버는 요청받을 때마다 원본 문서를 다시 읽으므로 문서를 고치면 새로고침만 하면 됨(만든 파일을 저장소에 두지 않음).
 // 분류·공통코드 이름과 검토 의견은 화면이 ERP Map DB(api/state·dict·decision)에서 받아 25초마다 맞춤.
 // node erp-map/design.cjs <출력 경로>   서버 없이 볼 사본(이름은 seed.json 기준)
@@ -35,7 +35,17 @@ function load(){
   });
   // 결정 기록의 '적용과 개발' 칸 → 정책 결정대장
   const part=h=>{const sec=kind==='결정 기록'&&body.match(new RegExp('^## '+h+'\\n([\\s\\S]*?)(?=^## )','m'));return sec?Object.fromEntries([...sec[1].matchAll(/^- ([^:\n]+): *(.*)$/gm)].map(m=>[m[1],m[2].trim()])):undefined},apply=part('적용과 개발'),taken=part('검토 의견 반영');
-  return {id,kind,apply,taken,title:meta['제목']||meta['산출물']||(meta['파트']?meta['코드']+' '+meta['파트']:'산출물 진행표'),state:meta['상태']||'',meta,html:marked.parse(src)}
+  // 전사 산출물의 '단계' 표(B1 업무 흐름도 등) → 단계 번호마다 칸을 모음. 업무 흐름 화면이 씀
+  let steps;if(kind==='전사 산출물')for(const t of marked.lexer(body).filter(t=>t.type==='table'&&t.header[0]?.text==='단계'))for(const r of t.rows){const k=r[0].text.trim();steps??={};steps[k]??={};t.header.slice(1).forEach((h,i)=>{steps[k][h.text]=(r[i+1]?.text||'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').trim()})}
+  // 파트 설계 3장 '업무 흐름' → 모듈(중분류)마다 한 덩어리. 업무 흐름 화면의 '모듈별'이 씀
+  let mods,link3;const s3=kind==='파트 설계'&&src.match(/^## 3\. 업무 흐름\n([\s\S]*?)(?=^## 4)/m);
+  if(s3)for(const c of s3[1].split(/^### /m).slice(1)){const h=c.split('\n')[0].trim(),rest=c.slice(h.length+1);
+   if(/^모듈 사이 흐름/.test(h))link3=marked.parse(rest);else{const x=h.match(/^([A-Z]{2}-\d\d) (.*)$/);if(x&&/^\| 순서 \|/m.test(rest)){
+    // 단계 표를 줄 단위로도 넘김 → 화면이 역할별 업무흐름도(스윔레인)를 그림
+    const plain=s=>(s||'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[`*]/g,'').trim(),t=marked.lexer(rest).find(t=>t.type==='table'&&t.header[0]?.text==='순서'),li=k=>plain(rest.match(new RegExp('^- '+k+': (.*)$','m'))?.[1]);
+    const rows=t?t.rows.map(r=>({no:plain(r[0].text),job:plain(r[1]?.text),codes:plain(r[2]?.text),who:plain(r[3]?.text),tool:plain(r[4]?.text),rec:plain(r[5]?.text),go:plain(r[6]?.text)})):[];
+    (mods??=[]).push({code:x[1],name:x[2],start:li('시작'),end:li('끝'),rows,html:marked.parse(rest)})}}}
+  return {id,kind,apply,taken,steps,mods,link3,title:meta['제목']||meta['산출물']||(meta['파트']?meta['코드']+' '+meta['파트']:'산출물 진행표'),state:meta['상태']||'',meta,html:marked.parse(src)}
  })
 }
 const json=v=>JSON.stringify(v).replaceAll('<','\\u003c');
@@ -49,9 +59,14 @@ function page(mode='local'){
  try{for(const g of JSON.parse(read(path.join(root,'master-code','FNJ_ERP_마스터코드_검토.html')).match(/id="data">([\s\S]*?)<\/script>/)[1]).groups)master[g.id]=g.name}catch(e){console.error('design 마스터 이름:',e.message)}
  // 확인 질문(답은 ERP Map DB)과 근태 모듈의 미결정 D1~D9
  const ask=[...csv(read(path.join(root,'master-code','check_questions.csv'))).map(r=>[r['키'],r['질문'],r['지금 안']]),...JSON.parse(read(path.join(root,'module-dev','attendance.json'))).open.map(o=>['근태 모듈 '+o.id,o.item,o.default])];
+ // 업무 흐름(B1): 분류표 '사업 운영 흐름'·'연동 목록'·'현장 요청' 시트
+ const sheet=f=>csv(read(path.join(root,'data',f)));
+ const flow=sheet('08_사업운영흐름.csv').filter(r=>/^(\d+|공통)$/.test(r['순서'])).map(r=>[r['순서'],r['단계'],r['하는 일'],r['지금 하는 곳(기존 시스템)'],r['막히는 점'],r['ERP에 필요한 것'],r['분류 코드'],r['현재 ERP'],r['이관'],r['우선']]);
+ const links=sheet('09_연동목록.csv').map(r=>[r['#'],r['연동 대상'],r['방향(ERP 기준)'],r['주고받는 데이터'],r['권장 방식'],r['분류 코드']]);
+ const field=sheet('10_현장요청.csv').map(r=>[r['구분'],r['요청·문제'],r['출처'],r['우선'],r['반영한 세분류']]);
  const ver=read(path.join(__dirname,'version.txt')).trim();
  return read(path.join(__dirname,'design.html')).replace('/*DATA*/',()=>`${read(path.join(__dirname,'review.js'))}
-const MODE=${json(mode)},VER=${json(ver)},BASE=${json(seed)},DOCS=${json(load())},MENUS=${json(menus)},DICT=${json(dict)},LINK=${json(link)},MASTER=${json(master)},ASK=${json(ask)};`)
+const MODE=${json(mode)},VER=${json(ver)},BASE=${json(seed)},DOCS=${json(load())},MENUS=${json(menus)},DICT=${json(dict)},LINK=${json(link)},MASTER=${json(master)},ASK=${json(ask)},FLOW=${json(flow)},LINKS=${json(links)},FIELD=${json(field)};`)
 }
 // 그림 도구(Mermaid)만 CDN에서 받음. web/design.php와 같게 맞춤
 const csp="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
