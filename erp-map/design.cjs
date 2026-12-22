@@ -35,7 +35,7 @@ function load(){
   });
   // 결정 기록의 '적용과 개발' 칸 → 정책 결정대장
   const part=h=>{const sec=kind==='결정 기록'&&body.match(new RegExp('^## '+h+'\\n([\\s\\S]*?)(?=^## )','m'));return sec?Object.fromEntries([...sec[1].matchAll(/^- ([^:\n]+): *(.*)$/gm)].map(m=>[m[1],m[2].trim()])):undefined},apply=part('적용과 개발'),taken=part('검토 의견 반영');
-  // 전사 산출물의 '단계' 표(B1 업무 흐름도 등) → 단계 번호마다 칸을 모음. 업무 흐름 화면이 씀
+  // 전사 산출물의 '단계' 표(B1 Work Flow 등) → 단계 번호마다 칸을 모음. B1 화면의 사업 17단계 보기가 씀
   let steps;if(kind==='전사 산출물')for(const t of marked.lexer(body).filter(t=>t.type==='table'&&t.header[0]?.text==='단계'))for(const r of t.rows){const k=r[0].text.trim();steps??={};steps[k]??={};t.header.slice(1).forEach((h,i)=>{steps[k][h.text]=(r[i+1]?.text||'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').trim()})}
   // 파트 설계 3장 '업무 흐름' → 모듈(중분류)마다 한 덩어리. 업무 흐름 화면의 '모듈별'이 씀
   let mods,link3;const s3=kind==='파트 설계'&&src.match(/^## 3\. 업무 흐름\n([\s\S]*?)(?=^## 4)/m);
@@ -43,8 +43,10 @@ function load(){
    if(/^모듈 사이 흐름/.test(h))link3=marked.parse(rest);else{const x=h.match(/^([A-Z]{2}-\d\d) (.*)$/);if(x&&/^\| 순서 \|/m.test(rest)){
     // 단계 표를 줄 단위로도 넘김 → 화면이 역할별 업무흐름도(스윔레인)를 그림
     const plain=s=>(s||'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[`*]/g,'').trim(),t=marked.lexer(rest).find(t=>t.type==='table'&&t.header[0]?.text==='순서'),li=k=>plain(rest.match(new RegExp('^- '+k+': (.*)$','m'))?.[1]);
-    const rows=t?t.rows.map(r=>({no:plain(r[0].text),job:plain(r[1]?.text),codes:plain(r[2]?.text),who:plain(r[3]?.text),tool:plain(r[4]?.text),rec:plain(r[5]?.text),go:plain(r[6]?.text)})):[];
-    (mods??=[]).push({code:x[1],name:x[2],start:li('시작'),end:li('끝'),rows,html:marked.parse(rest)})}}}
+    const H=t?t.header.map(h=>h.text.trim()):[],col=(r,n)=>{const i=H.indexOf(n);return i<0?'':plain(r[i]?.text)};
+    const rows=t?t.rows.map(r=>({no:col(r,'순서'),job:col(r,'하는 일'),codes:col(r,'세분류'),master:col(r,'마스터코드').replace(/^[—-]$/,''),who:col(r,'하는 사람'),tool:col(r,'화면·도구'),rec:col(r,'남는 기록'),go:col(r,'다음으로 가는 조건')})):[];
+    const ct=marked.lexer(rest).find(t=>t.type==='table'&&t.header[0]?.text==='경우'),cases=ct?ct.rows.length:0;
+    (mods??=[]).push({code:x[1],name:x[2],start:li('시작'),end:li('끝'),master:li('마스터코드'),cases,rows,html:marked.parse(rest)})}}}
   return {id,kind,apply,taken,steps,mods,link3,title:meta['제목']||meta['산출물']||(meta['파트']?meta['코드']+' '+meta['파트']:'산출물 진행표'),state:meta['상태']||'',meta,html:marked.parse(src)}
  })
 }

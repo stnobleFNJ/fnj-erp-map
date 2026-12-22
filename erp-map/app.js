@@ -29,7 +29,7 @@ function modal(title,body,foot=''){
 }
 const close=()=>dlg.close();
 const ok=(a,t,d={})=>btn('cancel','취소','','quiet')+btn(a,t,'','primary',d);
-// 로그인 세션은 아무 조작이 없으면 20분 뒤 풀림. 자동 새로고침은 최근 30초 안에 클릭·입력·스크롤이 없으면 idle로 보내 세션을 늘리지 않음
+// 로그인 세션은 아무 조작이 없으면 2시간 뒤 풀림. 자동 새로고침은 최근 30초 안에 클릭·입력·스크롤이 없으면 idle로 보내 세션을 늘리지 않음
 let lastAct=Date.now();for(const t of ['pointerdown','keydown','wheel','touchstart'])addEventListener(t,()=>{lastAct=Date.now()},{capture:true,passive:true});
 async function api(path='',body,idle=false){
  const res=await fetch('api/'+path,{method:body?'POST':'GET',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-FNJ-App':'erp-map',...(idle?{'X-FNJ-Idle':'1'}:{})},body:body?JSON.stringify(body):undefined});

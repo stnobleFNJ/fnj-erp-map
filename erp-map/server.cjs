@@ -10,8 +10,8 @@ Store.fill(db,folder,seed,(()=>{try{return fs.readFileSync(path.join(__dirname,'
 Dict.fill(db,Store.tx);
 const run=(q,...values)=>db.prepare(q).run(...values),get=(q,...values)=>db.prepare(q).get(...values);
 const sessions=new Map(),attempts=new Map(),html=page('local');
-// 로그인 세션: 아무 조작이 없으면 20분 뒤 풀림. 사람이 쓴 요청마다 20분 연장, 자동 새로고침(X-FNJ-Idle: 1)은 연장하지 않음
-const IDLE_MS=20*60*1000;
+// 로그인 세션: 아무 조작이 없으면 2시간 뒤 풀림. 사람이 쓴 요청마다 2시간 연장, 자동 새로고침(X-FNJ-Idle: 1)은 연장하지 않음
+const IDLE_MS=2*60*60*1000;
 // ---- 마스터코드 설정: 입력 저장(편집자 이상)·목록, 저장소 쪽 반영 결정(동기화 키). web/api.php와 같게 맞춤
 const KINDS=['값 추가','고침','새 묶음'],DECIDE=['반영','반려'];
 function masterInput(d){

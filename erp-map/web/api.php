@@ -93,8 +93,8 @@ function answer_list($db){
   foreach($rows as &$r)$r['id']=(int)$r['id'];return $rows;
 }
 function key_ok(){global $CFG;$k=isset($_SERVER['HTTP_X_FNJ_KEY'])?(string)$_SERVER['HTTP_X_FNJ_KEY']:'';return !empty($CFG['sync_key'])&&$k!==''&&hash_equals((string)$CFG['sync_key'],$k);}
-// 로그인 세션: 아무 조작이 없으면 20분 뒤 풀림(server.cjs의 IDLE_MS와 같음). 자동 새로고침(X-FNJ-Idle: 1)은 연장하지 않음
-const SESSION_IDLE_MS=1200000;
+// 로그인 세션: 아무 조작이 없으면 2시간 뒤 풀림(server.cjs의 IDLE_MS와 같음). 자동 새로고침(X-FNJ-Idle: 1)은 연장하지 않음
+const SESSION_IDLE_MS=7200000;
 function cookie($key,$ttl){
   header('Set-Cookie: fnj_session='.$key.'; SameSite=Strict; Path='.APP_PATH.'; HttpOnly; Max-Age='.$ttl.(is_https()?'; Secure':''),false);
 }
