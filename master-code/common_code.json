@@ -1437,10 +1437,22 @@
      "desc": "월 단위 식대 조회"
     },
     {
+     "code": "TRANSPORT_MONTHLY",
+     "name": "월 교통비",
+     "use": "Y",
+     "desc": "월 단위 교통비 조회"
+    },
+    {
      "code": "HOURLY_WAGE",
      "name": "시급",
      "use": "Y",
      "desc": "주말보조 시간당 기준액 조회"
+    },
+    {
+     "code": "DAILY_WAGE",
+     "name": "일급",
+     "use": "Y",
+     "desc": "단기 인력의 하루 기준액 조회"
     },
     {
      "code": "DAILY_HOURS",
@@ -1495,6 +1507,53 @@
      "name": "주휴 기준 주 시간",
      "use": "Y",
      "desc": ""
+    }
+   ],
+   "use": "Y"
+  },
+  {
+   "code": "TAX_EXEMPT_TYPE",
+   "name": "비과세 종류",
+   "desc": "코드는 비과세 종류만 표시한다. 한도 금액과 적용일은 급여 정책 표에서 조회한다. 한도를 넘은 금액은 같은 항목 안에서 과세로 나뉜다. 수당마다 기본 비과세 종류를 하나 연결한다(급여 기준 항목 PAY_ITEM의 식대는 MEAL, 월 교통비는 조건 충족 시 CAR, 나머지는 NONE)",
+   "category": "종류·구분",
+   "owner": "HR-05-01",
+   "ref": "H08",
+   "codes": [
+    {
+     "code": "NONE",
+     "name": "비과세 아님",
+     "use": "Y",
+     "desc": "전액 과세 항목의 기본 연결"
+    },
+    {
+     "code": "MEAL",
+     "name": "식사대",
+     "use": "Y",
+     "desc": "월 식대·1일 식대의 기본 연결, 두 항목이 한 한도를 같이 씀"
+    },
+    {
+     "code": "CAR",
+     "name": "자가운전보조금",
+     "use": "Y",
+     "desc": "본인 차량을 업무에 쓰는 조건 충족 시 교통비에 연결(HR 확인)"
+    },
+    {
+     "code": "CHILDCARE",
+     "name": "출산·보육수당",
+     "use": "Y",
+     "desc": "자녀 출산·보육 수당으로 지급하는 경우"
+    },
+    {
+     "code": "RESEARCH",
+     "name": "연구보조비",
+     "use": "Y",
+     "desc": "연구 활동 요건을 갖춘 연구보조비"
+    },
+    {
+     "code": "OVERTIME_PROD",
+     "name": "생산직 연장근로수당",
+     "use": "Y",
+     "desc": "생산직 요건을 갖춘 연장·야간·휴일근로수당"
     }
    ],
    "use": "Y"
@@ -3148,6 +3207,41 @@
    "use": "Y"
   },
   {
+   "code": "ALLOWANCE_TYPE",
+   "name": "수당 종류",
+   "desc": "사업장 월 마감의 수당 요청과 사람별 고정 수당에 같이 씀. 직책수당·업무수당은 급여 기준 항목(PAY_ITEM), 연장·휴일근로는 연장·휴일근로 구분(OVERTIME_TYPE)을 씀",
+   "category": "종류·구분",
+   "owner": "HR-05-01",
+   "ref": "",
+   "codes": [
+    {
+     "code": "QUALIFICATION",
+     "name": "자격수당",
+     "use": "Y",
+     "desc": "자격 보유에 따라 매달 주는 수당. 사람별 고정 수당으로 등록"
+    },
+    {
+     "code": "LANGUAGE",
+     "name": "언어수당",
+     "use": "Y",
+     "desc": "외국어 능력에 따라 매달 주는 수당. 사람별 고정 수당으로 등록"
+    },
+    {
+     "code": "TRAINING",
+     "name": "교육수당",
+     "use": "Y",
+     "desc": "신규 인력 교육을 맡은 시간. 월 마감 때 근거와 함께 요청"
+    },
+    {
+     "code": "LECTURE_SUPPORT",
+     "name": "강의지원수당",
+     "use": "Y",
+     "desc": "강의를 지원한 시간. 근무조로 자동 집계하고, 셀 수 없는 것만 월 마감 때 요청"
+    }
+   ],
+   "use": "Y"
+  },
+  {
    "code": "CLASS_REQUEST_STATUS",
    "name": "수업 신청 처리 상태",
    "desc": "",
@@ -4484,6 +4578,7 @@
    "values": [
     "작성",
     "상신",
+    "보완 요청",
     "승인",
     "반려",
     "회수"
@@ -5970,6 +6065,28 @@
      "code": "BULLYING",
      "name": "직장 내 괴롭힘 예방교육",
      "desc": "법정 의무인지는 노무사 확인",
+     "use": "Y"
+    }
+   ]
+  },
+  {
+   "id": "2026-12-22 급여 기준",
+   "by": "마스터 H08 일급·교통비",
+   "ops": [
+    {
+     "op": "add",
+     "group": "PAY_ITEM",
+     "code": "TRANSPORT_MONTHLY",
+     "name": "월 교통비",
+     "desc": "월 단위 교통비 조회",
+     "use": "Y"
+    },
+    {
+     "op": "add",
+     "group": "PAY_ITEM",
+     "code": "DAILY_WAGE",
+     "name": "일급",
+     "desc": "단기 인력의 하루 기준액 조회",
      "use": "Y"
     }
    ]
