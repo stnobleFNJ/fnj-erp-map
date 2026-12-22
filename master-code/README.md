@@ -32,7 +32,7 @@ ERP Map에서는 **'마스터코드 검토'** 탭이 이 검토 화면을 그대
 | [06_전사_마스터코드.md](06_전사_마스터코드.md) | ERP 전체에서 하나로 지켜야 하는 것만 다시 고른 안 — 기준 원장 8 + 공통 코드 18, 뺀 것과 그 이유, 지키는 규칙 |
 | [07_마스터코드_옵션값.md](07_마스터코드_옵션값.md) | 26개 마스터코드의 값 목록 — 값마다 [운영]·[기준]·[고침]·[새로] 표시, Campus·근태 모듈 실제 값과 법령 근거, 새로 생긴 확인 질문 |
 | [master_code.csv](master_code.csv) | 위 내용을 한 표로 — 묶음·값·영역·분류 코드·현재 상태·근거·관련 결정 |
-| [common_code.json](common_code.json) | ERP Map '공통코드(Dictionary) 관리' 탭의 처음 값 74그룹 446값(법령·신고 서식 근거 16그룹 포함, 근거는 설명 칸), 종류 6개, 마스터 충돌 목록, 이미 쓰는 DB에 한 번만 넣는 일괄 수정(patches: v1.0은 `data/FNJ_ERP_공통코드_수정추가사항_v1.0.docx`, 2026-12-22 급여 기준은 마스터 H08에 더한 일급·월 교통비). `python scripts/build_common_code.py`가 만듦. 직접 고치지 않음 |
+| [common_code.json](common_code.json) | ERP Map '공통코드(Dictionary) 관리' 탭의 처음 값 74그룹 452값(법령·신고 서식 근거 16그룹 포함, 근거는 설명 칸), 종류 6개, 마스터 충돌 목록, 이미 쓰는 DB에 한 번만 넣는 일괄 수정(patches: v1.0은 `data/FNJ_ERP_공통코드_수정추가사항_v1.0.docx`, 2026-12-22 급여 기준은 마스터 H08에 더한 일급·월 교통비, 2026-12-22 급여대장 항목은 H08에 더한 7개와 언어수당 옮김). `python scripts/build_common_code.py`가 만듦. 직접 고치지 않음 |
 | [05_확인할_것.md](05_확인할_것.md) | 아직 확정되지 않은 것을 질문 62개로 뽑은 목록(결정·근태·고칠 안·값 확인·출처 확인)과 받은 응답 — 출력용 |
 | [check_questions.csv](check_questions.csv) | 위 질문 목록(웹 '확인할 것'에 들어감). `python scripts/master_questions.py`가 만듦 — 직접 고치지 않음 |
 | check_answers.csv | 웹에서 받은 응답(응답자 이름은 뺌). `master_inbox.py answers --save`가 만듦 |

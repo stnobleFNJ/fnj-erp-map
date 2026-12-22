@@ -1386,7 +1386,7 @@
         ],
         [
           "hourly_ordinary",
-          "BASE_PAY ÷ MONTHLY_STD_HOURS"
+          "통상임금 산입 항목의 합 ÷ MONTHLY_STD_HOURS. 산입 항목: BASE_PAY + POSITION_ALLOW + DUTY_ALLOW + LANGUAGE + RESEARCH_ALLOW + MEAL_MONTHLY + VEHICLE_MONTHLY(그 사람에게 있는 것만). TRANSPORT_MONTHLY는 실비 여부가 정해지지 않아 아직 넣지 않음"
         ],
         [
           "overtime_pay · holiday_pay",
