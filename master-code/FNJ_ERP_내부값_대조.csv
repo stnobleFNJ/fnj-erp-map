@@ -560,12 +560,20 @@ H08,급여 기준 항목,근태 전용,급여 기준,BASE_PAY 기본급,근태 �
 H08,급여 기준 항목,근태 전용,급여 기준,POSITION_ALLOW 직책수당,근태 명세,attendance.master pay_rule.item,직책수당,H08.pay_item.POSITION_ALLOW,단일 선택,검토,직책에 연결된 수당 조회,,HR-05-01
 H08,급여 기준 항목,근태 전용,급여 기준,DUTY_ALLOW 업무수당,근태 명세,attendance.master pay_rule.item,업무수당,H08.pay_item.DUTY_ALLOW,단일 선택,검토,특정 업무 수행 수당 조회,,HR-05-01
 H08,급여 기준 항목,근태 전용,급여 기준,MEAL_MONTHLY 월 식대,근태 명세,attendance.master pay_rule.item,월 식대,H08.pay_item.MEAL_MONTHLY,단일 선택,검토,월 단위 식대 조회,,HR-05-01
+H08,급여 기준 항목,근태 전용,급여 기준,동일 옵션 미확인,신규 검토,관련 업무 HR-05-01,월 교통비,H08.pay_item.TRANSPORT_MONTHLY,단일 선택,검토,월 단위 교통비 조회,주관 부서에서 내부 원장의 동일 옵션과 중복 여부를 확인한다.,HR-05-01
 H08,급여 기준 항목,근태 전용,급여 기준,HOURLY_WAGE 시급,근태 명세,attendance.master pay_rule.item,시급,H08.pay_item.HOURLY_WAGE,단일 선택,검토,주말보조 시간당 기준액 조회,,HR-05-01
+H08,급여 기준 항목,근태 전용,급여 기준,동일 옵션 미확인,신규 검토,관련 업무 HR-05-01,일급,H08.pay_item.DAILY_WAGE,단일 선택,검토,단기 인력의 하루 기준액 조회,주관 부서에서 내부 원장의 동일 옵션과 중복 여부를 확인한다.,HR-05-01
 H08,급여 기준 항목,근태 전용,급여 기준,DAILY_HOURS 1일 소정시간,근태 명세,attendance.master pay_rule.item,1일 소정시간,H08.pay_item.DAILY_HOURS,단일 선택,검토,계약상 하루 소정시간 조회,,HR-05-01
 H08,급여 기준 항목,근태 전용,급여 기준,MEAL_DAILY 1일 식대,근태 명세,attendance.master pay_rule.item,1일 식대,H08.pay_item.MEAL_DAILY,단일 선택,검토,근무일 단위 식대 조회,,HR-05-01
 H08,급여 기준 항목,근태 전용,급여 기준,MONTHLY_STD_HOURS 월 소정근로시간,근태 명세,attendance.master pay_rule.item,월 소정근로시간,H08.pay_item.MONTHLY_STD_HOURS,단일 선택,검토,해당 월 소정근로시간 기준 조회,,HR-05-01
 H08,급여 기준 항목,근태 전용,급여 기준,PRORATE_DAYS 일할 기준일수,근태 명세,attendance.master pay_rule.item,일할 기준일수,H08.pay_item.PRORATE_DAYS,단일 선택,검토,중도 입사 시 승인된 일할 기준일수 조회,,HR-05-01
 H08,급여 기준 항목,근태 전용,급여 기준,PAY_DAY 지급일,근태 명세,attendance.master pay_rule.item,지급일,H08.pay_item.PAY_DAY,단일 선택,검토,해당 급여 규칙의 지급일 조회,,HR-05-01
+H08,급여 기준 항목,근태 전용,비과세 종류,동일 옵션 미확인,신규 검토,관련 업무 HR-05-01,비과세 아님,H08.tax_exempt.NONE,항목별 한 값,검토,전액 과세 항목의 기본 연결,주관 부서에서 내부 원장의 동일 옵션과 중복 여부를 확인한다.,HR-05-01
+H08,급여 기준 항목,근태 전용,비과세 종류,동일 옵션 미확인,신규 검토,관련 업무 HR-05-01,식사대,H08.tax_exempt.MEAL,항목별 한 값,검토,"월 식대·1일 식대의 기본 연결, 두 항목이 한 한도를 같이 씀",주관 부서에서 내부 원장의 동일 옵션과 중복 여부를 확인한다.,HR-05-01
+H08,급여 기준 항목,근태 전용,비과세 종류,동일 옵션 미확인,신규 검토,관련 업무 HR-05-01,자가운전보조금,H08.tax_exempt.CAR,항목별 한 값,검토,본인 차량을 업무에 쓰는 조건 충족 시 교통비에 연결(HR 확인),주관 부서에서 내부 원장의 동일 옵션과 중복 여부를 확인한다.,HR-05-01
+H08,급여 기준 항목,근태 전용,비과세 종류,동일 옵션 미확인,신규 검토,관련 업무 HR-05-01,출산·보육수당,H08.tax_exempt.CHILDCARE,항목별 한 값,검토,자녀 출산·보육 수당으로 지급하는 경우,주관 부서에서 내부 원장의 동일 옵션과 중복 여부를 확인한다.,HR-05-01
+H08,급여 기준 항목,근태 전용,비과세 종류,동일 옵션 미확인,신규 검토,관련 업무 HR-05-01,연구보조비,H08.tax_exempt.RESEARCH,항목별 한 값,검토,연구 활동 요건을 갖춘 연구보조비,주관 부서에서 내부 원장의 동일 옵션과 중복 여부를 확인한다.,HR-05-01
+H08,급여 기준 항목,근태 전용,비과세 종류,동일 옵션 미확인,신규 검토,관련 업무 HR-05-01,생산직 연장근로수당,H08.tax_exempt.OVERTIME_PROD,항목별 한 값,검토,생산직 요건을 갖춘 연장·야간·휴일근로수당,주관 부서에서 내부 원장의 동일 옵션과 중복 여부를 확인한다.,HR-05-01
 H09,연장근로 사후 확인,근태 전용,실행 단계,DONE,근태 명세,화폐박물관 개발요구사항명세서 · attendance.schema.sql,실시 완료,H09.execution_state.DONE,단일 선택,검토,현장에서 실제 연장근로 종료를 기록,영문 표기는 연동 시 보존한다.,HR-04-03
 H09,연장근로 사후 확인,근태 전용,실행 단계,CONFIRMED,근태 명세,화폐박물관 개발요구사항명세서 · attendance.schema.sql,사후 확인,H09.execution_state.CONFIRMED,단일 선택,검토,관리자가 수행 기록을 사후 확인,영문 표기는 연동 시 보존한다.,HR-04-03
 X01,수습 여부,계산·설정,수습 여부,수습 중,내부 설계안,master_code.csv 42행,수습 중,X01.output.ACTIVE,자동 산출,검토,기준일이 수습 기간 안에 있음,,HR-06-01
