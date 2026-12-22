@@ -41,7 +41,9 @@ MOVE = {
 # 칸이 둘 이상인 묶음이라도 그룹 이름을 정해 둔 것(H08은 12-22에 비과세 종류 칸이 더해짐. 이미 쓰는 그룹 이름은 그대로)
 NAMES = {'PAY_ITEM': '급여 기준 항목', 'TAX_EXEMPT_TYPE': '비과세 종류'}
 DESCS = {'TAX_EXEMPT_TYPE': '코드는 비과세 종류만 표시한다. 한도 금액과 적용일은 급여 정책 표에서 조회한다. 한도를 넘은 금액은 같은 항목 안에서 과세로 나뉜다. '
-                            '수당마다 기본 비과세 종류를 하나 연결한다(급여 기준 항목 PAY_ITEM의 식대는 MEAL, 월 교통비는 조건 충족 시 CAR, 나머지는 NONE)'}
+                            '수당마다 기본 비과세 종류를 하나 연결한다(급여 기준 항목 PAY_ITEM의 식대는 MEAL, 월 교통비·차량유지는 조건 충족 시 CAR, 연구수당은 요건 충족 시 RESEARCH, 나머지는 NONE)',
+         'PAY_ITEM': '급여대장에 적는 항목. 급여대장과 따로 이체하는 수당은 수당 종류(ALLOWANCE_TYPE)를 씀. 통상임금에 넣는 항목: 기본급·직책수당·업무수당·언어수당·연구수당·월 식대·차량유지. '
+                     '넣지 않는 항목: 연장근로수당·연차수당·출장수당·1일 식대. 월 교통비는 실비 여부 확인 뒤 정함'}
 # 새 그룹: (코드, 이름, 종류, 분류 코드, 설명, [(값 코드, 이름)])
 NEW = [
     ('GENDER', '성별', SHARED, 'HR-02-01', '설계 가이드 예시. 선택지는 실제 정책에 맞춰 정해야 함', [('M', '남성'), ('F', '여성'), ('U', '미응답')]),
@@ -156,9 +158,8 @@ LAW = [
 # 법령·신고 서식 근거가 아니어서 LAW와 나눔. 칸 순서는 LAW와 같음
 FIELD = [
     ('ALLOWANCE_TYPE', '수당 종류', KIND2, 'HR-05-01',
-     '사업장 월 마감의 수당 요청과 사람별 고정 수당에 같이 씀. 직책수당·업무수당은 급여 기준 항목(PAY_ITEM), 연장·휴일근로는 연장·휴일근로 구분(OVERTIME_TYPE)을 씀', [
+     '급여대장과 따로 이체하는 수당. 급여대장에 적는 직책·업무·언어·연구수당 등은 급여 기준 항목(PAY_ITEM), 연장·휴일근로는 연장·휴일근로 구분(OVERTIME_TYPE)을 씀', [
          ('QUALIFICATION', '자격수당', '자격 보유에 따라 매달 주는 수당. 사람별 고정 수당으로 등록'),
-         ('LANGUAGE', '언어수당', '외국어 능력에 따라 매달 주는 수당. 사람별 고정 수당으로 등록'),
          ('TRAINING', '교육수당', '신규 인력 교육을 맡은 시간. 월 마감 때 근거와 함께 요청'),
          ('LECTURE_SUPPORT', '강의지원수당', '강의를 지원한 시간. 근무조로 자동 집계하고, 셀 수 없는 것만 월 마감 때 요청')]),
 ]
@@ -276,6 +277,27 @@ def h08_1222(groups):
     return {'id': pid, 'by': by, 'ops': ops}
 
 
+# 12-22 급여대장 항목: PAY_ITEM은 급여대장, ALLOWANCE_TYPE은 급여대장과 따로 이체로 나눔
+# 이미 쓰는 DB: 새 값을 더하고, 언어수당은 PAY_ITEM으로 옮겨 ALLOWANCE_TYPE 쪽은 '사용 안 함'. 새 DB에는 처음부터 PAY_ITEM에만 있음
+LEDGER_1222 = ['LANGUAGE', 'RESEARCH_ALLOW', 'VEHICLE_MONTHLY', 'OVERTIME_PAY', 'ANNUAL_LEAVE_PAY', 'TRAVEL_PAY']
+LEDGER_OLD = {
+    'PAY_ITEM': '',
+    'TAX_EXEMPT_TYPE': '코드는 비과세 종류만 표시한다. 한도 금액과 적용일은 급여 정책 표에서 조회한다. 한도를 넘은 금액은 같은 항목 안에서 과세로 나뉜다. '
+                       '수당마다 기본 비과세 종류를 하나 연결한다(급여 기준 항목 PAY_ITEM의 식대는 MEAL, 월 교통비는 조건 충족 시 CAR, 나머지는 NONE)',
+    'ALLOWANCE_TYPE': '사업장 월 마감의 수당 요청과 사람별 고정 수당에 같이 씀. 직책수당·업무수당은 급여 기준 항목(PAY_ITEM), 연장·휴일근로는 연장·휴일근로 구분(OVERTIME_TYPE)을 씀',
+}
+
+
+def ledger_1222(groups):
+    G = {g['code']: g for g in groups}
+    ops = [{'op': 'add', 'group': 'PAY_ITEM', 'code': c['code'], 'name': c['name'], 'desc': c['desc'], 'use': c['use']}
+           for c in G['PAY_ITEM']['codes'] if c['code'] in LEDGER_1222]
+    assert len(ops) == len(LEDGER_1222), ops
+    ops.append({'op': 'code', 'group': 'ALLOWANCE_TYPE', 'code': 'LANGUAGE', 'set': {'use': ['Y', 'N']}})
+    ops += [{'op': 'group', 'group': k, 'set': {'desc': [old, G[k]['desc']]}} for k, old in LEDGER_OLD.items()]
+    return {'id': '2026-12-22 급여대장 항목', 'by': '급여대장과 별도 이체 구분', 'ops': ops}
+
+
 # 가이드에 예시로 나오지만 이미 마스터가 있는 그룹 코드·이름
 ALIAS = {
     'C11.employment_status': (['EMP_STATUS'], ['재직상태']),
@@ -322,7 +344,7 @@ def main():
         assert len(desc) <= 500 and all(len(d) <= 500 for *_, d in values), code
         groups.append({'code': code, 'name': name, 'desc': desc, 'category': kind, 'owner': owner, 'ref': '',
                        'codes': [{'code': c, 'name': n, 'use': 'Y', 'desc': d} for c, n, d in values]})
-    patches = v10(groups) + [h08_1222(groups)]
+    patches = v10(groups) + [h08_1222(groups), ledger_1222(groups)]
     assert all(g['category'] in CATEGORIES for g in groups), [g['code'] for g in groups if g['category'] not in CATEGORIES]
     owners = {r[0] for r in csv.reader(open(os.path.join(ROOT, 'data', '03_전체분류표.csv'), encoding='utf-8-sig'))}
     assert all(g['owner'] in owners for g in groups), [g['code'] for g in groups if g['owner'] not in owners]
