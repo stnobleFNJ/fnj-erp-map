@@ -35,8 +35,13 @@ MOVE = {
     'H01.opening': ('SITE_OPEN_TYPE', KIND), 'H01.holiday': ('HOLIDAY_YN', KIND), 'H02.reason': ('WORK_REASON', REASON),
     'H03.ot_type': ('OVERTIME_TYPE', KIND), 'H04.compensation': ('COMPENSATION_TYPE', KIND), 'H05.change_type': ('HR_CHANGE_TYPE', KIND),
     'H06.leave_reason': ('RESIGN_REASON', REASON), 'H07.close_state': ('CLOSE_STATUS', STATE), 'H08.pay_item': ('PAY_ITEM', KIND),
+    'H08.tax_exempt': ('TAX_EXEMPT_TYPE', KIND2),   # 12-22 새 칸. 수정 v1.0 뒤에 생겨 처음부터 새 종류
     'H09.execution_state': ('OVERTIME_CHECK', STATE), 'H10.severity': ('CHECK_SEVERITY', SHARED),
 }
+# 칸이 둘 이상인 묶음이라도 그룹 이름을 정해 둔 것(H08은 12-22에 비과세 종류 칸이 더해짐. 이미 쓰는 그룹 이름은 그대로)
+NAMES = {'PAY_ITEM': '급여 기준 항목', 'TAX_EXEMPT_TYPE': '비과세 종류'}
+DESCS = {'TAX_EXEMPT_TYPE': '코드는 비과세 종류만 표시한다. 한도 금액과 적용일은 급여 정책 표에서 조회한다. 한도를 넘은 금액은 같은 항목 안에서 과세로 나뉜다. '
+                            '수당마다 기본 비과세 종류를 하나 연결한다(급여 기준 항목 PAY_ITEM의 식대는 MEAL, 월 교통비는 조건 충족 시 CAR, 나머지는 NONE)'}
 # 새 그룹: (코드, 이름, 종류, 분류 코드, 설명, [(값 코드, 이름)])
 NEW = [
     ('GENDER', '성별', SHARED, 'HR-02-01', '설계 가이드 예시. 선택지는 실제 정책에 맞춰 정해야 함', [('M', '남성'), ('F', '여성'), ('U', '미응답')]),
@@ -147,6 +152,16 @@ LAW = [
          ('PERSONNEL', '인건비', ''), ('OPERATING', '운영비', ''), ('TRAVEL', '여비', ''), ('BUSINESS', '업무추진비', ''),
          ('RND', '연구개발비', ''), ('TANGIBLE', '유형자산', ''), ('INTANGIBLE', '무형자산', ''), ('ETC', '기타', '')]),
 ]
+# 현장 요청(2026-12-20): 사업장 월 근무 결과 보고에서 나온 수당. 직책·업무수당은 PAY_ITEM, 연장·휴일은 OVERTIME_TYPE에 이미 있어 넣지 않음
+# 법령·신고 서식 근거가 아니어서 LAW와 나눔. 칸 순서는 LAW와 같음
+FIELD = [
+    ('ALLOWANCE_TYPE', '수당 종류', KIND2, 'HR-05-01',
+     '사업장 월 마감의 수당 요청과 사람별 고정 수당에 같이 씀. 직책수당·업무수당은 급여 기준 항목(PAY_ITEM), 연장·휴일근로는 연장·휴일근로 구분(OVERTIME_TYPE)을 씀', [
+         ('QUALIFICATION', '자격수당', '자격 보유에 따라 매달 주는 수당. 사람별 고정 수당으로 등록'),
+         ('LANGUAGE', '언어수당', '외국어 능력에 따라 매달 주는 수당. 사람별 고정 수당으로 등록'),
+         ('TRAINING', '교육수당', '신규 인력 교육을 맡은 시간. 월 마감 때 근거와 함께 요청'),
+         ('LECTURE_SUPPORT', '강의지원수당', '강의를 지원한 시간. 근무조로 자동 집계하고, 셀 수 없는 것만 월 마감 때 요청')]),
+]
 # 이미 옮겨 온 그룹에 법 근거로 더하는 값(새 DB에만 들어감)
 EXTRA = {
     'ABSENCE_TYPE': [('MILITARY', '병역 휴직', '입영·소집 기간. 병역법 제74조'),
@@ -247,6 +262,20 @@ def v10(groups):
     return [{'id': 'v1.0', 'by': V10_BY, 'ops': ops}]
 
 
+# 마스터 H08에 12-22 더한 급여 기준 항목(원본 build_master_review.py). 이미 쓰는 DB에는 PAY_ITEM이 있어 처음 값으로 안 들어가므로 수정 목록으로 넣음
+# 새 그룹 TAX_EXEMPT_TYPE(비과세 종류)는 DB에 없는 그룹이라 처음 값으로 통째로 들어감
+H08_1222 = ('2026-12-22 급여 기준', '마스터 H08 일급·교통비', ['DAILY_WAGE', 'TRANSPORT_MONTHLY'])
+
+
+def h08_1222(groups):
+    pid, by, codes = H08_1222
+    g = next(g for g in groups if g['code'] == 'PAY_ITEM')
+    ops = [{'op': 'add', 'group': 'PAY_ITEM', 'code': c['code'], 'name': c['name'], 'desc': c['desc'], 'use': c['use']}
+           for c in g['codes'] if c['code'] in codes]
+    assert len(ops) == len(codes), ops
+    return {'id': pid, 'by': by, 'ops': ops}
+
+
 # 가이드에 예시로 나오지만 이미 마스터가 있는 그룹 코드·이름
 ALIAS = {
     'C11.employment_status': (['EMP_STATUS'], ['재직상태']),
@@ -280,7 +309,7 @@ def main():
                              'values': [v['표준값'] for v in vals.values()]})
             continue
         code, kind = MOVE[key]   # 새 묶음이 생기면 여기서 KeyError — MOVE에 더할 것
-        groups.append({'code': code, 'name': f'{name} · {field}' if name in many and norm(name) != norm(field) else name, 'desc': '', 'category': kind,
+        groups.append({'code': code, 'name': NAMES.get(code) or (f'{name} · {field}' if name in many and norm(name) != norm(field) else name), 'desc': DESCS.get(code, ''), 'category': kind,
                        'owner': owner, 'ref': no,
                        'codes': [{'code': c.upper(), 'name': v['표준값'], 'use': 'N' if v['검토 상태'] == '보류' else 'Y',
                                   'desc': ' · '.join(filter(None, ['보류 — 확인한 뒤 사용' if v['검토 상태'] == '보류' else '', v['적용 조건']]))[:500]}
@@ -289,11 +318,11 @@ def main():
     for code, name, kind, owner, desc, values in NEW:
         groups.append({'code': code, 'name': name, 'desc': desc, 'category': kind, 'owner': owner, 'ref': '',
                        'codes': [{'code': c, 'name': n, 'use': 'Y', 'desc': ''} for c, n in values]})
-    for code, name, kind, owner, desc, values in LAW:
+    for code, name, kind, owner, desc, values in LAW + FIELD:
         assert len(desc) <= 500 and all(len(d) <= 500 for *_, d in values), code
         groups.append({'code': code, 'name': name, 'desc': desc, 'category': kind, 'owner': owner, 'ref': '',
                        'codes': [{'code': c, 'name': n, 'use': 'Y', 'desc': d} for c, n, d in values]})
-    patches = v10(groups)
+    patches = v10(groups) + [h08_1222(groups)]
     assert all(g['category'] in CATEGORIES for g in groups), [g['code'] for g in groups if g['category'] not in CATEGORIES]
     owners = {r[0] for r in csv.reader(open(os.path.join(ROOT, 'data', '03_전체분류표.csv'), encoding='utf-8-sig'))}
     assert all(g['owner'] in owners for g in groups), [g['code'] for g in groups if g['owner'] not in owners]

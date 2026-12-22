@@ -304,8 +304,16 @@ g=hr(6,'HR-02-03 HR-09-07','퇴사 발령','퇴사 사건에만 필수이며 법
 field(g,'leave_reason','퇴사 사유','CONTRACT_END~계약만료|PERSONAL~개인사유|ETC~기타~사유 기록',A)
 g=hr(7,'HR-04-06 CX-02-05','사업장·귀속월·마감 판','잠금 이후 수정은 사유와 이전 판을 보존한다. 결재 상태와 분리한다.','현장 확정 뒤 본사 검토 중 오류가 확인되면 사유를 적고 작성 단계로 되돌린다.','014')
 field(g,'close_state','마감 상태',[(k,t,s,A,'검토') for (k,s),t in zip(att['close']['states'],['작성','현장 확정','본사 검토','잠금','다시 엶'],strict=True)])
-g=hr(8,'HR-05-01','항목·범위·적용일','코드는 항목만 표시한다. 금액·시간·일수는 적용일이 있는 제한된 급여 규칙표에서 조회한다.','주말보조의 시급과 1일 식대는 서로 다른 항목으로 조회한다.','022')
-field(g,'pay_item','급여 기준',[(k,v,'',A,'검토') for k,v in (s.split(' ',1) for s in new_hr[7]['values'].split(' · '))])
+g=hr(8,'HR-05-01','항목·범위·적용일','코드는 항목만 표시한다. 금액·시간·일수는 적용일이 있는 제한된 급여 규칙표에서 조회한다. 비과세 종류는 같은 묶음의 두 번째 칸(tax_exempt)으로 둔다.','주말보조의 시급과 1일 식대는 서로 다른 항목으로 조회한다.','022')
+# 12-22 사업장 정산 자동화(입사 때 급여 기준 받기)에서 빠진 항목. 근태 초안(화폐박물관)에는 없어 신규 제안으로 둔다
+pay_extra={'HOURLY_WAGE':('DAILY_WAGE','일급'),'MEAL_MONTHLY':('TRANSPORT_MONTHLY','월 교통비')}
+pay_items=[]
+for k,v in (s.split(' ',1) for s in new_hr[7]['values'].split(' · ')):
+    pay_items.append((k,v,'',A,'검토'))
+    if k in pay_extra: pay_items.append((*pay_extra[k],'',N,'검토'))
+field(g,'pay_item','급여 기준',pay_items)
+field(g,'tax_exempt','비과세 종류','NONE~비과세 아님|MEAL~식사대|CAR~자가운전보조금|CHILDCARE~출산·보육수당|RESEARCH~연구보조비|OVERTIME_PROD~생산직 연장근로수당',N,'항목별 한 값',
+'코드는 비과세 종류만 표시한다. 한도 금액과 적용일은 급여 정책 표에서 조회한다. 한도를 넘은 금액은 같은 항목 안에서 과세로 나뉜다. 수당마다 기본 비과세 종류를 하나 연결한다. 기본 연결: MEAL_MONTHLY·MEAL_DAILY는 MEAL, TRANSPORT_MONTHLY는 CAR(조건 충족 시, HR 확인 필요), 나머지는 NONE.')
 g=group('H09','연장근로 사후 확인','HR-04-03 CX-02-05','승인 건별 실제 이행','C13 승인 이후에 실제 수행 결과를 별도 기록한다.','연장근로 실시 후 현장에서 DONE, 관리자가 확인하면 CONFIRMED가 된다.','근태 master 신청·승인 상태와 SQL overtime_request.status','006',1)
 field(g,'execution_state','실행 단계','DONE~실시 완료|CONFIRMED~사후 확인',A)
 
